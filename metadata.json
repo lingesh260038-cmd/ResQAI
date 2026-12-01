@@ -1,0 +1,6 @@
+{
+  "name": "ResQAI",
+  "description": "Agentic AI Disaster Assessment and Emergency Response System combining satellite, UAV video, on-device MediaPipe detection, ENU georeferencing, Gemini multimodal reasoning, and deterministic emergency routing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,11 +1,120 @@
-<div align="center">
+# ResQAI — Agentic Disaster Assessment & Emergency Response System
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**ResQAI** is an end-to-end multimodal geospatial command centre built for rapid flood and disaster triage. An emergency responder ingests satellite before/after imagery, UAV video + attitude telemetry + **NavIC/GNSS NMEA receiver logs**, camera intrinsics, facility/road GeoJSON, and relief stock CSVs; detects persons and vehicles on-device in the browser; assesses structural damage and temporal change; inspects verified priorities, flooded road detours, and dispatches on an interactive **Leaflet** map (with optional **ISRO/NRSC Bhuvan WMS** basemap and automatic SVG fallback); and exports multilingual situation reports and operator decision logs.
 
-  <h1>Built with AI Studio</h2>
+> **Honesty & Data Provenance**: Every metric, detection, score, and route displays its explicit source tag (`LIVE AI`, `ON-DEVICE`, `COMPUTED`, or `SIMULATED SAMPLE`). No AI output, accuracy figure, live NavIC hardware test, or live satellite feed is fabricated.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+---
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## System Architecture
 
-</div>
+```mermaid
+flowchart LR
+  subgraph Client["Browser Command Centre (React 19 + TS + Tailwind)"]
+    UI["11 Operational Modules + Dark/Light + WCAG 2.2 AA"]
+    NMEA["NMEA 0183 Receiver Log Processor\n(GGA, RMC, GSA, GSV + Checksum + Attitude Fusion)"]
+    MP["MediaPipe Tasks Vision\n(EfficientDet-Lite0 + Local WASM + IoU Tracker)"]
+    GEO["Pure TS Geospatial Math\n(ENU Projection, Uncertainty, Scoring, Dijkstra)"]
+    WW["Web Worker\n(3-Pt Affine, Brightness Norm, Tile Diff)"]
+    MAP["Live Map\n(Leaflet + Optional Bhuvan WMS / Built-in SVG Fallback)"]
+  end
+
+  subgraph Server["Node + Express + TypeScript (Render 0.0.0.0:$PORT)"]
+    SEC["Helmet CSP (Validated Bhuvan Origin) + Same-Origin + Rate Limiter + Magic-Byte Check"]
+    API["/api/health · /api/config · /api/damage/assess\n/api/change/classify · /api/agents/run · /api/mission/ask · /api/reports/situation"]
+    ORCH["6-Agent Orchestrator + Tool Allow-List + Verification Critic"]
+    LOG["Structured JSON Logs -> stdout"]
+  end
+
+  subgraph External["Configured External Services"]
+    GEM["Gemini API (@google/genai)"]
+    MPS["MediaPipe GCS Model Storage"]
+    BHV["ISRO / NRSC Bhuvan WMS (Optional, HTTPS Only)"]
+  end
+
+  UI --> NMEA --> GEO
+  UI --> MP --> MPS
+  MP --> GEO
+  UI --> WW
+  UI --> MAP --> BHV
+  Client -->|Same-Origin JSON/Base64| SEC --> API --> ORCH
+  ORCH -->|Server-Only Key + Quota + Cache| GEM
+  ORCH --> LOG
+```
+
+## Six-Agent Workflow & Verification
+
+1. **Image Analyst**: Summarizes on-device MediaPipe UAV detections and Gemini/fallback damage records.
+2. **Damage Assessor**: Ranks destroyed/major structures and aggregates zone impact severity.
+3. **Spatial Analyst**: Projects pixels to WGS84 via ENU flat-ground raycasting (using fused NavIC/GNSS position + separate attitude/AGL telemetry), evaluates nearby hospitals/shelters, and flags horizontal uncertainty (`>= 0.05` nadir-cone check).
+4. **Priority Scorer**: Applies the transparent formula `0.30*damage + 0.25*population + 0.20*peopleDetected + 0.15*facilityProximity + 0.10*accessDifficulty` and exposes per-factor "Why this zone?" bars.
+5. **Resource Allocator**: Runs Dijkstra shortest path (`blocked` excluded, `flooded` restricted to boats/amphibious teams, ambulances restricted to open roads) and never exceeds available stock.
+6. **Verification Critic**: Calls allow-listed Gemini tools (`getDetections`, `findNearbyFacilities`, `computeRoute`, `scoreZones`, `allocateResources`), cross-checks cited IDs and resource totals, and passes control to the Human-in-the-Loop (HITL) operator for Approve / Edit / Reject with logged reasons.
+
+---
+
+## NavIC NMEA Receiver Log Processing
+
+ResQAI supports **NMEA 0183 receiver log processing** (`.nmea` or `.txt`, up to 1 MB and 5,000 lines) for `GGA`, `RMC`, `GSA`, and `GSV` sentences:
+
+- **Strict Validation**: Every sentence must pass `$...*HH` XOR checksum validation before parsing. Degrees-minutes (`ddmm.mmmm` / `dddmm.mmmm`) are converted cleanly to signed decimal degrees across all four hemispheres (`N`/`S`/`E`/`W`).
+- **Evidence-Based NavIC Labelling**:
+  - **`NavIC only`**: `GI` talker fix or GSA confirming exclusively NavIC (`GI` / `systemId=6`) satellites used in the fix.
+  - **`Mixed GNSS including NavIC`**: Multi-constellation fix (`GN`) with GSA evidence (`GI` or `systemId=6` with used PRNs) confirming NavIC satellites participated in the fix alongside other constellations.
+  - **`NavIC use not verified`**: Combined `GN` talker alone without NavIC GSA fix evidence, or `GIGSV` visibility messages without `GSA` fix usage (`GSV` shows visibility only, never use in the position fix).
+- **Date & Attitude Separation**: Because `GGA` has no date field, ResQAI extracts UTC dates from `RMC` or prompts the operator for the UTC mission date without inventing one. NMEA supplies drone position only; camera pitch, roll, yaw, and height above ground come strictly from separate attitude telemetry and are never invented.
+- **No Live Hardware Claim**: Includes a compact, checksum-valid `SIMULATED SAMPLE` NMEA log for reproducible testing; no live NavIC receiver hardware testing is claimed.
+
+---
+
+## Services Used & Runtime Status
+
+| Service | Purpose in ResQAI | Primary File(s) | Status Behavior | Documentation |
+|---|---|---|---|---|
+| **Gemini API (`@google/genai`)** | Server-side multimodal damage bounding boxes (`box_2d`), change crop classification, 6-agent function calling, Ask the Mission Q&A, English/Tamil/Hindi situation reports. Model set via `GEMINI_MODEL` (default `gemini-4-hydrogen`). | `server/geminiClient.ts`, `server/agents/orchestrator.ts`, `server/routes/api.ts` | Active when `GEMINI_API_KEY` is set; deterministic rule-based fallback (`COMPUTED`) when absent or Low-Connectivity Mode is enabled. | https://ai.google.dev/gemini-api/docs |
+| **MediaPipe Tasks Vision** | In-browser on-device `person` and `vehicle` detection on UAV video with GPU delegate & CPU fallback; WASM copied from `@mediapipe/tasks-vision` into `/mediapipe/wasm`; EfficientDet-Lite0 fetched from GCS at runtime. | `src/features/UavDetectionPage.tsx`, `vite.config.ts` | Active in browser (`ON-DEVICE`) with local WASM hosting. | https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector |
+| **NavIC NMEA Log Processing** | Parses `.nmea`/`.txt` receiver logs (`GGA`/`RMC`/`GSA`/`GSV`) and fuses validated coordinates with separate UAV attitude/AGL telemetry for ENU georeferencing. | `src/lib/nmea.ts`, `src/features/DataIntakePage.tsx` | Active for receiver log files and `SIMULATED SAMPLE` logs (no live hardware test claimed). | https://www.isro.gov.in/SatelliteNavigation.html |
+| **Leaflet + ISRO / NRSC Bhuvan WMS** | Interactive Leaflet tactical map with optional HTTPS Bhuvan WMS base layer configured via `BHUVAN_WMS_URL` and `BHUVAN_WMS_LAYER` (strictly official `isro.gov.in` / `nrsc.gov.in` hosts). | `src/components/LeafletBhuvanMap.tsx`, `src/features/LiveMapPage.tsx`, `server/config.ts` | Active **only when WMS tiles actually load**; switches automatically to the built-in SVG map with all overlays and a visible notice if unset or tiles fail. | https://bhuvan.nrsc.gov.in/ |
+| **Google Maps JavaScript API** | Intentionally disabled in favor of Leaflet + optional Bhuvan WMS and built-in SVG fallback. | `server/config.ts`, `server/routes/api.ts` | Disabled (`googleMapsEnabled: false`). | https://leafletjs.com/ |
+| **Render Hosting** | Web service target (`render.yaml`) listening on `0.0.0.0:$PORT`, `trust proxy` enabled, `/api/health` readiness check, structured JSON stdout logs. | `render.yaml`, `server.ts`, `server/app.ts` | Production deployment target on Render. | https://render.com/docs |
+
+---
+
+## Setup, Environment Variables & Render Deployment
+
+Copy `.env.example` to `.env` for local configuration (never commit `.env`):
+
+- `GEMINI_API_KEY`: Server-only Gemini API key (optional — full demo & fallback pipeline works without it).
+- `GEMINI_MODEL`: Optional Gemini model ID override (defaults to `gemini-4-hydrogen`).
+- `BHUVAN_WMS_URL`: Optional HTTPS WMS endpoint on an official `isro.gov.in` or `nrsc.gov.in` domain (must be paired with `BHUVAN_WMS_LAYER`; built-in SVG map is used when unset).
+- `BHUVAN_WMS_LAYER`: Optional WMS layer identifier matching `BHUVAN_WMS_URL` (built-in SVG map is used when unset).
+- `MAX_DAILY_AI_CALLS`: Optional server daily Gemini call budget (defaults to `250`).
+- `PORT`: Listening port (Render injects `PORT`; `npm start` listens on `process.env.PORT`, defaulting to `3000`).
+
+```bash
+npm install --include=dev
+npm run dev        # Start Express + Vite dev server on http://0.0.0.0:3000
+npm run lint       # Run ESLint across src/, server/, shared/, tests/
+npm run typecheck  # Strict TypeScript check (no any)
+npm test           # Run Vitest unit, Supertest API, and axe-core accessibility tests
+npm run build      # Build Vite client + esbuild server.mjs + MediaPipe WASM copy
+npm start          # Run production server from dist/server.mjs on process.env.PORT
+```
+
+Deploy directly on **Render** using the included [`render.yaml`](./render.yaml) Web Service blueprint (`buildCommand: npm install --include=dev && npm run build`, `startCommand: npm start`, `healthCheckPath: /api/health`).
+
+---
+
+## ISRO Disaster Management Support Relevance & Disclaimer
+
+ResQAI aligns conceptually with real-world post-event flood mapping workflows such as the **ISRO Disaster Management Support Programme (DMSP)** and **NRSC Bhuvan Disaster Services**, and supports optional standard NMEA receiver log ingestion alongside an optional user-configured HTTPS Bhuvan WMS base layer.
+
+*Disclaimer: ResQAI is an independent hackathon prototype. There is no partnership, endorsement, or official integration with ISRO, NRSC, NDMA, NDRF, or Google; no live NavIC hardware testing is claimed, and all built-in scenario imagery and NMEA sample logs are fictional (`SIMULATED SAMPLE`).*
+
+## Assumptions & Limitations
+
+- **Bhuvan Tile Verification**: Bhuvan is reported active only after Leaflet receives actual WMS tile responses (`tileload`); if `BHUVAN_WMS_URL` / `BHUVAN_WMS_LAYER` are unset, point outside `isro.gov.in` / `nrsc.gov.in`, or tiles fail, the map switches automatically to the built-in SVG vector view with source attribution.
+- **Flat-Ground Georeferencing**: ENU projection assumes flat terrain around `groundElevationM`; steep mountain relief without a DEM introduces elevation parallax error.
+- **Change Detection Caveats**: Regions smaller than a few pixels, misregistration larger than 3-point affine correction, cloud/tree shadows, and seasonal vegetation changes cannot be reliably distinguished.
+- **Browser Edge Inference**: MediaPipe runs on WebGL/WASM inside the user's browser and has not been benchmarked on embedded NVIDIA Jetson or Google Coral hardware.
+- **SAR & Hyperspectral Inputs**: Accepted only as pre-rendered RGB preview images; raw multi-band GeoTIFF/HDF5 calibration is out of scope.

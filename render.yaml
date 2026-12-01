@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: resqai
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-4-hydrogen
+      - key: MAX_DAILY_AI_CALLS
+        value: "250"
+      # Optional ISRO / NRSC Bhuvan WMS settings (built-in SVG map is active when unset):
+      # - key: BHUVAN_WMS_URL
+      #   sync: false
+      # - key: BHUVAN_WMS_LAYER
+      #   sync: false
