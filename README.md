@@ -20,9 +20,9 @@ flowchart LR
   end
 
   subgraph Server["Node + Express + TypeScript (Render 0.0.0.0:$PORT)"]
-    SEC["Helmet CSP (Validated Bhuvan Origin) + Same-Origin + Rate Limiter + Magic-Byte Check"]
+    SEC["Production Helmet CSP (frame-ancestors 'self' + Bhuvan) + Same-Origin + Rate Limiters + Magic-Byte Check"]
     API["/api/health · /api/config · /api/damage/assess\n/api/change/classify · /api/agents/run · /api/mission/ask · /api/reports/situation"]
-    ORCH["6-Agent Orchestrator + Tool Allow-List + Verification Critic"]
+    ORCH["6-Agent Orchestrator + 5 Allow-Listed Tools + Verification Critic"]
     LOG["Structured JSON Logs -> stdout"]
   end
 
@@ -38,18 +38,18 @@ flowchart LR
   UI --> WW
   UI --> MAP --> BHV
   Client -->|Same-Origin JSON/Base64| SEC --> API --> ORCH
-  ORCH -->|Server-Only Key + Quota + Cache| GEM
+  ORCH -->|Server-Only Key + Quota + 60s Cache| GEM
   ORCH --> LOG
 ```
 
 ## Six-Agent Workflow & Verification
 
-1. **Image Analyst**: Summarizes on-device MediaPipe UAV detections and Gemini/fallback damage records.
-2. **Damage Assessor**: Ranks destroyed/major structures and aggregates zone impact severity.
-3. **Spatial Analyst**: Projects pixels to WGS84 via ENU flat-ground raycasting (using fused NavIC/GNSS position + separate attitude/AGL telemetry), evaluates nearby hospitals/shelters, and flags horizontal uncertainty (`>= 0.05` nadir-cone check).
-4. **Priority Scorer**: Applies the transparent formula `0.30*damage + 0.25*population + 0.20*peopleDetected + 0.15*facilityProximity + 0.10*accessDifficulty` and exposes per-factor "Why this zone?" bars.
-5. **Resource Allocator**: Runs Dijkstra shortest path (`blocked` excluded, `flooded` restricted to boats/amphibious teams, ambulances restricted to open roads) and never exceeds available stock.
-6. **Verification Critic**: Calls allow-listed Gemini tools (`getDetections`, `findNearbyFacilities`, `computeRoute`, `scoreZones`, `allocateResources`), cross-checks cited IDs and resource totals, and passes control to the Human-in-the-Loop (HITL) operator for Approve / Edit / Reject with logged reasons.
+1. **Image Interpretation Agent**: Calls `getDetections` to summarize on-device MediaPipe UAV detections and Gemini damage records.
+2. **Damage Analysis Agent**: Calls `getDetections` to rank destroyed/major infrastructure impacts across zones.
+3. **Spatial Reasoning Agent**: Calls `findNearbyFacilities` and `computeRoute` to evaluate facility proximity and blocked/flooded corridor constraints (ENU pixel-to-WGS84 projection and `>= 0.05` nadir uncertainty flagging happen client-side in `src/lib/georeference.ts`).
+4. **Prioritisation Agent**: Calls `scoreZones` to apply the transparent deterministic formula `0.30*damage + 0.25*population + 0.20*peopleDetected + 0.15*facilityProximity + 0.10*accessDifficulty` and exposes per-factor "Why this zone?" bars.
+5. **Resource Allocator**: Calls `allocateResources`, running Dijkstra shortest path (`blocked` excluded, `flooded` restricted to boats/amphibious teams, ambulances restricted to open roads) while strictly capping allocations at available stock.
+6. **Verification Critic**: Audits upstream agent summaries, details, and cited IDs against valid mission entity IDs (`validEntityIds`) and deterministic `scoredZones` priority scores (using Gemini in `LIVE AI` mode, or regex ID verification against mission IDs in `COMPUTED` fallback mode). Upstream `citedRecordIds` from Agents 1–5 are also checked deterministically against `validEntityIds`, and dispatch recommendations require Human-in-the-Loop (HITL) operator Approve / Edit / Reject with logged reasons.
 
 ---
 
@@ -71,8 +71,8 @@ ResQAI supports **NMEA 0183 receiver log processing** (`.nmea` or `.txt`, up to 
 
 | Service | Purpose in ResQAI | Primary File(s) | Status Behavior | Documentation |
 |---|---|---|---|---|
-| **Gemini API (`@google/genai`)** | Server-side multimodal damage bounding boxes (`box_2d`), change crop classification, 6-agent function calling, Ask the Mission Q&A, English/Tamil/Hindi situation reports. Model set via `GEMINI_MODEL` (default `gemini-4-hydrogen`). | `server/geminiClient.ts`, `server/agents/orchestrator.ts`, `server/routes/api.ts` | Active when `GEMINI_API_KEY` is set; deterministic rule-based fallback (`COMPUTED`) when absent or Low-Connectivity Mode is enabled. | https://ai.google.dev/gemini-api/docs |
-| **MediaPipe Tasks Vision** | In-browser on-device `person` and `vehicle` detection on UAV video with GPU delegate & CPU fallback; WASM copied from `@mediapipe/tasks-vision` into `/mediapipe/wasm`; EfficientDet-Lite0 fetched from GCS at runtime. | `src/features/UavDetectionPage.tsx`, `vite.config.ts` | Active in browser (`ON-DEVICE`) with local WASM hosting. | https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector |
+| **Gemini API (`@google/genai`)** | Server-side multimodal damage bounding boxes (`box_2d`), change crop classification, 6-agent function calling, Ask the Mission Q&A, English/Tamil/Hindi situation reports. Model set via `GEMINI_MODEL` (default `gemini-4-hydrogen`). | `server/geminiClient.ts`, `server/agents/orchestrator.ts`, `server/routes/api.ts` | Active when `GEMINI_API_KEY` is set; when absent or in Low-Connectivity Mode, `/api/damage/assess` returns empty detections (`"AI damage analysis unavailable"`), change crops show computed pixel deltas, and agent/report endpoints run deterministic `COMPUTED` fallbacks (`SIMULATED SAMPLE` detections appear only in the built-in demo). | https://ai.google.dev/gemini-api/docs |
+| **MediaPipe Tasks Vision** | In-browser on-device `person` and `vehicle` detection on UAV video with GPU delegate & CPU fallback; WASM copied from `@mediapipe/tasks-vision` into `dist/mediapipe/wasm`; EfficientDet-Lite0 fetched from GCS at runtime. | `src/features/UavDetectionPage.tsx`, `vite.config.ts` | Active in browser (`ON-DEVICE`) with local WASM hosting. | https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector |
 | **NavIC NMEA Log Processing** | Parses `.nmea`/`.txt` receiver logs (`GGA`/`RMC`/`GSA`/`GSV`) and fuses validated coordinates with separate UAV attitude/AGL telemetry for ENU georeferencing. | `src/lib/nmea.ts`, `src/features/DataIntakePage.tsx` | Active for receiver log files and `SIMULATED SAMPLE` logs (no live hardware test claimed). | https://www.isro.gov.in/SatelliteNavigation.html |
 | **Leaflet + ISRO / NRSC Bhuvan WMS** | Interactive Leaflet tactical map with optional HTTPS Bhuvan WMS base layer configured via `BHUVAN_WMS_URL` and `BHUVAN_WMS_LAYER` (strictly official `isro.gov.in` / `nrsc.gov.in` hosts). | `src/components/LeafletBhuvanMap.tsx`, `src/features/LiveMapPage.tsx`, `server/config.ts` | Active **only when WMS tiles actually load**; switches automatically to the built-in SVG map with all overlays and a visible notice if unset or tiles fail. | https://bhuvan.nrsc.gov.in/ |
 | **Google Maps JavaScript API** | Intentionally disabled in favor of Leaflet + optional Bhuvan WMS and built-in SVG fallback. | `server/config.ts`, `server/routes/api.ts` | Disabled (`googleMapsEnabled: false`). | https://leafletjs.com/ |
@@ -84,12 +84,14 @@ ResQAI supports **NMEA 0183 receiver log processing** (`.nmea` or `.txt`, up to 
 
 Copy `.env.example` to `.env` for local configuration (never commit `.env`):
 
-- `GEMINI_API_KEY`: Server-only Gemini API key (optional — full demo & fallback pipeline works without it).
+- `GEMINI_API_KEY`: Server-only Gemini API key (optional — deterministic `COMPUTED` analysis & built-in demo work without it).
 - `GEMINI_MODEL`: Optional Gemini model ID override (defaults to `gemini-4-hydrogen`).
 - `BHUVAN_WMS_URL`: Optional HTTPS WMS endpoint on an official `isro.gov.in` or `nrsc.gov.in` domain (must be paired with `BHUVAN_WMS_LAYER`; built-in SVG map is used when unset).
 - `BHUVAN_WMS_LAYER`: Optional WMS layer identifier matching `BHUVAN_WMS_URL` (built-in SVG map is used when unset).
-- `MAX_DAILY_AI_CALLS`: Optional server daily Gemini call budget (defaults to `250`).
+- `MAX_DAILY_AI_CALLS`: Optional server daily Gemini call budget (defaults to `250`, counting every Gemini request attempt including retries; in-memory limit resets on restart).
 - `PORT`: Listening port (Render injects `PORT`; `npm start` listens on `process.env.PORT`, defaulting to `3000`).
+
+> **Access & Limits Note**: ResQAI has no user sign-in. IP rate limits (`120/min` general `/api`, `25/min` single-call AI routes, `6/min` `/api/agents/run`), the `12`-call per-run agent budget, daily `MAX_DAILY_AI_CALLS` quota, and the 60 s image-hash+MIME+model AI response cache live in process memory and reset on server restart.
 
 ```bash
 npm install --include=dev
@@ -97,8 +99,8 @@ npm run dev        # Start Express + Vite dev server on http://0.0.0.0:3000
 npm run lint       # Run ESLint across src/, server/, shared/, tests/
 npm run typecheck  # Strict TypeScript check (no any)
 npm test           # Run Vitest unit, Supertest API, and axe-core accessibility tests
-npm run build      # Build Vite client + esbuild server.mjs + MediaPipe WASM copy
-npm start          # Run production server from dist/server.mjs on process.env.PORT
+npm run build      # Build Vite client (dist/), server bundle (dist-server/server.mjs), and MediaPipe WASM
+npm start          # Run production server (NODE_ENV=production node dist-server/server.mjs)
 ```
 
 Deploy directly on **Render** using the included [`render.yaml`](./render.yaml) Web Service blueprint (`buildCommand: npm install --include=dev && npm run build`, `startCommand: npm start`, `healthCheckPath: /api/health`).

@@ -87,25 +87,30 @@ export default function DamageAssessmentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Multimodal Damage Assessment</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+            03 Assess · Multimodal Structural &amp; Flood Analysis
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Multimodal Damage Assessment
+          </h1>
+          <p className="text-sm text-[var(--atlas-muted)]">
             MediaPipe COCO models do not detect building collapse or floodwater damage, so Gemini
             multimodal vision identifies damaged structures, roads, bridges, and flooded areas with
             strict JSON boxes.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 p-1 bg-white dark:bg-slate-900">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="inline-flex rounded-[3px] border border-[var(--atlas-rule-strong)] p-1 bg-[var(--atlas-surface)]">
             <button
               type="button"
               onClick={() => setSelectedSource('after')}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md min-h-[34px] ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-[2px] min-h-[34px] ${
                 selectedSource === 'after'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-700 dark:text-slate-300'
+                  ? 'bg-[var(--atlas-teal)] text-[var(--atlas-on-accent)]'
+                  : 'text-[var(--atlas-ink)] hover:bg-[var(--atlas-surface-alt)]'
               }`}
             >
               Optical Post-Event
@@ -114,10 +119,10 @@ export default function DamageAssessmentPage() {
               type="button"
               onClick={() => setSelectedSource('sar')}
               disabled={!sarPreviewUrl}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md min-h-[34px] disabled:opacity-40 ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-[2px] min-h-[34px] disabled:opacity-40 ${
                 selectedSource === 'sar'
-                  ? 'bg-sky-600 text-white'
-                  : 'text-slate-700 dark:text-slate-300'
+                  ? 'bg-[var(--atlas-teal)] text-[var(--atlas-on-accent)]'
+                  : 'text-[var(--atlas-ink)] hover:bg-[var(--atlas-surface-alt)]'
               }`}
             >
               SAR Preview
@@ -128,7 +133,7 @@ export default function DamageAssessmentPage() {
             type="button"
             onClick={() => void handleAnalyzeWithGemini()}
             disabled={loading || !activeImageUrl}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50 min-h-[40px]"
+            className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 min-h-[40px]"
           >
             <ScanSearch className="h-4 w-4" aria-hidden="true" />
             <span>{loading ? 'Analyzing Image...' : 'Assess Damage with Gemini'}</span>
@@ -140,37 +145,37 @@ export default function DamageAssessmentPage() {
         <div
           role="alert"
           aria-live="assertive"
-          className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 px-4 py-3 text-sm text-red-800 dark:text-red-200 flex items-center gap-2"
+          className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)] flex items-center gap-2"
         >
-          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <AlertCircle className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]" aria-hidden="true" />
           <span>{errorText}</span>
         </div>
       )}
 
       {summaryText && (
-        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 text-sm text-slate-700 dark:text-slate-300">
-          <span className="font-semibold">Assessment Summary: </span>
+        <div className="atlas-panel px-4 py-3 text-sm text-[var(--atlas-ink)]">
+          <span className="font-mono font-semibold text-[var(--atlas-teal)] mr-2">SUMMARY:</span>
           {summaryText}
         </div>
       )}
 
       {/* Annotated Imagery Frame */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <section className="atlas-panel p-4">
         {!activeImageUrl ? (
           <div className="py-16 text-center space-y-3">
-            <p className="text-sm text-slate-600 dark:text-slate-400">
+            <p className="text-sm text-[var(--atlas-muted)]">
               No post-disaster imagery loaded yet.
             </p>
             <button
               type="button"
               onClick={() => void loadDemoScenario()}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 min-h-[40px]"
+              className="atlas-btn-primary px-4 py-2 text-xs font-semibold min-h-[40px]"
             >
               Load Demo Scenario
             </button>
           </div>
         ) : (
-          <div className="relative w-full max-w-4xl mx-auto rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800">
+          <div className="relative w-full max-w-4xl mx-auto rounded-[2px] overflow-hidden border border-[var(--atlas-rule-strong)]">
             <img
               src={activeImageUrl}
               alt="Post-disaster satellite imagery with damage bounding boxes"
@@ -186,12 +191,12 @@ export default function DamageAssessmentPage() {
                 const [ymin, xmin, ymax, xmax] = item.box2d;
                 const stroke =
                   item.damageLevel === 'destroyed'
-                    ? '#dc2626'
+                    ? 'var(--atlas-critical)'
                     : item.damageLevel === 'major'
-                      ? '#d97706'
+                      ? 'var(--atlas-high)'
                       : item.damageLevel === 'minor'
-                        ? '#eab308'
-                        : '#16a34a';
+                        ? 'var(--atlas-route)'
+                        : 'var(--atlas-safe)';
                 return (
                   <g key={item.id}>
                     <rect
@@ -200,24 +205,24 @@ export default function DamageAssessmentPage() {
                       width={Math.max(4, xmax - xmin)}
                       height={Math.max(4, ymax - ymin)}
                       fill={stroke}
-                      fillOpacity={0.12}
+                      fillOpacity={0.14}
                       stroke={stroke}
                       strokeWidth={4}
                     />
                     <rect
                       x={xmin}
                       y={Math.max(0, ymin - 28)}
-                      width={210}
+                      width={235}
                       height={26}
                       fill={stroke}
                     />
                     <text
                       x={xmin + 6}
                       y={Math.max(18, ymin - 9)}
-                      fill="#ffffff"
-                      fontSize="16"
+                      fill="var(--atlas-on-accent)"
+                      fontSize="15"
                       fontWeight="bold"
-                      fontFamily="monospace"
+                      fontFamily="var(--font-mono)"
                     >
                       {`${item.id} ${item.className} (${item.damageLevel})`}
                     </text>
@@ -230,13 +235,15 @@ export default function DamageAssessmentPage() {
       </section>
 
       {/* Accessible Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-semibold">Detected Damage Inventory ({damageItems.length})</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Detected Damage Inventory ({damageItems.length})
+          </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
               <tr>
                 <th className="py-2.5 px-4">ID</th>
                 <th className="py-2.5 px-4">Class</th>
@@ -247,28 +254,40 @@ export default function DamageAssessmentPage() {
                 <th className="py-2.5 px-4">Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {damageItems.map((item) => (
-                <tr key={item.id}>
-                  <td className="py-2.5 px-4 font-mono">{item.id}</td>
-                  <td className="py-2.5 px-4 font-medium">{item.className}</td>
-                  <td className="py-2.5 px-4">
-                    <DamageSeverityIndicator level={item.damageLevel} />
-                  </td>
-                  <td className="py-2.5 px-4 text-right font-mono tabular-nums">
-                    {(item.confidence * 100).toFixed(0)}%
-                  </td>
-                  <td className="py-2.5 px-4 font-mono tabular-nums">
-                    [{item.box2d.join(', ')}]
-                  </td>
-                  <td className="py-2.5 px-4 max-w-md text-slate-600 dark:text-slate-300">
-                    {item.reason}
-                  </td>
-                  <td className="py-2.5 px-4">
-                    <SourceTag source={item.source} />
+            <tbody className="divide-y divide-[var(--atlas-rule)]">
+              {damageItems.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={7}
+                    className="py-6 px-4 text-center text-[var(--atlas-muted)]"
+                  >
+                    {summaryText ??
+                      'No damage detections returned. Run Gemini analysis online or load the built-in SIMULATED SAMPLE demo.'}
                   </td>
                 </tr>
-              ))}
+              ) : (
+                damageItems.map((item) => (
+                  <tr key={item.id}>
+                    <td className="py-2.5 px-4 font-mono">{item.id}</td>
+                    <td className="py-2.5 px-4 font-medium">{item.className}</td>
+                    <td className="py-2.5 px-4">
+                      <DamageSeverityIndicator level={item.damageLevel} />
+                    </td>
+                    <td className="py-2.5 px-4 text-right font-mono tabular-nums">
+                      {(item.confidence * 100).toFixed(0)}%
+                    </td>
+                    <td className="py-2.5 px-4 font-mono tabular-nums">
+                      [{item.box2d.join(', ')}]
+                    </td>
+                    <td className="py-2.5 px-4 max-w-md text-[var(--atlas-muted)]">
+                      {item.reason}
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <SourceTag source={item.source} />
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

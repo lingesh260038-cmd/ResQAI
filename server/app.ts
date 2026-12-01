@@ -25,9 +25,22 @@ export function createApp(): Express {
   app.use('/api', createGeneralApiLimiter());
   app.use('/api', enforceSameOrigin);
   app.use('/api', createApiRouter());
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({error: 'API route not found.'});
+  });
 
-  // Generic error handler — never expose stack traces or secrets
+  // JSON body parser and generic error handler — never expose stack traces or secrets
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+    const httpErr = err as {type?: string; status?: number; statusCode?: number} | null;
+    const status = httpErr?.status ?? httpErr?.statusCode;
+    if (httpErr?.type === 'entity.too.large' || status === 413) {
+      res.status(413).json({error: 'Request payload exceeds the 7 MB limit.'});
+      return;
+    }
+    if (httpErr?.type === 'entity.parse.failed' || (err instanceof SyntaxError && status === 400)) {
+      res.status(400).json({error: 'Malformed JSON request body.'});
+      return;
+    }
     logStructured('ERROR', 'unhandled_server_error', {
       message: err instanceof Error ? err.message : 'unknown_error',
     });

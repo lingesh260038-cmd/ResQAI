@@ -65,6 +65,7 @@ export default function ChangeDetectionPage() {
     changeRegions,
     setChangeRegions,
     lowConnectivity,
+    scenarioLoaded,
     loadDemoScenario,
   } = useMission();
 
@@ -95,6 +96,7 @@ export default function ChangeDetectionPage() {
   }, [sensitivity]);
 
   useEffect(() => {
+    if (typeof Worker === 'undefined') return;
     workerRef.current = new Worker(
       new URL('../workers/changeDetection.worker.ts', import.meta.url),
       {type: 'module'},
@@ -148,6 +150,10 @@ export default function ChangeDetectionPage() {
       });
 
       setGridResult(result);
+      const isSimulatedDemoPair =
+        scenarioLoaded &&
+        beforeImageUrl.startsWith('data:image/svg+xml') &&
+        afterImageUrl.startsWith('data:image/svg+xml');
       const mappedRegions: ChangeRegion[] = result.regions.map((reg) => ({
         id: reg.id,
         bbox: reg.bbox,
@@ -159,9 +165,15 @@ export default function ChangeDetectionPage() {
           reg.severity === 'high'
             ? 'Major surface/water change (pending Gemini label)'
             : 'Moderate texture change (pending Gemini label)',
-        reason: `Normalized tile delta ${reg.meanDiff} across ${reg.pixelCount} px`,
-        lat: 13.0145 - ((reg.bbox[0] + reg.bbox[2]) / 2 / 1000 - 0.5) * 0.008,
-        lon: 80.233 + ((reg.bbox[1] + reg.bbox[3]) / 2 / 1000 - 0.5) * 0.012,
+        reason: isSimulatedDemoPair
+          ? `Normalized tile delta ${reg.meanDiff} across ${reg.pixelCount} px`
+          : `Normalized tile delta ${reg.meanDiff} across ${reg.pixelCount} px; unreferenced raster lacks GeoTIFF coordinates`,
+        lat: isSimulatedDemoPair
+          ? 13.0145 - ((reg.bbox[0] + reg.bbox[2]) / 2 / 1000 - 0.5) * 0.008
+          : null,
+        lon: isSimulatedDemoPair
+          ? 80.233 + ((reg.bbox[1] + reg.bbox[3]) / 2 / 1000 - 0.5) * 0.012
+          : null,
         source: 'COMPUTED',
       }));
       setChangeRegions(mappedRegions);
@@ -177,6 +189,7 @@ export default function ChangeDetectionPage() {
     minAreaPx,
     gsdMetersPerPixel,
     affine,
+    scenarioLoaded,
     setChangeRegions,
   ]);
 
@@ -284,26 +297,31 @@ export default function ChangeDetectionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Multi-Temporal Change Detection</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+            04 Change · Affine Registration &amp; Web Worker Delta
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Multi-Temporal Change Detection
+          </h1>
+          <p className="text-sm text-[var(--atlas-muted)]">
             Web Worker pipeline: resize, 3-point affine registration, brightness normalization, tile color/structural delta, noise filtering, connected regions, and Gemini crop classification.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setAlignMode((v) => !v)}
             aria-pressed={alignMode}
-            className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border min-h-[40px] ${
+            className={`inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-[3px] border min-h-[40px] ${
               alignMode
-                ? 'border-sky-600 bg-sky-50 dark:bg-sky-950/60 text-sky-900 dark:text-sky-200'
-                : 'border-slate-300 dark:border-slate-700'
+                ? 'border-[var(--atlas-teal)] bg-[var(--atlas-teal-wash)] text-[var(--atlas-ink)]'
+                : 'border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] hover:bg-[var(--atlas-surface-alt)]'
             }`}
           >
-            <Crosshair className="h-4 w-4" aria-hidden="true" />
+            <Crosshair className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>{alignMode ? 'Exit 3-Point Align' : '3-Point Affine Align'}</span>
           </button>
 
@@ -314,7 +332,7 @@ export default function ChangeDetectionPage() {
               setAfterPts([]);
               setAffine(IDENTITY_AFFINE);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 min-h-[40px]"
+            className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium min-h-[40px]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Alignment</span>
@@ -324,7 +342,7 @@ export default function ChangeDetectionPage() {
             type="button"
             onClick={() => void handleClassifyTopCrops()}
             disabled={classifying || changeRegions.length === 0}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50 min-h-[40px]"
+            className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 min-h-[40px]"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>{classifying ? 'Classifying...' : 'Classify Top Crops with Gemini'}</span>
@@ -335,46 +353,49 @@ export default function ChangeDetectionPage() {
       {/* Explicit Limitation Notice */}
       <div
         role="note"
-        className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2"
+        className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] px-4 py-3 text-xs text-[var(--atlas-ink)] flex items-start gap-2"
       >
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--atlas-high)]" aria-hidden="true" />
         <span>
           Limitation: Changes smaller than a few pixels, or caused by image misalignment, cloud/building shadows, or seasonal vegetation shifts, cannot be reliably judged from automated tile differences alone.
         </span>
       </div>
 
       {errorText && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/50 px-4 py-3 text-sm text-red-800 dark:text-red-200">
+        <div
+          role="alert"
+          className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)]"
+        >
           {errorText}
         </div>
       )}
 
       {!beforeImageUrl || !afterImageUrl ? (
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
-          <GitCompare className="h-8 w-8 mx-auto text-slate-400" aria-hidden="true" />
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Load the demo flood scenario or upload Before and After images in Data Intake to run change detection.
+        <div className="atlas-panel p-10 text-center space-y-3">
+          <GitCompare className="h-8 w-8 mx-auto text-[var(--atlas-muted)]" aria-hidden="true" />
+          <p className="text-sm text-[var(--atlas-muted)]">
+            Load the demo flood scenario or upload Before and After images in 01 Intake to run change detection.
           </p>
           <button
             type="button"
             onClick={() => void loadDemoScenario()}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 min-h-[40px]"
+            className="atlas-btn-primary px-4 py-2 text-xs font-semibold min-h-[40px]"
           >
             Load Demo Scenario
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
           {/* Swipe / Alignment Viewport */}
-          <section className="xl:col-span-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
+          <section className="xl:col-span-3 atlas-panel p-4 space-y-4">
             {alignMode ? (
               <div className="space-y-2">
-                <p className="text-xs font-medium text-sky-700 dark:text-sky-300">
+                <p className="text-xs font-medium text-[var(--atlas-teal)]">
                   Click 3 matching landmarks on Before ({beforePts.length}/3) and After ({afterPts.length}/3) to compute the affine registration transform.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div
-                    className="relative cursor-crosshair border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden"
+                    className="relative cursor-crosshair border border-[var(--atlas-rule-strong)] rounded-[2px] overflow-hidden"
                     onClick={(e) => handlePointClick('before', e)}
                   >
                     <img src={beforeImageUrl} alt="Before landmark picker" className="w-full h-auto block" />
@@ -382,14 +403,14 @@ export default function ChangeDetectionPage() {
                       <span
                         key={idx}
                         style={{left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%`}}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center border border-white"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-[2px] bg-[var(--atlas-safe)] text-[var(--atlas-on-accent)] text-[10px] font-mono font-bold flex items-center justify-center border border-[var(--atlas-surface)]"
                       >
                         {idx + 1}
                       </span>
                     ))}
                   </div>
                   <div
-                    className="relative cursor-crosshair border border-slate-300 dark:border-slate-700 rounded-lg overflow-hidden"
+                    className="relative cursor-crosshair border border-[var(--atlas-rule-strong)] rounded-[2px] overflow-hidden"
                     onClick={(e) => handlePointClick('after', e)}
                   >
                     <img src={afterImageUrl} alt="After landmark picker" className="w-full h-auto block" />
@@ -397,7 +418,7 @@ export default function ChangeDetectionPage() {
                       <span
                         key={idx}
                         style={{left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%`}}
-                        className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center border border-white"
+                        className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-[2px] bg-[var(--atlas-high)] text-[var(--atlas-on-accent)] text-[10px] font-mono font-bold flex items-center justify-center border border-[var(--atlas-surface)]"
                       >
                         {idx + 1}
                       </span>
@@ -406,10 +427,10 @@ export default function ChangeDetectionPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <div className="overflow-auto rounded-[2px] border border-[var(--atlas-rule-strong)]">
                 <div
                   className="relative w-full origin-top-left transition-transform"
-                  style={{transform: `scale(${zoomLevel})`, width: `${100 / 1}%`}}
+                  style={{transform: `scale(${zoomLevel})`, width: '100%'}}
                 >
                   <img src={afterImageUrl} alt="After-disaster imagery" className="w-full h-auto block" />
                   <div
@@ -433,7 +454,7 @@ export default function ChangeDetectionPage() {
                         y={hr.y}
                         width={hr.w}
                         height={hr.h}
-                        fill="#f97316"
+                        fill="var(--atlas-high)"
                         fillOpacity={hr.opacity}
                       />
                     ))}
@@ -447,16 +468,24 @@ export default function ChangeDetectionPage() {
                             width={Math.max(4, xmax - xmin)}
                             height={Math.max(4, ymax - ymin)}
                             fill="none"
-                            stroke="#fde047"
+                            stroke="var(--atlas-critical)"
                             strokeWidth={4}
+                          />
+                          <rect
+                            x={xmin}
+                            y={Math.max(0, ymin)}
+                            width={84}
+                            height={22}
+                            fill="var(--atlas-surface)"
+                            fillOpacity={0.92}
                           />
                           <text
                             x={xmin + 4}
-                            y={Math.max(16, ymin + 18)}
-                            fill="#fde047"
-                            fontSize="16"
+                            y={Math.max(16, ymin + 16)}
+                            fill="var(--atlas-critical)"
+                            fontSize="15"
                             fontWeight="bold"
-                            fontFamily="monospace"
+                            fontFamily="var(--font-mono)"
                           >
                             {reg.id}
                           </text>
@@ -467,7 +496,7 @@ export default function ChangeDetectionPage() {
 
                   {/* Swipe Divider Line */}
                   <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-white shadow"
+                    className="absolute top-0 bottom-0 w-0.5 bg-[var(--atlas-surface)]"
                     style={{left: `${swipePct}%`}}
                     aria-hidden="true"
                   />
@@ -493,8 +522,8 @@ export default function ChangeDetectionPage() {
           </section>
 
           {/* Controls */}
-          <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
-            <h2 className="text-base font-semibold">Worker &amp; Filter Controls</h2>
+          <section className="atlas-panel p-5 space-y-5">
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Worker &amp; Filter Controls</h2>
 
             <div className="space-y-1.5">
               <label htmlFor="chg-sens" className="flex justify-between text-xs font-medium">
@@ -538,7 +567,7 @@ export default function ChangeDetectionPage() {
                 id="chg-zoom"
                 value={zoomLevel}
                 onChange={(e) => setZoomLevel(Number(e.target.value))}
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs min-h-[40px]"
+                className="w-full rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
               >
                 <option value={1}>1.0x Fit</option>
                 <option value={1.5}>1.5x Zoom</option>
@@ -556,7 +585,7 @@ export default function ChangeDetectionPage() {
               <span>Show Tile Intensity Heatmap</span>
             </label>
 
-            <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+            <div className="pt-3 border-t border-[var(--atlas-rule)] text-xs font-mono text-[var(--atlas-muted)] space-y-1">
               <p>GSD: {gsdMetersPerPixel ? `${gsdMetersPerPixel} m/px` : 'Unknown (m² disabled)'}</p>
               <p>Status: {computing ? 'Worker processing...' : `${changeRegions.length} regions clustered`}</p>
             </div>
@@ -565,13 +594,15 @@ export default function ChangeDetectionPage() {
       )}
 
       {/* Regions Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-semibold">Clustered Change Regions ({changeRegions.length})</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Clustered Change Regions ({changeRegions.length})
+          </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
               <tr>
                 <th className="py-2.5 px-4">ID</th>
                 <th className="py-2.5 px-4">Classification</th>
@@ -582,17 +613,17 @@ export default function ChangeDetectionPage() {
                 <th className="py-2.5 px-4">Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--atlas-rule)]">
               {changeRegions.map((reg) => (
                 <tr key={reg.id}>
                   <td className="py-2.5 px-4 font-mono">{reg.id}</td>
                   <td className="py-2.5 px-4 font-medium">{reg.classification}</td>
-                  <td className="py-2.5 px-4 font-semibold uppercase">{reg.severity}</td>
+                  <td className="py-2.5 px-4 font-mono font-semibold uppercase">{reg.severity}</td>
                   <td className="py-2.5 px-4 text-right font-mono tabular-nums">{reg.pixelCount}</td>
                   <td className="py-2.5 px-4 text-right font-mono tabular-nums">
                     {reg.areaSqM !== null ? reg.areaSqM.toFixed(1) : 'Unknown GSD'}
                   </td>
-                  <td className="py-2.5 px-4 text-slate-600 dark:text-slate-300">{reg.reason}</td>
+                  <td className="py-2.5 px-4 text-[var(--atlas-muted)]">{reg.reason}</td>
                   <td className="py-2.5 px-4">
                     <SourceTag source={reg.source} />
                   </td>

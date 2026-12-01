@@ -64,25 +64,30 @@ export default function AccuracyLabPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Georeferencing Accuracy Lab</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+            08 Verify · Haversine Residual &amp; Sensitivity Audit
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Georeferencing Accuracy Lab
+          </h1>
+          <p className="text-sm text-[var(--atlas-muted)]">
             Evaluate georeferenced predictions against ground truth coordinates (PASS target: mean Haversine error ≤ 10.0 m) plus Monte Carlo sensitivity simulation.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => downloadCsv('ground_truth_template.csv', SAMPLE_TEMPLATES.groundTruthCsv)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 min-h-[40px]"
+            className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold min-h-[40px]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Template CSV</span>
           </button>
 
-          <label className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 cursor-pointer min-h-[40px]">
+          <label className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
             <Upload className="h-4 w-4" aria-hidden="true" />
             <span>Upload Ground Truth CSV</span>
             <input
@@ -96,16 +101,22 @@ export default function AccuracyLabPage() {
       </div>
 
       {uploadError && (
-        <div role="alert" className="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/60 px-4 py-3 text-sm text-red-800 dark:text-red-200">
+        <div
+          role="alert"
+          className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)]"
+        >
           {uploadError}
         </div>
       )}
 
-      {/* Metrics Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-6 gap-4">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Target (≤ 10 m)</p>
-          <div className="mt-2">
+      {/* Ruled Accuracy Metrics Ledger */}
+      <section
+        aria-label="Georeferencing accuracy metrics"
+        className="atlas-panel grid grid-cols-2 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--atlas-rule)]"
+      >
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Target (≤ 10 m)</p>
+          <div className="mt-1.5">
             <VerificationIndicator
               passed={evalResult.matchedCount > 0 && evalResult.passed}
               passText="PASS"
@@ -113,50 +124,52 @@ export default function AccuracyLabPage() {
             />
           </div>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Matched Records</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums">{evalResult.matchedCount}</p>
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Matched</p>
+          <p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--atlas-ink)]">
+            {evalResult.matchedCount}
+          </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Mean Error</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums">
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Mean Error</p>
+          <p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--atlas-ink)]">
             {evalResult.meanErrorM.toFixed(2)} m
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">Median Error</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums">
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Median Error</p>
+          <p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--atlas-ink)]">
             {evalResult.medianErrorM.toFixed(2)} m
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">RMSE</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums">
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">RMSE</p>
+          <p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--atlas-ink)]">
             {evalResult.rmseM.toFixed(2)} m
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">95th Percentile</p>
-          <p className="mt-1 text-xl font-bold font-mono tabular-nums">
+        <div className="p-4">
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">95th Pct.</p>
+          <p className="mt-1 text-lg font-bold font-mono tabular-nums text-[var(--atlas-ink)]">
             {evalResult.p95ErrorM.toFixed(2)} m
           </p>
         </div>
       </section>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         {/* Per-Record Ground Truth Comparison */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <h2 className="text-base font-semibold">Matched Haversine Residuals</h2>
+        <section className="atlas-panel overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex items-center justify-between">
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Matched Haversine Residuals</h2>
             <SourceTag source="COMPUTED" />
           </div>
           {evalResult.records.length === 0 ? (
             <div className="p-8 text-center space-y-3">
-              <p className="text-sm text-slate-500">No matched ground truth records yet.</p>
+              <p className="text-sm text-[var(--atlas-muted)]">No matched ground truth records yet.</p>
               <button
                 type="button"
                 onClick={() => void loadDemoScenario()}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white min-h-[38px]"
+                className="atlas-btn-primary px-4 py-2 text-xs font-semibold min-h-[38px]"
               >
                 Load Demo Scenario
               </button>
@@ -164,7 +177,7 @@ export default function AccuracyLabPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
                   <tr>
                     <th className="py-2.5 px-4">ID</th>
                     <th className="py-2.5 px-4">Class</th>
@@ -173,7 +186,7 @@ export default function AccuracyLabPage() {
                     <th className="py-2.5 px-4 text-right">Error (m)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
+                <tbody className="divide-y divide-[var(--atlas-rule)] font-mono tabular-nums">
                   {evalResult.records.map((rec) => (
                     <tr key={rec.id}>
                       <td className="py-2.5 px-4">{rec.id}</td>
@@ -184,7 +197,7 @@ export default function AccuracyLabPage() {
                       <td className="py-2.5 px-4 text-right">
                         {rec.trueLat.toFixed(5)}, {rec.trueLon.toFixed(5)}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-bold">
+                      <td className="py-2.5 px-4 text-right font-bold text-[var(--atlas-teal)]">
                         {rec.errorM.toFixed(2)} m
                       </td>
                     </tr>
@@ -196,16 +209,16 @@ export default function AccuracyLabPage() {
         </section>
 
         {/* Monte Carlo Sensitivity Test */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <section className="atlas-panel p-5 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--atlas-rule)]">
             <div className="flex items-center gap-2">
-              <Activity className="h-4 w-4 text-amber-500" aria-hidden="true" />
-              <h2 className="text-base font-semibold">Monte Carlo Sensitivity Test</h2>
+              <Activity className="h-4 w-4 text-[var(--atlas-high)]" aria-hidden="true" />
+              <h2 className="text-base font-bold text-[var(--atlas-ink)]">Monte Carlo Sensitivity Test</h2>
             </div>
             <SourceTag source="SIMULATED SAMPLE" />
           </div>
 
-          <p className="text-xs text-amber-800 dark:text-amber-300">
+          <p className="text-xs text-[var(--atlas-high)] font-medium">
             Notice: Synthetic perturbation study — not field survey accuracy. Evaluates flat-ground ENU error propagation under sensor noise.
           </p>
 
@@ -279,28 +292,28 @@ export default function AccuracyLabPage() {
             type="button"
             onClick={() => setMcSeed((s) => s + 1)}
             disabled={!monteCarlo}
-            className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[38px]"
+            className="atlas-btn-secondary px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[38px]"
           >
             Re-run Simulation
           </button>
 
           {monteCarlo && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-200 dark:border-slate-800 text-xs font-mono tabular-nums">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--atlas-rule)] text-xs font-mono tabular-nums">
               <div>
-                <p className="text-slate-500 dark:text-slate-400 font-sans">Sim Mean</p>
-                <p className="text-base font-bold">{monteCarlo.meanErrorM} m</p>
+                <p className="text-[var(--atlas-muted)] font-sans">Sim Mean</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.meanErrorM} m</p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400 font-sans">Sim Median</p>
-                <p className="text-base font-bold">{monteCarlo.medianErrorM} m</p>
+                <p className="text-[var(--atlas-muted)] font-sans">Sim Median</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.medianErrorM} m</p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400 font-sans">Sim P95</p>
-                <p className="text-base font-bold">{monteCarlo.p95ErrorM} m</p>
+                <p className="text-[var(--atlas-muted)] font-sans">Sim P95</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.p95ErrorM} m</p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400 font-sans">≤ 10 m Rate</p>
-                <p className="text-base font-bold">{monteCarlo.within10mPct}%</p>
+                <p className="text-[var(--atlas-muted)] font-sans">≤ 10 m Rate</p>
+                <p className="text-base font-bold text-[var(--atlas-safe)]">{monteCarlo.within10mPct}%</p>
               </div>
             </div>
           )}

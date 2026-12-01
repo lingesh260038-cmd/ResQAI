@@ -13,7 +13,6 @@ export function buildCspDirectives(bhuvanWmsOrigin: string | null): Record<strin
   const connectSrc = [
     "'self'",
     'https://storage.googleapis.com',
-    'https://tfhub.dev',
     'blob:',
   ];
 
@@ -31,7 +30,7 @@ export function buildCspDirectives(bhuvanWmsOrigin: string | null): Record<strin
     'connect-src': connectSrc,
     'media-src': ["'self'", 'blob:', 'data:'],
     'worker-src': ["'self'", 'blob:'],
-    'frame-ancestors': ["'self'", 'https://aistudio.google.com', 'https://*.google.com'],
+    'frame-ancestors': ["'self'"],
   };
 }
 
@@ -56,7 +55,9 @@ export function buildSecurityHeadersMiddleware() {
 }
 
 /**
- * Enforces same-origin requests for mutating API endpoints without wildcard CORS.
+ * Enforces same-origin requests without wildcard CORS.
+ * Compares Origin against the HTTP Host header (or configured APP_URL host)
+ * and never trusts client-supplied X-Forwarded-Host headers.
  */
 export function enforceSameOrigin(req: Request, res: Response, next: NextFunction): void {
   const origin = req.headers.origin;
@@ -64,15 +65,30 @@ export function enforceSameOrigin(req: Request, res: Response, next: NextFunctio
     next();
     return;
   }
-  const host = req.headers['x-forwarded-host'] ?? req.headers.host;
-  if (!host) {
-    next();
+
+  const hostHeader = Array.isArray(req.headers.host) ? req.headers.host[0] : req.headers.host;
+  const allowedHosts = new Set<string>();
+  if (hostHeader) {
+    allowedHosts.add(hostHeader.trim().toLowerCase());
+  }
+
+  const appUrl = (process.env.APP_URL ?? '').trim();
+  if (appUrl) {
+    try {
+      allowedHosts.add(new URL(appUrl).host.toLowerCase());
+    } catch {
+      // Ignore invalid APP_URL
+    }
+  }
+
+  if (allowedHosts.size === 0) {
+    res.status(403).json({error: 'Cross-origin request rejected.'});
     return;
   }
+
   try {
     const parsedOrigin = new URL(origin);
-    const normalizedHost = Array.isArray(host) ? host[0] : host;
-    if (parsedOrigin.host === normalizedHost) {
+    if (allowedHosts.has(parsedOrigin.host.toLowerCase())) {
       next();
       return;
     }
@@ -142,5 +158,18 @@ export function createAiRouteLimiter() {
     standardHeaders: true,
     legacyHeaders: false,
     message: {error: 'AI analysis rate limit reached. Please wait a moment and retry.'},
+  });
+}
+
+/**
+ * Creates a stricter rate limiter for multi-call agent runs (6 req/min per IP).
+ */
+export function createAgentRunLimiter() {
+  return rateLimit({
+    windowMs: 60 * 1000,
+    max: 6,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {error: 'Agent pipeline rate limit reached. Please wait before re-running agents.'},
   });
 }

@@ -21,6 +21,8 @@ import {
   type MissionSnapshot,
 } from './tools.ts';
 
+export const MAX_GEMINI_CALLS_PER_AGENT_RUN = 12;
+
 export interface AgentPipelineResult {
   trace: AgentTraceStep[];
   scoredZones: ZoneInfo[];
@@ -79,12 +81,20 @@ function extractJsonObject(text: string): unknown {
   }
 }
 
+function consumeRunBudgetOrThrow(budget: {count: number; limit: number}): void {
+  if (budget.count >= budget.limit) {
+    throw new Error('AGENT_RUN_CALL_CAP_REACHED');
+  }
+  budget.count += 1;
+}
+
 async function runSingleGeminiAgent(
   ai: GoogleGenAI,
   model: string,
   agentDef: (typeof AGENT_DEFS)[number],
   mission: MissionSnapshot,
   priorSummaries: string[],
+  runBudget: {count: number; limit: number},
 ): Promise<{
   parsed: {summary: string; keyFindings: string[]; citedRecordIds: string[]};
   toolCalls: ToolCallTrace[];
@@ -109,15 +119,16 @@ async function runSingleGeminiAgent(
 
   const contents: Content[] = [{role: 'user', parts: [{text: promptText}]}];
 
-  for (let round = 0; round < 3; round++) {
-    geminiService.consumeQuotaOrThrow();
-    const response = await geminiService.withTimeoutAndRetry(agentDef.id, () =>
+  for (let round = 0; round < 2; round++) {
+    consumeRunBudgetOrThrow(runBudget);
+    const response = await geminiService.withTimeoutAndRetry(agentDef.id, (signal) =>
       ai.models.generateContent({
         model,
         contents,
         config: {
           systemInstruction,
           tools: [{functionDeclarations: MISSION_TOOL_DECLARATIONS}],
+          abortSignal: signal,
         },
       }),
     );
@@ -163,9 +174,9 @@ async function runSingleGeminiAgent(
     return {parsed: validated, toolCalls};
   }
 
-  // Final structured formatting pass if tool loop exhausted 3 rounds
-  geminiService.consumeQuotaOrThrow();
-  const finalResp = await geminiService.withTimeoutAndRetry(`${agentDef.id}_final`, () =>
+  // Final structured formatting pass if tool loop exhausted 2 rounds
+  consumeRunBudgetOrThrow(runBudget);
+  const finalResp = await geminiService.withTimeoutAndRetry(`${agentDef.id}_final`, (signal) =>
     ai.models.generateContent({
       model,
       contents,
@@ -181,6 +192,7 @@ async function runSingleGeminiAgent(
           },
           required: ['summary', 'keyFindings', 'citedRecordIds'],
         },
+        abortSignal: signal,
       },
     }),
   );
@@ -419,6 +431,7 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
   const trace: AgentTraceStep[] = [];
   const priorSummaries: string[] = [];
   let usedLiveAiAnywhere = false;
+  const runBudget = {count: 0, limit: MAX_GEMINI_CALLS_PER_AGENT_RUN};
 
   const validEntityIds = new Set<string>([
     ...mission.detections.map((d) => d.id),
@@ -449,47 +462,50 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
 
     try {
       if (agentDef.id === 'verification_critic') {
-        geminiService.consumeQuotaOrThrow();
-        const criticResp = await geminiService.withTimeoutAndRetry('verification_critic', () =>
-          aiClient.models.generateContent({
-            model,
-            contents: [
-              {
-                role: 'user',
-                parts: [
-                  {
-                    text: JSON.stringify({
-                      priorAgents: trace.map((t) => ({
-                        agent: t.agentName,
-                        summary: t.summary,
-                        details: t.details,
-                      })),
-                      validIds: Array.from(validEntityIds),
-                      deterministicScores: scoredZones.map((z) => ({
-                        id: z.id,
-                        priorityScore: z.priorityScore,
-                      })),
-                    }),
-                  },
-                ],
-              },
-            ],
-            config: {
-              systemInstruction:
-                'You are the Verification Critic Agent for ResQAI. Reject any claim or record ID not present in validIds or contradicting deterministicScores.',
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: Type.OBJECT,
-                properties: {
-                  verified: {type: Type.BOOLEAN},
-                  supportedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
-                  rejectedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
-                  rationale: {type: Type.STRING},
+        consumeRunBudgetOrThrow(runBudget);
+        const criticResp = await geminiService.withTimeoutAndRetry(
+          'verification_critic',
+          (signal) =>
+            aiClient.models.generateContent({
+              model,
+              contents: [
+                {
+                  role: 'user',
+                  parts: [
+                    {
+                      text: JSON.stringify({
+                        priorAgents: trace.map((t) => ({
+                          agent: t.agentName,
+                          summary: t.summary,
+                          details: t.details,
+                        })),
+                        validIds: Array.from(validEntityIds),
+                        deterministicScores: scoredZones.map((z) => ({
+                          id: z.id,
+                          priorityScore: z.priorityScore,
+                        })),
+                      }),
+                    },
+                  ],
                 },
-                required: ['verified', 'supportedClaims', 'rejectedClaims', 'rationale'],
+              ],
+              config: {
+                systemInstruction:
+                  'You are the Verification Critic Agent for ResQAI. Reject any claim or record ID not present in validIds or contradicting deterministicScores.',
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.OBJECT,
+                  properties: {
+                    verified: {type: Type.BOOLEAN},
+                    supportedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
+                    rejectedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
+                    rationale: {type: Type.STRING},
+                  },
+                  required: ['verified', 'supportedClaims', 'rejectedClaims', 'rationale'],
+                },
+                abortSignal: signal,
               },
-            },
-          }),
+            }),
         );
 
         const criticParsed = CriticVerificationSchema.parse(
@@ -517,6 +533,7 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
           agentDef,
           mission,
           priorSummaries,
+          runBudget,
         );
         usedLiveAiAnywhere = true;
         const unknownIds = parsed.citedRecordIds.filter((id) => !validEntityIds.has(id));

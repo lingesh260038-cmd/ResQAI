@@ -24,6 +24,37 @@ function downloadText(filename: string, content: string, mime: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const FACTOR_META: Array<{
+  key: keyof ZoneInfo['contributions'];
+  label: string;
+  shortLabel: string;
+  colorVar: string;
+  patternClass?: string;
+}> = [
+  {key: 'damage', label: 'Damage', shortLabel: 'Dmg', colorVar: 'var(--atlas-critical)'},
+  {key: 'populationExposure', label: 'Population', shortLabel: 'Pop', colorVar: 'var(--atlas-high)'},
+  {
+    key: 'peopleDetected',
+    label: 'People Seen',
+    shortLabel: 'UAV',
+    colorVar: 'var(--atlas-teal)',
+    patternClass: 'atlas-hatch-diagonal',
+  },
+  {
+    key: 'criticalFacilityProximity',
+    label: 'Facility Prox.',
+    shortLabel: 'Facil',
+    colorVar: 'var(--atlas-route)',
+  },
+  {
+    key: 'accessDifficulty',
+    label: 'Access Diff.',
+    shortLabel: 'Access',
+    colorVar: 'var(--atlas-safe)',
+    patternClass: 'atlas-hatch-vertical',
+  },
+];
+
 export default function PrioritiesAndResourcesPage() {
   const {
     zones,
@@ -88,15 +119,19 @@ export default function PrioritiesAndResourcesPage() {
   if (!scenarioLoaded && zones.length === 0) {
     return (
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold tracking-tight">Priorities &amp; Resource Allocation</h1>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center space-y-3">
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <div className="atlas-panel atlas-header-contours p-5">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Priorities &amp; Resource Allocation
+          </h1>
+        </div>
+        <div className="atlas-panel p-10 text-center space-y-3">
+          <p className="text-sm text-[var(--atlas-muted)]">
             Load the demo flood scenario or upload GeoJSON/CSV data to rank zones and plan routes.
           </p>
           <button
             type="button"
             onClick={() => void loadDemoScenario()}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 min-h-[40px]"
+            className="atlas-btn-primary px-4 py-2 text-xs font-semibold min-h-[40px]"
           >
             Load Demo Scenario
           </button>
@@ -107,104 +142,152 @@ export default function PrioritiesAndResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Priorities &amp; Resource Allocation</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Formula: Priority = 100 × (0.30·Damage + 0.25·PopExposure + 0.20·PeopleDetected + 0.15·FacilityProximity + 0.10·AccessDifficulty).
+      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+            07 Respond · Field Dossiers &amp; Dispatch Stamps
+          </span>
+          <SourceTag source="COMPUTED" />
+        </div>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          Priorities &amp; Resource Allocation
+        </h1>
+        <p className="text-xs font-mono text-[var(--atlas-muted)]">
+          Priority = 100 × (0.30·Damage + 0.25·PopExposure + 0.20·PeopleDetected + 0.15·FacilityProximity + 0.10·AccessDifficulty)
         </p>
       </div>
 
       {/* Human-in-the-loop Dispatch Notice */}
       <div
         role="note"
-        className="rounded-lg border border-sky-300 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50 px-4 py-3 text-xs text-sky-900 dark:text-sky-200"
+        className="rounded-[3px] border border-[var(--atlas-teal)] bg-[var(--atlas-teal-wash)] px-4 py-3 text-xs text-[var(--atlas-ink)]"
       >
-        Human-in-the-loop safeguard: Nothing is dispatched automatically without operator approval. All dispatch recommendations below are decision-support simulations.
+        <span className="font-mono font-semibold text-[var(--atlas-teal)] mr-2">SAFEGUARD:</span>
+        Human-in-the-loop required: Nothing is dispatched automatically without an operator stamp. All dispatch recommendations below are decision-support simulations.
       </div>
 
-      {/* Zone Ranking + Why This Zone Panel */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <section className="xl:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-            <h2 className="text-base font-semibold">Zone Priority Breakdown</h2>
-            <SourceTag source="COMPUTED" />
+      {/* Numbered Field Dossiers + Why This Zone Panel */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <section
+          aria-label="Numbered zone field dossiers"
+          className="xl:col-span-2 atlas-panel overflow-hidden"
+        >
+          <div className="px-5 py-3.5 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+                Zone Field Dossiers ({zones.length})
+              </h2>
+              <p className="text-xs text-[var(--atlas-muted)]">
+                Each dossier bar decomposes the total score across all five weighted factors.
+              </p>
+            </div>
+            {/* 5-factor legend */}
+            <ul className="flex flex-wrap items-center gap-3 text-[11px] font-mono text-[var(--atlas-muted)]">
+              {FACTOR_META.map((f) => (
+                <li key={f.key} className="inline-flex items-center gap-1.5">
+                  <span
+                    className={`inline-block w-3 h-3 border border-[var(--atlas-rule-strong)] ${f.patternClass ?? ''}`}
+                    style={{backgroundColor: f.colorVar}}
+                    aria-hidden="true"
+                  />
+                  <span>{f.shortLabel}</span>
+                </li>
+              ))}
+            </ul>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                <tr>
-                  <th className="py-2.5 px-3">Rank / Zone</th>
-                  <th className="py-2.5 px-3 text-right">Dmg</th>
-                  <th className="py-2.5 px-3 text-right">Pop</th>
-                  <th className="py-2.5 px-3 text-right">People</th>
-                  <th className="py-2.5 px-3 text-right">Facil</th>
-                  <th className="py-2.5 px-3 text-right">Access</th>
-                  <th className="py-2.5 px-3 text-right">Score</th>
-                  {baselineSnapshot && <th className="py-2.5 px-3 text-right">Before→After</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
-                {zones.map((z, idx) => {
-                  const base = baselineSnapshot?.find((b) => b.id === z.id);
-                  const isSel = selectedZone?.id === z.id;
-                  return (
-                    <tr
-                      key={z.id}
+
+          <div className="divide-y divide-[var(--atlas-rule)]">
+            {zones.map((z, idx) => {
+              const base = baselineSnapshot?.find((b) => b.id === z.id);
+              const isSel = selectedZone?.id === z.id;
+              const dossierNum = String(idx + 1).padStart(2, '0');
+              return (
+                <article
+                  key={z.id}
+                  className={`p-4 transition-colors ${
+                    isSel ? 'bg-[var(--atlas-teal-wash)]' : 'hover:bg-[var(--atlas-surface-alt)]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-3">
+                    <button
+                      type="button"
                       onClick={() => setSelectedZoneId(z.id)}
-                      className={`cursor-pointer ${
-                        isSel
-                          ? 'bg-sky-50 dark:bg-sky-950/40'
-                          : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
-                      }`}
+                      className="text-left group flex items-baseline gap-2.5 min-h-[32px]"
                     >
-                      <td className="py-3 px-3 font-sans">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedZoneId(z.id)}
-                          className="text-left font-semibold text-slate-900 dark:text-slate-100 hover:underline"
-                        >
-                          #{idx + 1} {z.name}
-                        </button>
-                      </td>
-                      <td className="py-3 px-3 text-right">{z.contributions.damage.toFixed(1)}</td>
-                      <td className="py-3 px-3 text-right">
-                        {z.contributions.populationExposure.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {z.contributions.peopleDetected.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {z.contributions.criticalFacilityProximity.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-3 text-right">
-                        {z.contributions.accessDifficulty.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-3 text-right font-bold text-sky-700 dark:text-sky-300">
-                        {z.priorityScore.toFixed(1)}
-                      </td>
-                      {baselineSnapshot && (
-                        <td className="py-3 px-3 text-right text-amber-700 dark:text-amber-300">
-                          {base
-                            ? `#${base.rank} (${base.score.toFixed(1)}) → #${idx + 1}`
-                            : '—'}
-                        </td>
+                      <span className="font-mono text-sm font-bold text-[var(--atlas-teal)] border border-[var(--atlas-rule-strong)] px-1.5 py-0.5 bg-[var(--atlas-surface)]">
+                        {dossierNum}
+                      </span>
+                      <span className="font-display text-base font-bold text-[var(--atlas-ink)] group-hover:underline">
+                        {z.name}
+                      </span>
+                      <span className="font-mono text-xs text-[var(--atlas-muted)]">{z.id}</span>
+                    </button>
+
+                    <div className="flex items-baseline gap-3 font-mono tabular-nums">
+                      {baselineSnapshot && base && (
+                        <span className="text-xs font-semibold text-[var(--atlas-high)]">
+                          Was #{base.rank} ({base.score.toFixed(1)}) → #{idx + 1}
+                        </span>
                       )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      <span className="text-lg font-bold text-[var(--atlas-ink)]">
+                        {z.priorityScore.toFixed(1)}
+                        <span className="text-xs font-normal text-[var(--atlas-muted)]"> / 100</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 5-Factor Segmented Score Bar */}
+                  <div
+                    className="mt-3 h-4 w-full border border-[var(--atlas-rule-strong)] bg-[var(--atlas-bg)] flex overflow-hidden rounded-[2px]"
+                    role="img"
+                    aria-label={`${z.name} five-factor score breakdown totaling ${z.priorityScore.toFixed(1)} out of 100`}
+                  >
+                    {FACTOR_META.map((factor) => {
+                      const val = Math.max(0, z.contributions[factor.key]);
+                      return (
+                        <div
+                          key={factor.key}
+                          className={`h-full border-r border-[var(--atlas-surface)] last:border-r-0 ${factor.patternClass ?? ''}`}
+                          style={{
+                            width: `${Math.min(100, val)}%`,
+                            backgroundColor: factor.colorVar,
+                          }}
+                          title={`${factor.label}: ${val.toFixed(1)} pts`}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  {/* Explicit 5-Factor Numeric Readout */}
+                  <div className="mt-2.5 grid grid-cols-5 gap-2 text-[11px] font-mono tabular-nums">
+                    {FACTOR_META.map((factor) => (
+                      <div key={factor.key} className="border-t border-[var(--atlas-rule)] pt-1">
+                        <span className="block text-[var(--atlas-muted)]">{factor.shortLabel}</span>
+                        <span className="font-semibold text-[var(--atlas-ink)]">
+                          {z.contributions[factor.key].toFixed(1)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
-        {/* Why This Zone? Panel */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h2 className="text-base font-semibold">Why This Zone?</h2>
+        {/* Why This Zone? Evidence Docket */}
+        <section className="atlas-panel p-5 space-y-3">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Why This Zone?</h2>
           {selectedZone ? (
             <div className="space-y-3 text-xs">
-              <p className="text-sm font-bold">{selectedZone.name}</p>
-              <p className="text-slate-600 dark:text-slate-400">
-                Score {selectedZone.priorityScore.toFixed(1)}/100 driven by{' '}
+              <div className="pb-2 border-b border-[var(--atlas-rule)]">
+                <p className="font-display text-base font-bold text-[var(--atlas-ink)]">
+                  {selectedZone.name}
+                </p>
+                <p className="font-mono text-[11px] text-[var(--atlas-muted)]">{selectedZone.id}</p>
+              </div>
+              <p className="text-[var(--atlas-ink)] leading-relaxed">
+                Score <span className="font-mono font-bold">{selectedZone.priorityScore.toFixed(1)}/100</span> driven by{' '}
                 {selectedZone.population.toLocaleString()} residents,{' '}
                 {selectedZone.peopleDetectedCount} UAV-detected individuals, and{' '}
                 {selectedZone.floodedAccessOnly
@@ -212,7 +295,7 @@ export default function PrioritiesAndResourcesPage() {
                   : 'passable highway access.'}
               </p>
               <div>
-                <p className="font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+                <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--atlas-muted)] mb-2">
                   Linked Evidence Records
                 </p>
                 <ul className="space-y-1.5">
@@ -223,9 +306,9 @@ export default function PrioritiesAndResourcesPage() {
                     return (
                       <li
                         key={evId}
-                        className="rounded border border-slate-200 dark:border-slate-800 px-2.5 py-1.5"
+                        className="atlas-inset px-2.5 py-2 text-[var(--atlas-ink)]"
                       >
-                        <span className="font-mono font-semibold">{evId}: </span>
+                        <span className="font-mono font-semibold text-[var(--atlas-teal)]">{evId}: </span>
                         {det && `${det.className} at T+${det.timestampSec}s (${(det.confidence * 100).toFixed(0)}%)`}
                         {dmg && `${dmg.className} [${dmg.damageLevel}] — ${dmg.reason}`}
                         {fac && `${fac.name} (${fac.status})`}
@@ -237,17 +320,19 @@ export default function PrioritiesAndResourcesPage() {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-slate-500">Select a zone row to inspect evidence.</p>
+            <p className="text-xs text-[var(--atlas-muted)]">Select a zone dossier to inspect evidence.</p>
           )}
         </section>
       </div>
 
       {/* What-If Simulator */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <section className="atlas-panel p-5 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--atlas-rule)]">
           <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h2 className="text-base font-semibold">What-If Simulator (Live Re-Rank &amp; Re-Route)</h2>
+            <Sliders className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              What-If Simulator (Live Re-Rank &amp; Re-Route)
+            </h2>
           </div>
           <button
             type="button"
@@ -256,7 +341,7 @@ export default function PrioritiesAndResourcesPage() {
               setPriorityWeights(DEFAULT_PRIORITY_WEIGHTS);
               void loadDemoScenario();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 min-h-[36px]"
+            className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium min-h-[36px]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Reset Scenario &amp; Weights</span>
@@ -266,24 +351,24 @@ export default function PrioritiesAndResourcesPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Road Status Toggles */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
               Toggle Road Corridors
             </h3>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {edges.map((e) => (
                 <div
                   key={e.id}
-                  className="flex items-center justify-between gap-2 text-xs border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"
+                  className="atlas-inset flex items-center justify-between gap-2 text-xs px-3 py-2"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium truncate">{e.name}</p>
+                    <p className="font-medium text-[var(--atlas-ink)] truncate">{e.name}</p>
                     <RoadStatusIndicator status={e.status} />
                   </div>
                   <select
                     aria-label={`Road status for ${e.name}`}
                     value={e.status}
                     onChange={(ev) => handleEdgeChange(e.id, ev.target.value as RoadStatus)}
-                    className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs min-h-[32px]"
+                    className="rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1 text-xs min-h-[34px]"
                   >
                     <option value="open">Open</option>
                     <option value="flooded">Flooded</option>
@@ -296,16 +381,16 @@ export default function PrioritiesAndResourcesPage() {
 
           {/* Resource Stock Adjustments */}
           <div className="space-y-2">
-            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
               Adjust Available Stock
             </h3>
             <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
               {resources.map((r) => (
                 <div
                   key={r.id}
-                  className="flex items-center justify-between gap-2 text-xs border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2"
+                  className="atlas-inset flex items-center justify-between gap-2 text-xs px-3 py-2"
                 >
-                  <span className="truncate font-medium">{r.name}</span>
+                  <span className="truncate font-medium text-[var(--atlas-ink)]">{r.name}</span>
                   <input
                     type="number"
                     min={0}
@@ -313,7 +398,7 @@ export default function PrioritiesAndResourcesPage() {
                     aria-label={`Quantity for ${r.name}`}
                     value={r.totalAvailable}
                     onChange={(ev) => handleResourceChange(r.id, Number(ev.target.value))}
-                    className="w-16 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1 text-right font-mono tabular-nums"
+                    className="w-16 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1 text-right font-mono tabular-nums"
                   />
                 </div>
               ))}
@@ -322,7 +407,7 @@ export default function PrioritiesAndResourcesPage() {
 
           {/* Weight Sliders */}
           <div className="space-y-2.5">
-            <h3 className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            <h3 className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
               Priority Formula Weights
             </h3>
             {(
@@ -336,8 +421,10 @@ export default function PrioritiesAndResourcesPage() {
             ).map(([key, label]) => (
               <label key={key} className="block text-xs space-y-1">
                 <div className="flex justify-between">
-                  <span>{label}</span>
-                  <span className="font-mono tabular-nums">{priorityWeights[key].toFixed(2)}</span>
+                  <span className="text-[var(--atlas-ink)]">{label}</span>
+                  <span className="font-mono tabular-nums text-[var(--atlas-ink)]">
+                    {priorityWeights[key].toFixed(2)}
+                  </span>
                 </div>
                 <input
                   type="range"
@@ -358,13 +445,13 @@ export default function PrioritiesAndResourcesPage() {
       {unmetNeeds.length > 0 && (
         <section
           aria-label="Unmet zone needs"
-          className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-4 space-y-2"
+          className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] p-4 space-y-2"
         >
-          <h2 className="text-sm font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <h2 className="text-sm font-bold text-[var(--atlas-ink)] flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--atlas-high)]" aria-hidden="true" />
             <span>Unmet Needs &amp; Blocked-Route Alerts ({unmetNeeds.length})</span>
           </h2>
-          <ul className="space-y-1 text-xs text-amber-900 dark:text-amber-200">
+          <ul className="space-y-1 text-xs text-[var(--atlas-ink)]">
             {unmetNeeds.map((u) => (
               <li key={u.zoneId}>
                 <span className="font-semibold">{u.zoneName}: </span>
@@ -375,45 +462,52 @@ export default function PrioritiesAndResourcesPage() {
         </section>
       )}
 
-      {/* Dispatch Recommendations + HITL Gate */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-semibold">
+      {/* Dispatch Recommendations + Decision Stamps */}
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
             Simulated Dispatch Recommendations ({recommendations.length})
           </h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="font-mono text-xs text-[var(--atlas-muted)]">
             Dijkstra shortest-path routing (excludes blocked roads)
           </span>
         </div>
-        <div className="divide-y divide-slate-200 dark:divide-slate-800">
+        <div className="divide-y divide-[var(--atlas-rule)]">
           {recommendations.map((rec) => {
             const draftReason = reasonDrafts[rec.id] ?? '';
             const draftUnits = editUnitsDrafts[rec.id] ?? rec.unitsAssigned;
+            const statusTone =
+              rec.decisionStatus === 'approved'
+                ? 'border-[var(--atlas-safe)] text-[var(--atlas-safe)] bg-[var(--atlas-safe-wash)]'
+                : rec.decisionStatus === 'rejected'
+                  ? 'border-[var(--atlas-critical)] text-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)]'
+                  : rec.decisionStatus === 'edited'
+                    ? 'border-[var(--atlas-high)] text-[var(--atlas-high)] bg-[var(--atlas-high-wash)]'
+                    : 'border-[var(--atlas-rule-strong)] text-[var(--atlas-muted)] bg-[var(--atlas-surface-alt)]';
+
             return (
               <div key={rec.id} className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="space-y-1.5 text-xs">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                      {rec.id}
-                    </span>
-                    <span className="text-sm font-semibold">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="font-mono font-bold text-[var(--atlas-ink)]">{rec.id}</span>
+                    <span className="text-sm font-bold text-[var(--atlas-ink)]">
                       {rec.unitsAssigned}× {rec.resourceName} → {rec.zoneName}
                     </span>
                     <SourceTag source={rec.source} />
-                    <span className="font-mono font-semibold uppercase text-sky-700 dark:text-sky-300">
-                      Status: {rec.decisionStatus}
+                    <span className={`atlas-stamp px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${statusTone}`}>
+                      {rec.decisionStatus}
                     </span>
                   </div>
-                  <p className="text-slate-600 dark:text-slate-300">{rec.reason}</p>
-                  <p className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                  <p className="text-[var(--atlas-ink)]">{rec.reason}</p>
+                  <p className="font-mono tabular-nums text-[var(--atlas-muted)]">
                     Route: {rec.routeNodes.join(' → ')} · Distance:{' '}
                     {rec.distanceKm !== null ? `${rec.distanceKm} km` : '—'} · ETA:{' '}
                     {rec.etaMinutes !== null ? `${rec.etaMinutes} min` : '—'} (assumed{' '}
                     {rec.speedAssumptionKmh} km/h)
                   </p>
                   {rec.operatorReason && (
-                    <p className="text-emerald-700 dark:text-emerald-400 font-medium">
-                      Operator note: {rec.operatorReason}
+                    <p className="text-[var(--atlas-safe)] font-semibold">
+                      Operator log note: {rec.operatorReason}
                     </p>
                   )}
                 </div>
@@ -431,7 +525,7 @@ export default function PrioritiesAndResourcesPage() {
                         [rec.id]: Number(e.target.value),
                       }))
                     }
-                    className="w-16 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1.5 text-xs font-mono tabular-nums"
+                    className="w-16 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1.5 text-xs font-mono tabular-nums min-h-[38px]"
                   />
                   <input
                     type="text"
@@ -441,8 +535,9 @@ export default function PrioritiesAndResourcesPage() {
                     onChange={(e) =>
                       setReasonDrafts((prev) => ({...prev, [rec.id]: e.target.value}))
                     }
-                    className="w-40 rounded border border-slate-300 dark:border-slate-700 bg-transparent px-2.5 py-1.5 text-xs"
+                    className="w-40 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2.5 py-1.5 text-xs min-h-[38px]"
                   />
+                  {/* Decision Stamps (real labelled buttons) */}
                   <button
                     type="button"
                     onClick={() =>
@@ -452,7 +547,7 @@ export default function PrioritiesAndResourcesPage() {
                         draftReason || 'Approved by commander',
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 min-h-[38px]"
+                    className="atlas-stamp inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase border-[var(--atlas-safe)] bg-[var(--atlas-safe)] text-[var(--atlas-on-accent)] hover:brightness-95 min-h-[38px]"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Approve</span>
@@ -467,7 +562,7 @@ export default function PrioritiesAndResourcesPage() {
                         draftUnits,
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 min-h-[38px]"
+                    className="atlas-stamp inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] text-[var(--atlas-high)] hover:bg-[var(--atlas-surface-alt)] min-h-[38px]"
                   >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -481,7 +576,7 @@ export default function PrioritiesAndResourcesPage() {
                         draftReason || 'Rejected by operator',
                       )
                     }
-                    className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold rounded-lg bg-red-600 text-white hover:bg-red-700 min-h-[38px]"
+                    className="atlas-stamp inline-flex items-center gap-1.5 px-3 py-2 text-xs font-mono font-bold uppercase border-[var(--atlas-critical)] bg-[var(--atlas-critical)] text-[var(--atlas-on-accent)] hover:brightness-95 min-h-[38px]"
                   >
                     <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reject</span>
@@ -494,29 +589,31 @@ export default function PrioritiesAndResourcesPage() {
       </section>
 
       {/* Exportable Decision Log */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-semibold">Human-in-the-Loop Decision Log ({decisionLog.length})</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Human-in-the-Loop Decision Log ({decisionLog.length})
+          </h2>
           <button
             type="button"
             disabled={decisionLog.length === 0}
             onClick={() =>
               downloadText('resqai_decision_log.csv', buildDecisionLogCsv(decisionLog), 'text/csv')
             }
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 disabled:opacity-40 min-h-[36px]"
+            className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold disabled:opacity-40 min-h-[36px]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Export Decision CSV</span>
           </button>
         </div>
         {decisionLog.length === 0 ? (
-          <p className="p-5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="p-5 text-xs text-[var(--atlas-muted)]">
             No operator decisions recorded yet. Approve, edit, or reject any recommendation above to log it.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
                 <tr>
                   <th className="py-2.5 px-4">Log ID</th>
                   <th className="py-2.5 px-4">Rec ID</th>
@@ -526,12 +623,14 @@ export default function PrioritiesAndResourcesPage() {
                   <th className="py-2.5 px-4">Timestamp</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+              <tbody className="divide-y divide-[var(--atlas-rule)]">
                 {decisionLog.map((entry) => (
                   <tr key={entry.id}>
                     <td className="py-2.5 px-4 font-mono">{entry.id}</td>
                     <td className="py-2.5 px-4 font-mono">{entry.recommendationId}</td>
-                    <td className="py-2.5 px-4 font-semibold uppercase">{entry.action}</td>
+                    <td className="py-2.5 px-4 font-mono font-bold uppercase text-[var(--atlas-teal)]">
+                      {entry.action}
+                    </td>
                     <td className="py-2.5 px-4">
                       {entry.unitsAssigned}× {entry.resourceName} → {entry.zoneName}
                     </td>

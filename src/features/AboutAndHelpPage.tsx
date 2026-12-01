@@ -92,21 +92,28 @@ export default function AboutAndHelpPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">About ResQAI &amp; Architecture</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+        <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+          Field Reference · Architecture &amp; Disclaimers
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          About ResQAI &amp; Architecture
+        </h1>
+        <p className="text-sm text-[var(--atlas-muted)]">
           Emergency command centre built for the PromptWars × TechSpark challenge, supporting NavIC NMEA receiver log processing and optional ISRO/NRSC Bhuvan WMS tiles on Leaflet (no ISRO endorsement or live NavIC hardware testing claimed).
         </p>
       </div>
 
       {/* Services Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-semibold">Services Integration &amp; Runtime Status</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Services Integration &amp; Runtime Status
+          </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
               <tr>
                 <th className="py-3 px-4">Service</th>
                 <th className="py-3 px-4">Role in App</th>
@@ -115,18 +122,16 @@ export default function AboutAndHelpPage() {
                 <th className="py-3 px-4">Docs</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--atlas-rule)]">
               {services.map((svc) => (
                 <tr key={svc.name}>
-                  <td className="py-3 px-4 font-semibold">{svc.name}</td>
-                  <td className="py-3 px-4 max-w-xs text-slate-600 dark:text-slate-300">{svc.role}</td>
+                  <td className="py-3 px-4 font-semibold text-[var(--atlas-ink)]">{svc.name}</td>
+                  <td className="py-3 px-4 max-w-xs text-[var(--atlas-muted)]">{svc.role}</td>
                   <td className="py-3 px-4 font-mono text-[11px]">{svc.file}</td>
                   <td className="py-3 px-4">
                     <span
                       className={`inline-flex items-center gap-1.5 font-medium ${
-                        svc.active
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-amber-700 dark:text-amber-400'
+                        svc.active ? 'text-[var(--atlas-safe)]' : 'text-[var(--atlas-high)]'
                       }`}
                     >
                       {svc.active ? (
@@ -142,7 +147,7 @@ export default function AboutAndHelpPage() {
                       href={svc.docUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-sky-600 dark:text-sky-400 hover:underline"
+                      className="inline-flex items-center gap-1 text-[var(--atlas-teal)] hover:underline font-medium"
                     >
                       <span>Docs</span>
                       <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -156,23 +161,25 @@ export default function AboutAndHelpPage() {
       </section>
 
       {/* Requirement Mapping */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-semibold">Problem Statement Requirement Mapping</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Problem Statement Requirement Mapping
+          </h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
               <tr>
                 <th className="py-3 px-4">Problem Statement Line</th>
                 <th className="py-3 px-4">Implemented Capability</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            <tbody className="divide-y divide-[var(--atlas-rule)]">
               {requirementRows.map(([req, impl]) => (
                 <tr key={req}>
-                  <td className="py-3 px-4 font-medium">{req}</td>
-                  <td className="py-3 px-4 text-slate-600 dark:text-slate-300">{impl}</td>
+                  <td className="py-3 px-4 font-medium text-[var(--atlas-ink)]">{req}</td>
+                  <td className="py-3 px-4 text-[var(--atlas-muted)]">{impl}</td>
                 </tr>
               ))}
             </tbody>
@@ -182,30 +189,30 @@ export default function AboutAndHelpPage() {
 
       {/* Limitations & Edge Hardware Porting */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5 text-xs">
-          <h2 className="text-base font-semibold">Known Assumptions &amp; Limitations</h2>
-          <ul className="list-disc pl-5 space-y-1.5 text-slate-600 dark:text-slate-300">
+        <div className="atlas-panel p-5 space-y-2.5 text-xs">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Known Assumptions &amp; Limitations</h2>
+          <ul className="list-disc pl-5 space-y-1.5 text-[var(--atlas-muted)]">
             <li>
-              <strong>Flat-ground georeferencing assumption:</strong> ENU ray intersection assumes local ground is level at height <em>h</em>; steep terrain requires a Digital Elevation Model (DEM) ray-marcher.
+              <strong className="text-[var(--atlas-ink)]">Flat-ground georeferencing assumption:</strong> ENU ray intersection assumes local ground is level at height <em>h</em>; steep terrain requires a Digital Elevation Model (DEM) ray-marcher.
             </li>
             <li>
-              <strong>SAR &amp; Hyperspectral:</strong> Accepted only as pre-rendered preview images (JPEG/PNG/WebP), not raw complex SLC/ENVI sensor cubes.
+              <strong className="text-[var(--atlas-ink)]">SAR &amp; Hyperspectral:</strong> Accepted only as pre-rendered preview images (JPEG/PNG/WebP), not raw complex SLC/ENVI sensor cubes.
             </li>
             <li>
-              <strong>Change Detection:</strong> Pixel deltas smaller than a few pixels, or caused by camera parallax, shadows, or seasonal variation, cannot be reliably judged automatically.
+              <strong className="text-[var(--atlas-ink)]">Change Detection:</strong> Pixel deltas smaller than a few pixels, or caused by camera parallax, shadows, or seasonal variation, cannot be reliably judged automatically.
             </li>
             <li>
-              <strong>Simulated Dispatch:</strong> Resource routing and operator approvals are decision-support simulations only.
+              <strong className="text-[var(--atlas-ink)]">Simulated Dispatch &amp; Map Overlays:</strong> Resource routing, operator approvals, and map overlays are decision-support simulations and are not official survey data.
             </li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-2.5 text-xs">
-          <h2 className="text-base font-semibold">Edge Processing &amp; Embedded GPU Porting</h2>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-            Video detection runs entirely in the browser using MediaPipe Tasks Vision WebGPU/WASM (described honestly as <strong>browser edge processing</strong>; it has not been tested on embedded GPU hardware).
+        <div className="atlas-panel p-5 space-y-2.5 text-xs">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Edge Processing &amp; Embedded GPU Porting</h2>
+          <p className="text-[var(--atlas-muted)] leading-relaxed">
+            Video detection runs entirely in the browser using MediaPipe Tasks Vision WebGPU/WASM (described honestly as <strong className="text-[var(--atlas-ink)]">browser edge processing</strong>; it has not been tested on embedded GPU hardware).
           </p>
-          <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-[var(--atlas-muted)] leading-relaxed">
             To port onto an embedded UAV companion computer (e.g., NVIDIA Jetson Orin Nano or Google Coral): compile EfficientDet-Lite0 / YOLOv8n to TensorRT FP16 or EdgeTPU TFLite, stream MAVLink/ROS2 telemetry synchronized by monotonic PTS timestamps into the same TypeScript/C++ ENU georeferencing module, and transmit only compact GeoJSON detections over low-bandwidth links.
           </p>
         </div>

@@ -3,29 +3,183 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-display: 'Fraunces', 'Noto Sans Tamil', 'Noto Sans Devanagari', Georgia, serif;
+    --font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Rescue Field Atlas — Day (Survey Paper) */
+    --atlas-bg: #F4EFE3;
+    --atlas-surface: #FFFBF2;
+    --atlas-surface-alt: #EAE3D2;
+    --atlas-ink: #1F2A24;
+    --atlas-muted: #52594F;
+    --atlas-teal: #14594D;
+    --atlas-critical: #A8321A;
+    --atlas-high: #8A4B00;
+    --atlas-route: #6E1F4B;
+    --atlas-safe: #2F6130;
+    --atlas-on-accent: #FFFBF2;
+
+    --atlas-rule: color-mix(in srgb, #1F2A24 16%, transparent);
+    --atlas-rule-strong: color-mix(in srgb, #1F2A24 34%, transparent);
+    --atlas-teal-wash: color-mix(in srgb, #14594D 10%, #FFFBF2);
+    --atlas-critical-wash: color-mix(in srgb, #A8321A 10%, #FFFBF2);
+    --atlas-high-wash: color-mix(in srgb, #8A4B00 10%, #FFFBF2);
+    --atlas-route-wash: color-mix(in srgb, #6E1F4B 10%, #FFFBF2);
+    --atlas-safe-wash: color-mix(in srgb, #2F6130 10%, #FFFBF2);
+  }
+
+  .dark {
+    /* Rescue Field Atlas — Night Field */
+    --atlas-bg: #121A16;
+    --atlas-surface: #1B2620;
+    --atlas-surface-alt: #16201B;
+    --atlas-ink: #EDE6D3;
+    --atlas-muted: #B5BCAA;
+    --atlas-teal: #6FD3BC;
+    --atlas-critical: #FF8A6B;
+    --atlas-high: #F2B84B;
+    --atlas-route: #E79AC4;
+    --atlas-safe: #9BD08A;
+    --atlas-on-accent: #121A16;
+
+    --atlas-rule: color-mix(in srgb, #EDE6D3 16%, transparent);
+    --atlas-rule-strong: color-mix(in srgb, #EDE6D3 34%, transparent);
+    --atlas-teal-wash: color-mix(in srgb, #6FD3BC 11%, #1B2620);
+    --atlas-critical-wash: color-mix(in srgb, #FF8A6B 11%, #1B2620);
+    --atlas-high-wash: color-mix(in srgb, #F2B84B 11%, #1B2620);
+    --atlas-route-wash: color-mix(in srgb, #E79AC4 11%, #1B2620);
+    --atlas-safe-wash: color-mix(in srgb, #9BD08A 11%, #1B2620);
+  }
+
+  html {
+    background-color: var(--atlas-bg);
+    color: var(--atlas-ink);
   }
 
   body {
     font-family: var(--font-sans);
+    background-color: var(--atlas-bg);
+    color: var(--atlas-ink);
     line-height: 1.55;
   }
 
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     text-wrap: balance;
+    letter-spacing: -0.015em;
   }
 
   code, pre, .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+
+  input[type='range'] {
+    accent-color: var(--atlas-teal);
+  }
+
+  input[type='checkbox'] {
+    accent-color: var(--atlas-teal);
+  }
+
+  select option {
+    background-color: var(--atlas-surface);
+    color: var(--atlas-ink);
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Subtle topographic contour motif reserved strictly for headers */
+.atlas-header-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='120' viewBox='0 0 320 120'%3E%3Cg fill='none' stroke='%2352594F' stroke-opacity='0.11' stroke-width='0.85'%3E%3Cpath d='M-20 26 C 45 8, 110 42, 180 22 S 285 10, 340 28'/%3E%3Cpath d='M-20 52 C 55 32, 125 68, 195 46 S 290 30, 340 54'/%3E%3Cpath d='M-20 80 C 60 58, 130 96, 210 72 S 295 58, 340 82'/%3E%3Cpath d='M-20 106 C 70 88, 145 116, 225 98 S 300 84, 340 106'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 320px 120px;
+}
+
+.dark .atlas-header-contours {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='120' viewBox='0 0 320 120'%3E%3Cg fill='none' stroke='%23B5BCAA' stroke-opacity='0.10' stroke-width='0.85'%3E%3Cpath d='M-20 26 C 45 8, 110 42, 180 22 S 285 10, 340 28'/%3E%3Cpath d='M-20 52 C 55 32, 125 68, 195 46 S 290 30, 340 54'/%3E%3Cpath d='M-20 80 C 60 58, 130 96, 210 72 S 295 58, 340 82'/%3E%3Cpath d='M-20 106 C 70 88, 145 116, 225 98 S 300 84, 340 106'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Atlas Structural Primitives (2-3px square corners, thin ruled lines, no shadows/glass) */
+.atlas-panel {
+  background-color: var(--atlas-surface);
+  border: 1px solid var(--atlas-rule-strong);
+  border-radius: 3px;
+}
+
+.atlas-inset {
+  background-color: var(--atlas-surface-alt);
+  border: 1px solid var(--atlas-rule);
+  border-radius: 2px;
+}
+
+.atlas-btn-primary {
+  background-color: var(--atlas-teal);
+  color: var(--atlas-on-accent);
+  border: 1px solid var(--atlas-teal);
+  border-radius: 3px;
+}
+
+.atlas-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.atlas-btn-critical {
+  background-color: var(--atlas-critical);
+  color: var(--atlas-on-accent);
+  border: 1px solid var(--atlas-critical);
+  border-radius: 3px;
+}
+
+.atlas-btn-critical:hover:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.atlas-btn-secondary {
+  background-color: var(--atlas-surface);
+  color: var(--atlas-ink);
+  border: 1px solid var(--atlas-rule-strong);
+  border-radius: 3px;
+}
+
+.atlas-btn-secondary:hover:not(:disabled) {
+  background-color: var(--atlas-surface-alt);
+}
+
+.atlas-stamp {
+  border-radius: 2px;
+  border-width: 1.5px;
+  border-style: double;
+  letter-spacing: 0.03em;
+}
+
+/* Subtle SVG hatch for 5-factor bars so no hue carries meaning alone */
+.atlas-hatch-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 251, 242, 0.28) 4px,
+    rgba(255, 251, 242, 0.28) 6px
+  );
+}
+
+.atlas-hatch-vertical {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 4px,
+    rgba(255, 251, 242, 0.28) 4px,
+    rgba(255, 251, 242, 0.28) 6px
+  );
 }
 
 .skip-link {
@@ -34,10 +188,10 @@
   top: 0.5rem;
   z-index: 100;
   padding: 0.625rem 1rem;
-  background: #0284c7;
-  color: #ffffff;
+  background: var(--atlas-teal);
+  color: var(--atlas-on-accent);
   font-weight: 600;
-  border-radius: 0.375rem;
+  border-radius: 3px;
 }
 
 .skip-link:focus {
@@ -45,7 +199,7 @@
 }
 
 *:focus-visible {
-  outline: 2px solid #0284c7;
+  outline: 2px solid var(--atlas-teal);
   outline-offset: 2px;
 }
 
@@ -59,7 +213,7 @@
 }
 
 @media print {
-  aside, header, .no-print {
+  aside, header, nav, .no-print {
     display: none !important;
   }
   main {

@@ -14,7 +14,11 @@ import {allocateResources} from '../../src/lib/allocation.ts';
 import {scoreZones} from '../../src/lib/scoring.ts';
 import {getServerConfig, logStructured} from '../config.ts';
 import {geminiService} from '../geminiClient.ts';
-import {createAiRouteLimiter, validateBase64ImagePayload} from '../middleware/security.ts';
+import {
+  createAgentRunLimiter,
+  createAiRouteLimiter,
+  validateBase64ImagePayload,
+} from '../middleware/security.ts';
 import {runAgentPipeline} from '../agents/orchestrator.ts';
 import {MISSION_TOOL_DECLARATIONS, executeAllowListedTool} from '../agents/tools.ts';
 
@@ -32,6 +36,7 @@ function extractJson(text: string): unknown {
 export function createApiRouter(): Router {
   const router = Router();
   const aiRouteLimiter = createAiRouteLimiter();
+  const agentRunLimiter = createAgentRunLimiter();
 
   router.get('/health', (_req: Request, res: Response) => {
     const cfg = getServerConfig();
@@ -82,48 +87,21 @@ export function createApiRouter(): Router {
     const cfg = getServerConfig();
 
     if (!aiClient || parsed.data.lowConnectivity) {
-      const fallbackItems: DamageAssessmentItem[] = [
-        {
-          id: 'DMG-FB-001',
-          className: 'bridge',
-          damageLevel: 'destroyed',
-          confidence: 0.78,
-          box2d: [375, 495, 580, 545],
-          reason: 'Rule-based fallback: structural discontinuity detected across river crossing.',
-          lat: 13.0148,
-          lon: 80.2334,
-          zoneId: 'ZONE-A',
-          timestamp: new Date().toISOString(),
-          source: 'COMPUTED',
-        },
-        {
-          id: 'DMG-FB-002',
-          className: 'flooded_area',
-          damageLevel: 'major',
-          confidence: 0.82,
-          box2d: [350, 40, 740, 960],
-          reason: 'Rule-based fallback: low-luminance water inundation signature along south corridor.',
-          lat: 13.0129,
-          lon: 80.2321,
-          zoneId: 'ZONE-B',
-          timestamp: new Date().toISOString(),
-          source: 'COMPUTED',
-        },
-      ];
       res.json({
         summary:
-          'Rule-based damage fallback used (Gemini API key absent or Low-Connectivity Mode active).',
-        items: fallbackItems,
+          'AI damage analysis unavailable (GEMINI_API_KEY not configured or Low-Connectivity Mode active).',
+        items: [],
         source: 'COMPUTED',
       });
       return;
     }
 
-    const cacheKey = geminiService.hashKey('damage', {
-      imgPrefix: sigCheck.cleanBase64.slice(0, 4096),
-      len: sigCheck.bytes.length,
-      model: cfg.geminiModel,
-    });
+    const cacheKey = geminiService.hashImageKey(
+      'damage',
+      sigCheck.bytes,
+      parsed.data.mimeType,
+      cfg.geminiModel,
+    );
     const cached = geminiService.getCached(cacheKey);
     if (cached) {
       res.json(JSON.parse(cached));
@@ -131,8 +109,7 @@ export function createApiRouter(): Router {
     }
 
     try {
-      geminiService.consumeQuotaOrThrow();
-      const response = await geminiService.withTimeoutAndRetry('damage_assess', () =>
+      const response = await geminiService.withTimeoutAndRetry('damage_assess', (signal) =>
         aiClient.models.generateContent({
           model: cfg.geminiModel,
           contents: {
@@ -179,6 +156,7 @@ export function createApiRouter(): Router {
               },
               required: ['summary', 'detections'],
             },
+            abortSignal: signal,
           },
         }),
       );
@@ -235,10 +213,9 @@ export function createApiRouter(): Router {
       res.json({
         classifications: parsed.data.crops.map((c) => ({
           id: c.id,
-          classification:
-            c.meanDiff >= 50 ? 'Inundation / structural loss (computed)' : 'Surface moisture / debris shift',
+          classification: 'AI classification unavailable (pixel intensity delta computed)',
           severity: c.meanDiff >= 52 ? 'high' : c.meanDiff >= 34 ? 'moderate' : 'low',
-          reason: `Rule-based fallback from normalized tile intensity delta (${c.meanDiff.toFixed(1)}).`,
+          reason: `AI classification unavailable; normalized tile intensity delta (${c.meanDiff.toFixed(1)}) computed from pixel difference.`,
         })),
         source: 'COMPUTED',
       });
@@ -246,7 +223,6 @@ export function createApiRouter(): Router {
     }
 
     try {
-      geminiService.consumeQuotaOrThrow();
       const parts: Array<
         | {text: string}
         | {inlineData: {mimeType: 'image/jpeg' | 'image/png' | 'image/webp'; data: string}}
@@ -271,7 +247,7 @@ export function createApiRouter(): Router {
         });
       }
 
-      const response = await geminiService.withTimeoutAndRetry('change_classify', () =>
+      const response = await geminiService.withTimeoutAndRetry('change_classify', (signal) =>
         aiClient.models.generateContent({
           model: cfg.geminiModel,
           contents: {parts},
@@ -296,6 +272,7 @@ export function createApiRouter(): Router {
               },
               required: ['classifications'],
             },
+            abortSignal: signal,
           },
         }),
       );
@@ -310,7 +287,7 @@ export function createApiRouter(): Router {
     }
   });
 
-  router.post('/agents/run', aiRouteLimiter, async (req: Request, res: Response) => {
+  router.post('/agents/run', agentRunLimiter, async (req: Request, res: Response) => {
     const parsed = MissionSnapshotSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({error: 'Invalid mission payload for agent pipeline.'});
@@ -369,7 +346,6 @@ export function createApiRouter(): Router {
     }
 
     try {
-      geminiService.consumeQuotaOrThrow();
       const contents = [
         {
           role: 'user' as const,
@@ -384,13 +360,14 @@ export function createApiRouter(): Router {
       const systemInstruction =
         'You are Ask the Mission for ResQAI. Answer strictly using the mission tools. Always cite exact record IDs (e.g., ZONE-A, DET-001, DMG-001, E-4). If requested information is missing from the mission data, state clearly that the data is missing.';
 
-      const resp1 = await geminiService.withTimeoutAndRetry('mission_ask_1', () =>
+      const resp1 = await geminiService.withTimeoutAndRetry('mission_ask_1', (signal) =>
         aiClient.models.generateContent({
           model: cfg.geminiModel,
           contents,
           config: {
             systemInstruction,
             tools: [{functionDeclarations: MISSION_TOOL_DECLARATIONS}],
+            abortSignal: signal,
           },
         }),
       );
@@ -409,12 +386,11 @@ export function createApiRouter(): Router {
             },
           };
         });
-        geminiService.consumeQuotaOrThrow();
-        const resp2 = await geminiService.withTimeoutAndRetry('mission_ask_2', () =>
+        const resp2 = await geminiService.withTimeoutAndRetry('mission_ask_2', (signal) =>
           aiClient.models.generateContent({
             model: cfg.geminiModel,
             contents: [...contents, firstContent, {role: 'user', parts: toolParts}],
-            config: {systemInstruction},
+            config: {systemInstruction, abortSignal: signal},
           }),
         );
         finalAnswer = resp2.text ?? finalAnswer;
@@ -475,8 +451,7 @@ export function createApiRouter(): Router {
     }
 
     try {
-      geminiService.consumeQuotaOrThrow();
-      const response = await geminiService.withTimeoutAndRetry('situation_report', () =>
+      const response = await geminiService.withTimeoutAndRetry('situation_report', (signal) =>
         aiClient.models.generateContent({
           model: cfg.geminiModel,
           contents: [
@@ -500,6 +475,7 @@ export function createApiRouter(): Router {
           ],
           config: {
             systemInstruction: `Write a clear field-ready ResQAI disaster situation report in ${langName}. Begin with the exact notice "${disclaimer}". Never invent numbers or coordinates.`,
+            abortSignal: signal,
           },
         }),
       );

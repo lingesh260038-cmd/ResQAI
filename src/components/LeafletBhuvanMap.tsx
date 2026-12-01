@@ -11,6 +11,7 @@ import type {
   RoadNode,
   ZoneInfo,
 } from '../../shared/types.ts';
+import {escapeHtmlText} from '../lib/exports.ts';
 
 export type BhuvanTileState = 'connecting' | 'loaded' | 'failed';
 
@@ -31,6 +32,7 @@ export interface MapPopupSelection {
 interface LeafletBhuvanMapProps {
   wmsUrl: string;
   wmsLayer: string;
+  theme?: 'dark' | 'light';
   layers: {
     detections: boolean;
     damage: boolean;
@@ -54,6 +56,12 @@ interface LeafletBhuvanMapProps {
   onSelectPopup: (popup: MapPopupSelection) => void;
 }
 
+function readAtlasToken(name: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 /**
  * Leaflet map backed strictly by a validated ISRO/NRSC Bhuvan WMS tile layer.
  * Reports `loaded` only once at least one WMS tile actually loads, and invokes
@@ -62,6 +70,7 @@ interface LeafletBhuvanMapProps {
 export default function LeafletBhuvanMap({
   wmsUrl,
   wmsLayer,
+  theme = 'dark',
   layers,
   zones,
   edges,
@@ -101,7 +110,7 @@ export default function LeafletBhuvanMap({
       format: 'image/png',
       transparent: false,
       version: '1.1.1',
-      attribution: 'Map imagery: ISRO / NRSC Bhuvan WMS',
+      attribution: 'Map imagery: ISRO / NRSC Bhuvan WMS (operational overlay not official survey data)',
     });
 
     wmsLayerInstance.on('tileload', () => {
@@ -148,22 +157,41 @@ export default function LeafletBhuvanMap({
     if (!group) return;
     group.clearLayers();
 
+    const colors = {
+      teal: readAtlasToken('--atlas-teal', theme === 'dark' ? '#6FD3BC' : '#14594D'),
+      critical: readAtlasToken('--atlas-critical', theme === 'dark' ? '#FF8A6B' : '#A8321A'),
+      high: readAtlasToken('--atlas-high', theme === 'dark' ? '#F2B84B' : '#8A4B00'),
+      route: readAtlasToken('--atlas-route', theme === 'dark' ? '#E79AC4' : '#6E1F4B'),
+      safe: readAtlasToken('--atlas-safe', theme === 'dark' ? '#9BD08A' : '#2F6130'),
+      surface: readAtlasToken('--atlas-surface', theme === 'dark' ? '#1B2620' : '#FFFBF2'),
+    };
+
     const nodeMap = new Map<string, RoadNode>(nodes.map((n) => [n.id, n]));
 
     if (layers.zones) {
       for (const z of zones) {
-        const color = z.priorityScore >= 70 ? '#dc2626' : z.priorityScore >= 50 ? '#d97706' : '#0284c7';
+        const color =
+          z.priorityScore >= 70
+            ? colors.critical
+            : z.priorityScore >= 50
+              ? colors.high
+              : colors.teal;
+        const dashArray =
+          z.priorityScore >= 70 ? undefined : z.priorityScore >= 50 ? '6 3' : '3 3';
         const poly = L.polygon(
           z.polygon.map((p) => [p.lat, p.lng] as L.LatLngExpression),
           {
             color,
             weight: 2,
+            dashArray,
             fillColor: color,
             fillOpacity: 0.22,
           },
         );
         if (layers.population) {
-          poly.bindTooltip(`${z.id} (${z.priorityScore.toFixed(1)}) · Pop ${z.population.toLocaleString()}`);
+          poly.bindTooltip(
+            `${escapeHtmlText(z.id)} (${escapeHtmlText(z.priorityScore.toFixed(1))}) · Pop ${escapeHtmlText(z.population.toLocaleString())}`,
+          );
         }
         poly.addTo(group);
       }
@@ -175,7 +203,11 @@ export default function LeafletBhuvanMap({
         const to = nodeMap.get(e.to);
         if (!from || !to) continue;
         const color =
-          e.status === 'open' ? '#22c55e' : e.status === 'flooded' ? '#38bdf8' : '#ef4444';
+          e.status === 'open'
+            ? colors.safe
+            : e.status === 'flooded'
+              ? colors.teal
+              : colors.critical;
         L.polyline(
           [
             [from.lat, from.lng],
@@ -184,7 +216,8 @@ export default function LeafletBhuvanMap({
           {
             color,
             weight: e.status === 'blocked' ? 3 : 4,
-            dashArray: e.status === 'blocked' ? '6 5' : undefined,
+            dashArray:
+              e.status === 'blocked' ? '3 5' : e.status === 'flooded' ? '8 4' : undefined,
           },
         ).addTo(group);
       }
@@ -196,7 +229,7 @@ export default function LeafletBhuvanMap({
         L.polyline(
           r.routeCoords.map((c) => [c.lat, c.lng] as L.LatLngExpression),
           {
-            color: '#facc15',
+            color: colors.route,
             weight: 4,
             dashArray: '5 5',
           },
@@ -208,9 +241,9 @@ export default function LeafletBhuvanMap({
       for (const f of facilities) {
         const marker = L.circleMarker([f.lat, f.lng], {
           radius: 7,
-          color: '#ffffff',
+          color: colors.surface,
           weight: 1.5,
-          fillColor: '#0284c7',
+          fillColor: colors.teal,
           fillOpacity: 1,
         });
         marker.on('click', () =>
@@ -233,10 +266,10 @@ export default function LeafletBhuvanMap({
         if (c.lat === null || c.lon === null) continue;
         const marker = L.circleMarker([c.lat, c.lon], {
           radius: 8,
-          color: '#fb923c',
+          color: colors.high,
           weight: 2,
-          fillColor: '#f97316',
-          fillOpacity: 0.4,
+          fillColor: colors.high,
+          fillOpacity: 0.35,
         });
         marker.on('click', () =>
           onSelectPopup({
@@ -259,9 +292,9 @@ export default function LeafletBhuvanMap({
         if (d.lat === null || d.lon === null) continue;
         const marker = L.circleMarker([d.lat, d.lon], {
           radius: 7,
-          color: '#ffffff',
+          color: colors.surface,
           weight: 1.5,
-          fillColor: '#dc2626',
+          fillColor: colors.critical,
           fillOpacity: 0.95,
         });
         marker.on('click', () =>
@@ -287,17 +320,18 @@ export default function LeafletBhuvanMap({
         if (layers.uncertainty) {
           L.circle([d.lat, d.lon], {
             radius: d.uncertaintyM ?? 5,
-            color: '#38bdf8',
+            color: colors.teal,
             weight: 1,
-            fillColor: '#38bdf8',
-            fillOpacity: 0.18,
+            dashArray: '3 2',
+            fillColor: colors.teal,
+            fillOpacity: 0.16,
           }).addTo(group);
         }
         const marker = L.circleMarker([d.lat, d.lon], {
           radius: 6,
-          color: '#ffffff',
+          color: colors.surface,
           weight: 1.5,
-          fillColor: d.className === 'person' ? '#ef4444' : '#fbbf24',
+          fillColor: d.className === 'person' ? colors.critical : colors.high,
           fillOpacity: 1,
         });
         marker.on('click', () =>
@@ -319,6 +353,7 @@ export default function LeafletBhuvanMap({
       }
     }
   }, [
+    theme,
     layers,
     zones,
     edges,
@@ -335,7 +370,7 @@ export default function LeafletBhuvanMap({
     <div
       ref={containerRef}
       data-testid="leaflet-bhuvan-container"
-      className="w-full h-[500px] bg-slate-900"
+      className="w-full h-[500px] bg-[var(--atlas-bg)] border border-[var(--atlas-rule-strong)]"
       aria-label="Leaflet geospatial map with ISRO NRSC Bhuvan WMS basemap"
     />
   );

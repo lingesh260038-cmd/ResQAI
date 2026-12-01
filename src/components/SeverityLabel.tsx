@@ -16,12 +16,12 @@ import type {DamageLevel, DataSourceLabel, RoadStatus} from '../../shared/types.
 export function SourceTag({source}: {source: DataSourceLabel}) {
   const toneClass =
     source === 'LIVE AI'
-      ? 'text-sky-700 dark:text-sky-300'
+      ? 'text-[var(--atlas-teal)]'
       : source === 'ON-DEVICE'
-        ? 'text-emerald-700 dark:text-emerald-300'
+        ? 'text-[var(--atlas-safe)]'
         : source === 'COMPUTED'
-          ? 'text-indigo-700 dark:text-indigo-300'
-          : 'text-amber-700 dark:text-amber-300';
+          ? 'text-[var(--atlas-route)]'
+          : 'text-[var(--atlas-high)]';
 
   return (
     <span className={`font-mono text-xs font-semibold tracking-tight ${toneClass}`}>
@@ -37,35 +37,35 @@ export function DamageSeverityIndicator({level}: {level: DamageLevel}) {
   switch (level) {
     case 'destroyed':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-critical)]">
           <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Destroyed</span>
         </span>
       );
     case 'major':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-high)]">
           <AlertOctagon className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Major</span>
         </span>
       );
     case 'minor':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-yellow-700 dark:text-yellow-300">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-route)]">
           <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Minor</span>
         </span>
       );
     case 'none':
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-safe)]">
           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>None</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-muted)]">
           <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>Uncertain</span>
         </span>
@@ -79,7 +79,7 @@ export function DamageSeverityIndicator({level}: {level: DamageLevel}) {
 export function RoadStatusIndicator({status}: {status: RoadStatus}) {
   if (status === 'open') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-safe)]">
         <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Open</span>
       </span>
@@ -87,14 +87,14 @@ export function RoadStatusIndicator({status}: {status: RoadStatus}) {
   }
   if (status === 'flooded') {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-400">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-teal)]">
         <Waves className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>Flooded (Boats only)</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-critical)]">
       <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>Blocked</span>
     </span>
@@ -114,12 +114,12 @@ export function VerificationIndicator({
   failText?: string;
 }) {
   return passed ? (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-safe)]">
       <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{passText}</span>
     </span>
   ) : (
-    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700 dark:text-red-400">
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-critical)]">
       <Info className="h-4 w-4 shrink-0" aria-hidden="true" />
       <span>{failText}</span>
     </span>

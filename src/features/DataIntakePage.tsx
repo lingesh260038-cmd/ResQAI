@@ -237,22 +237,23 @@ export default function DataIntakePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Data Intake</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            Upload multimodal satellite imagery, UAV video, telemetry, intrinsics, GeoJSON roads/facilities, and resource CSVs.
-          </p>
-        </div>
+      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+        <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+          01 Intake · Field Imagery, Telemetry &amp; NMEA Logs
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">Data Intake</h1>
+        <p className="text-sm text-[var(--atlas-muted)]">
+          Upload multimodal satellite imagery, UAV video, telemetry, intrinsics, GeoJSON roads/facilities, and resource CSVs.
+        </p>
       </div>
 
       {errorMessage && (
         <div
           role="alert"
           aria-live="assertive"
-          className="rounded-lg border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/60 px-4 py-3 text-sm text-red-800 dark:text-red-200 flex items-center gap-2"
+          className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)] flex items-center gap-2"
         >
-          <FileWarning className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <FileWarning className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]" aria-hidden="true" />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -260,22 +261,22 @@ export default function DataIntakePage() {
       {statusMessage && (
         <div
           aria-live="polite"
-          className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-900 dark:text-emerald-200 flex items-center gap-2"
+          className="rounded-[3px] border border-[var(--atlas-safe)] bg-[var(--atlas-safe-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)] flex items-center gap-2"
         >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--atlas-safe)]" aria-hidden="true" />
           <span>{statusMessage}</span>
         </div>
       )}
 
       {/* Imagery Uploads */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h2 className="text-base font-semibold">Satellite Before-Event Image</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="atlas-panel p-5 space-y-3">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Satellite Before-Event Image</h2>
+          <p className="text-xs text-[var(--atlas-muted)]">
             Accepts JPEG, PNG, or WebP up to 6 MB. Used as multi-temporal baseline.
           </p>
-          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-            <Upload className="h-4 w-4" aria-hidden="true" />
+          <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+            <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>Upload Before Image</span>
             <input
               type="file"
@@ -291,18 +292,18 @@ export default function DataIntakePage() {
             <img
               src={beforeImageUrl}
               alt="Before-disaster satellite baseline preview"
-              className="w-full h-36 object-cover rounded-lg border border-slate-200 dark:border-slate-800"
+              className="w-full h-36 object-cover rounded-[2px] border border-[var(--atlas-rule-strong)]"
             />
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h2 className="text-base font-semibold">Satellite / UAV After-Event Image</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="atlas-panel p-5 space-y-3">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Satellite / UAV After-Event Image</h2>
+          <p className="text-xs text-[var(--atlas-muted)]">
             Accepts JPEG, PNG, or WebP up to 6 MB. Used for Gemini Damage &amp; Change Detection.
           </p>
-          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-            <Upload className="h-4 w-4" aria-hidden="true" />
+          <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+            <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>Upload After Image</span>
             <input
               type="file"
@@ -318,18 +319,18 @@ export default function DataIntakePage() {
             <img
               src={afterImageUrl}
               alt="Post-disaster satellite imagery preview"
-              className="w-full h-36 object-cover rounded-lg border border-slate-200 dark:border-slate-800"
+              className="w-full h-36 object-cover rounded-[2px] border border-[var(--atlas-rule-strong)]"
             />
           )}
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-3">
-          <h2 className="text-base font-semibold">SAR &amp; Hyperspectral Pre-Rendered Preview</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+        <div className="atlas-panel p-5 space-y-3">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">SAR &amp; Hyperspectral Pre-Rendered Preview</h2>
+          <p className="text-xs text-[var(--atlas-muted)]">
             SAR and hyperspectral imagery are accepted only as pre-rendered preview images (JPEG/PNG/WebP), not raw Level-1 SLC/ENVI cubes.
           </p>
-          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-            <Upload className="h-4 w-4" aria-hidden="true" />
+          <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+            <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>Upload SAR/Hyperspectral Preview</span>
             <input
               type="file"
@@ -345,7 +346,7 @@ export default function DataIntakePage() {
             <img
               src={sarPreviewUrl}
               alt="Pre-rendered SAR backscatter preview"
-              className="w-full h-36 object-cover rounded-lg border border-slate-200 dark:border-slate-800"
+              className="w-full h-36 object-cover rounded-[2px] border border-[var(--atlas-rule-strong)]"
             />
           )}
         </div>
@@ -353,19 +354,19 @@ export default function DataIntakePage() {
 
       {/* Structured Data & Video Intake */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">UAV Video &amp; Ground Resolution</h2>
-            <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">UAV Video &amp; Ground Resolution</h2>
+            <span className="text-xs font-mono text-[var(--atlas-muted)]">
               {uavVideoUrl ? 'Video Ready (Browser-Local)' : 'No Video'}
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[var(--atlas-muted)]">
             Videos stay strictly inside your browser for on-device MediaPipe detection and are never uploaded to the server.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
+            <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+              <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Select UAV Video (MP4/WebM)</span>
               <input
                 type="file"
@@ -386,69 +387,69 @@ export default function DataIntakePage() {
                   const val = e.target.value === '' ? null : Number(e.target.value);
                   setGsdMetersPerPixel(val !== null && Number.isFinite(val) && val > 0 ? val : null);
                 }}
-                className="w-24 rounded-md border border-slate-300 dark:border-slate-700 bg-transparent px-2 py-1.5 font-mono text-xs"
+                className="w-24 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1.5 font-mono text-xs"
               />
             </label>
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Camera Intrinsics JSON</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Camera Intrinsics JSON</h2>
             <button
               type="button"
               onClick={() =>
                 triggerDownload('camera_intrinsics_template.json', SAMPLE_TEMPLATES.intrinsicsJson, 'application/json')
               }
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline min-h-[36px]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Template JSON</span>
             </button>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
+            <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+              <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload Intrinsics JSON</span>
               <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void handleIntrinsicsFile(e)} />
             </label>
             {intrinsics && (
-              <span className="text-xs font-mono text-slate-600 dark:text-slate-300">
+              <span className="text-xs font-mono text-[var(--atlas-muted)]">
                 fx={intrinsics.fx}, fy={intrinsics.fy}, {intrinsics.calibrationWidth}x{intrinsics.calibrationHeight}
               </span>
             )}
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">UAV Telemetry (CSV or JSON)</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">UAV Telemetry (CSV or JSON)</h2>
             <button
               type="button"
               onClick={() => triggerDownload('uav_telemetry_template.csv', SAMPLE_TEMPLATES.telemetryCsv, 'text/csv')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline min-h-[36px]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Template CSV</span>
             </button>
           </div>
-          <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-            <Upload className="h-4 w-4" aria-hidden="true" />
+          <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+            <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>Upload Telemetry CSV/JSON</span>
             <input type="file" accept=".csv,.json" className="sr-only" onChange={(e) => void handleTelemetryFile(e)} />
           </label>
         </div>
 
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+        <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-semibold">Roads &amp; Facilities GeoJSON + Resources CSV</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Roads &amp; Facilities GeoJSON + Resources CSV</h2>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
                   triggerDownload('network_template.geojson', SAMPLE_TEMPLATES.networkGeoJson, 'application/geo+json')
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline min-h-[36px]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>GeoJSON</span>
@@ -456,7 +457,7 @@ export default function DataIntakePage() {
               <button
                 type="button"
                 onClick={() => triggerDownload('resources_template.csv', SAMPLE_TEMPLATES.resourcesCsv, 'text/csv')}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline min-h-[36px]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>CSV</span>
@@ -464,26 +465,27 @@ export default function DataIntakePage() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
+            <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+              <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload GeoJSON</span>
               <input type="file" accept=".geojson,.json" className="sr-only" onChange={(e) => void handleGeoJsonFile(e)} />
             </label>
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
+            <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+              <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload Resources/Pop CSV</span>
               <input type="file" accept=".csv" className="sr-only" onChange={(e) => void handleResourcesCsv(e)} />
             </label>
           </div>
-          <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+          <p className="text-xs font-mono text-[var(--atlas-muted)]">
             Active graph: {nodes.length} nodes · {edges.length} edges · {facilities.length} facilities · {resources.length} resource pools
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 lg:col-span-2">
+
+        <div className="atlas-panel p-5 space-y-4 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Satellite className="h-4 w-4 text-sky-500" aria-hidden="true" />
-              <h2 className="text-base font-semibold">
+              <Satellite className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
+              <h2 className="text-base font-bold text-[var(--atlas-ink)]">
                 NavIC / GNSS NMEA Receiver Log (.nmea / .txt)
               </h2>
             </div>
@@ -491,7 +493,7 @@ export default function DataIntakePage() {
               <button
                 type="button"
                 onClick={handleLoadSimulatedNmea}
-                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 min-h-[36px]"
+                className="atlas-btn-primary px-3 py-1.5 text-xs font-semibold min-h-[36px]"
               >
                 Load Simulated Sample NMEA Log
               </button>
@@ -504,7 +506,7 @@ export default function DataIntakePage() {
                     'text/plain',
                   )
                 }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline min-h-[36px]"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sample .nmea</span>
@@ -512,13 +514,13 @@ export default function DataIntakePage() {
             </div>
           </div>
 
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            Supports <strong>NMEA receiver log processing</strong> for GGA, RMC, GSA, and GSV with strict XOR checksum validation, 1 MB / 5,000-line limits, and standard degrees-minutes conversion. A GI satellite-in-view (GSV) message shows visibility only, not fix usage; GN talkers alone are not proof of NavIC. NMEA supplies drone position only — pitch, roll, yaw, and height above ground must come from separate attitude telemetry and are never invented. No live NavIC hardware testing is claimed.
+          <p className="text-xs text-[var(--atlas-muted)] leading-relaxed">
+            Supports <strong className="text-[var(--atlas-ink)]">NMEA receiver log processing</strong> for GGA, RMC, GSA, and GSV with strict XOR checksum validation, 1 MB / 5,000-line limits, and standard degrees-minutes conversion. A GI satellite-in-view (GSV) message shows visibility only, not fix usage; GN talkers alone are not proof of NavIC. NMEA supplies drone position only — pitch, roll, yaw, and height above ground must come from separate attitude telemetry and are never invented. No live NavIC hardware testing is claimed.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
-            <label className="inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 min-h-[40px]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
+            <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
+              <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload NMEA Log (.nmea / .txt)</span>
               <input
                 type="file"
@@ -540,7 +542,7 @@ export default function DataIntakePage() {
                     setErrorMessage(res.message);
                   }
                 }}
-                className="px-3 py-2 text-xs font-semibold rounded-lg border border-sky-600 text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 min-h-[40px]"
+                className="rounded-[3px] border border-[var(--atlas-teal)] text-[var(--atlas-teal)] hover:bg-[var(--atlas-teal-wash)] px-3 py-2 text-xs font-semibold min-h-[40px]"
               >
                 Fuse NMEA Positions with Attitude/AGL Telemetry
               </button>
@@ -548,8 +550,8 @@ export default function DataIntakePage() {
           </div>
 
           {nmeaNeedsDate && (
-            <div className="rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-3 flex flex-wrap items-center gap-3 text-xs">
-              <span className="font-medium text-amber-900 dark:text-amber-200">
+            <div className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] p-3 flex flex-wrap items-center gap-3 text-xs">
+              <span className="font-medium text-[var(--atlas-ink)]">
                 GGA records have no date and no RMC date was found. Supply mission UTC date:
               </span>
               <input
@@ -557,13 +559,13 @@ export default function DataIntakePage() {
                 aria-label="Mission UTC date for GGA fixes"
                 value={nmeaManualDate}
                 onChange={(e) => setNmeaManualDate(e.target.value)}
-                className="rounded border border-amber-400 dark:border-amber-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs"
+                className="rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1 text-xs"
               />
               <button
                 type="button"
                 onClick={handleApplyManualNmeaDate}
                 disabled={!nmeaManualDate}
-                className="px-3 py-1.5 rounded bg-amber-700 text-white font-semibold disabled:opacity-50"
+                className="atlas-btn-primary px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
               >
                 Apply Date
               </button>
@@ -571,13 +573,13 @@ export default function DataIntakePage() {
           )}
 
           {nmeaStatusSummary && (
-            <p className="text-xs font-mono text-slate-600 dark:text-slate-300">{nmeaStatusSummary}</p>
+            <p className="text-xs font-mono text-[var(--atlas-muted)]">{nmeaStatusSummary}</p>
           )}
 
           {nmeaFixes.length > 0 && (
-            <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg">
+            <div className="overflow-x-auto border border-[var(--atlas-rule-strong)] rounded-[3px]">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
                   <tr>
                     <th className="py-2 px-3">UTC Time / Date</th>
                     <th className="py-2 px-3 text-right">Lat / Lon (deg)</th>
@@ -587,7 +589,7 @@ export default function DataIntakePage() {
                     <th className="py-2 px-3">Source</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
+                <tbody className="divide-y divide-[var(--atlas-rule)] font-mono tabular-nums">
                   {nmeaFixes.map((fix) => (
                     <tr key={`${fix.index}-${fix.utcTime}`}>
                       <td className="py-2 px-3">
@@ -599,12 +601,12 @@ export default function DataIntakePage() {
                       <td className="py-2 px-3">{fix.talker}</td>
                       <td className="py-2 px-3 font-sans">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded font-semibold text-[11px] ${
+                          className={`inline-block px-2 py-0.5 border rounded-[2px] font-semibold text-[11px] ${
                             fix.navicStatus === 'NavIC only'
-                              ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300'
+                              ? 'border-[var(--atlas-safe)] bg-[var(--atlas-safe-wash)] text-[var(--atlas-safe)]'
                               : fix.navicStatus === 'Mixed GNSS including NavIC'
-                                ? 'bg-sky-100 text-sky-900 dark:bg-sky-950/70 dark:text-sky-300'
-                                : 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-300'
+                                ? 'border-[var(--atlas-teal)] bg-[var(--atlas-teal-wash)] text-[var(--atlas-teal)]'
+                                : 'border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] text-[var(--atlas-high)]'
                           }`}
                         >
                           {fix.navicStatus}
@@ -626,18 +628,18 @@ export default function DataIntakePage() {
       </section>
 
       {/* Timestamped Telemetry Preview Table */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-base font-semibold">Telemetry Preview with Timestamps</h2>
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Telemetry Preview with Timestamps</h2>
         </div>
         {telemetry.length === 0 ? (
-          <p className="p-5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="p-5 text-sm text-[var(--atlas-muted)]">
             No telemetry rows loaded yet. Load the demo scenario or upload a telemetry CSV/JSON file.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+              <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
                 <tr>
                   <th className="py-2.5 px-4">Timestamp (s)</th>
                   <th className="py-2.5 px-4 text-right">Latitude</th>
@@ -649,7 +651,7 @@ export default function DataIntakePage() {
                   <th className="py-2.5 px-4">Pos. Source / NavIC</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
+              <tbody className="divide-y divide-[var(--atlas-rule)] font-mono tabular-nums">
                 {telemetry.map((t, i) => (
                   <tr key={`${t.timestampSec}-${i}`}>
                     <td className="py-2.5 px-4">{t.timestampSec.toFixed(2)}</td>

@@ -144,16 +144,21 @@ export default function ReportsAndExportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="no-print">
-        <h1 className="text-2xl font-bold tracking-tight">Reports &amp; Geospatial Exports</h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="no-print atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+        <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+          09 Report · Geospatial Exports &amp; Multilingual Briefings
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          Reports &amp; Geospatial Exports
+        </h1>
+        <p className="text-sm text-[var(--atlas-muted)]">
           Export RFC 7946 GeoJSON ([longitude, latitude]), formula-safe CSV detection tables, operator decision logs, and multilingual printable situation reports with Read-Aloud briefing.
         </p>
       </div>
 
       {/* Geospatial & Decision Exports */}
-      <section className="no-print rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
-        <h2 className="text-base font-semibold">Structured Data Exports</h2>
+      <section className="no-print atlas-panel p-5 space-y-4">
+        <h2 className="text-base font-bold text-[var(--atlas-ink)]">Structured Data Exports</h2>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -165,7 +170,7 @@ export default function ReportsAndExportPage() {
                 'application/geo+json',
               )
             }
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40 min-h-[40px]"
+            className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export Detections GeoJSON ({detections.length})</span>
@@ -181,7 +186,7 @@ export default function ReportsAndExportPage() {
                 'text/csv',
               )
             }
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 min-h-[40px]"
+            className="atlas-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export Detections CSV</span>
@@ -197,7 +202,7 @@ export default function ReportsAndExportPage() {
                 'text/csv',
               )
             }
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 min-h-[40px]"
+            className="atlas-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>Export Decision Log CSV ({decisionLog.length})</span>
@@ -207,7 +212,7 @@ export default function ReportsAndExportPage() {
             <button
               type="button"
               onClick={() => void loadDemoScenario()}
-              className="px-4 py-2 text-xs font-semibold rounded-lg border border-sky-600 text-sky-600 dark:text-sky-400 min-h-[40px]"
+              className="rounded-[3px] border border-[var(--atlas-teal)] text-[var(--atlas-teal)] hover:bg-[var(--atlas-teal-wash)] px-4 py-2 text-xs font-semibold min-h-[40px]"
             >
               Load Demo Scenario
             </button>
@@ -216,11 +221,13 @@ export default function ReportsAndExportPage() {
       </section>
 
       {/* Multilingual Situation Report */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4">
+      <section className="atlas-panel p-5 space-y-4">
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-sky-600 dark:text-sky-400" aria-hidden="true" />
-            <h2 className="text-base font-semibold">Multilingual Situation Report &amp; Voice Briefing</h2>
+            <FileText className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              Multilingual Situation Report &amp; Voice Briefing
+            </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -231,7 +238,7 @@ export default function ReportsAndExportPage() {
               id="report-lang-select"
               value={language}
               onChange={(e) => setLanguage(e.target.value as ReportLanguage)}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-xs min-h-[40px]"
+              className="rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
             >
               <option value="en">English (en)</option>
               <option value="ta">தமிழ் / Tamil (ta)</option>
@@ -242,7 +249,7 @@ export default function ReportsAndExportPage() {
               type="button"
               onClick={() => void handleGenerateReport()}
               disabled={generating || zones.length === 0}
-              className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-40 min-h-[40px]"
+              className="atlas-btn-primary px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
             >
               {generating ? 'Generating...' : 'Generate Situation Report'}
             </button>
@@ -251,7 +258,7 @@ export default function ReportsAndExportPage() {
               type="button"
               onClick={handleReadAloud}
               disabled={zones.length === 0}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 min-h-[40px]"
+              className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
             >
               <Volume2 className="h-4 w-4" aria-hidden="true" />
               <span>{speaking ? 'Speaking...' : 'Read Aloud'}</span>
@@ -261,7 +268,7 @@ export default function ReportsAndExportPage() {
               <button
                 type="button"
                 onClick={handleStopSpeech}
-                className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-red-600 text-white min-h-[40px]"
+                className="atlas-btn-critical inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold min-h-[40px]"
               >
                 <Square className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Stop Speech</span>
@@ -271,7 +278,7 @@ export default function ReportsAndExportPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 min-h-[40px]"
+              className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold min-h-[40px]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print</span>
@@ -280,21 +287,21 @@ export default function ReportsAndExportPage() {
         </div>
 
         {reportError && (
-          <div role="alert" className="text-xs text-red-600 dark:text-red-400">
+          <div role="alert" className="text-xs font-semibold text-[var(--atlas-critical)]">
             {reportError}
           </div>
         )}
 
-        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-amber-700 dark:text-amber-300">
+        <div className="atlas-inset p-5 space-y-3">
+          <div className="flex items-center justify-between text-xs pb-2 border-b border-[var(--atlas-rule)]">
+            <span className="font-mono font-semibold text-[var(--atlas-high)]">
               AI draft, verify before use
             </span>
             <SourceTag source={reportSource} />
           </div>
           <div
             lang={language}
-            className="text-sm whitespace-pre-wrap leading-relaxed text-slate-900 dark:text-slate-100"
+            className="text-sm whitespace-pre-wrap leading-relaxed text-[var(--atlas-ink)]"
           >
             {reportText ||
               'Select English, Tamil, or Hindi and click "Generate Situation Report" to draft a printable field briefing.'}

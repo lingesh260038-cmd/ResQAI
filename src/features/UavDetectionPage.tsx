@@ -23,8 +23,15 @@ interface DetectorHandle {
   close: () => void;
 }
 
+function readThemeVar(varName: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallback;
+}
+
 export default function UavDetectionPage() {
   const {
+    theme,
     uavVideoUrl,
     detections,
     setDetections,
@@ -116,7 +123,6 @@ export default function UavDetectionPage() {
     };
   }, []);
 
-  // Seek video when jumped from Live Map
   useEffect(() => {
     if (seekVideoTimeSec !== null && videoRef.current) {
       videoRef.current.currentTime = seekVideoTimeSec;
@@ -126,6 +132,7 @@ export default function UavDetectionPage() {
 
   const drawOverlay = useCallback(
     (currentTimeSec: number) => {
+      void theme;
       const video = videoRef.current;
       const canvas = canvasRef.current;
       if (!video || !canvas) return;
@@ -144,7 +151,11 @@ export default function UavDetectionPage() {
         ctx.drawImage(video, 0, 0, w, h);
       }
 
-      // Draw active detections near current timestamp (or all if paused at t=0)
+      const criticalColor = readThemeVar('--atlas-critical', '#A8321A');
+      const highColor = readThemeVar('--atlas-high', '#8A4B00');
+      const tealColor = readThemeVar('--atlas-teal', '#14594D');
+      const onAccentColor = readThemeVar('--atlas-on-accent', '#FFFBF2');
+
       const activeDets = detections.filter((d) => {
         if (d.confidence < confidenceThreshold) return false;
         if (classFilter !== 'all' && d.className !== classFilter) return false;
@@ -160,10 +171,10 @@ export default function UavDetectionPage() {
 
         const color =
           det.className === 'person'
-            ? '#ef4444'
+            ? criticalColor
             : det.className === 'boat'
-              ? '#f59e0b'
-              : '#0ea5e9';
+              ? highColor
+              : tealColor;
 
         ctx.strokeStyle = color;
         ctx.lineWidth = 2.5;
@@ -174,11 +185,11 @@ export default function UavDetectionPage() {
         const tw = ctx.measureText(label).width + 10;
         ctx.fillStyle = color;
         ctx.fillRect(x, Math.max(0, y - 20), tw, 20);
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = onAccentColor;
         ctx.fillText(label, x + 5, Math.max(14, y - 6));
       }
     },
-    [detections, confidenceThreshold, classFilter],
+    [theme, detections, confidenceThreshold, classFilter],
   );
 
   useEffect(() => {
@@ -269,7 +280,6 @@ export default function UavDetectionPage() {
               });
 
               setDetections((prev) => {
-                // Keep unique tracks updated rather than duplicating per-frame detections
                 const map = new Map<string, DetectionRecord>();
                 for (const item of prev) map.set(item.trackId, item);
                 for (const nr of newRecords) map.set(nr.trackId, nr);
@@ -384,20 +394,25 @@ export default function UavDetectionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">UAV Object Detection</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
+            02 Detect · Browser Edge MediaPipe + ENU Georeference
+          </span>
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            UAV Object Detection
+          </h1>
+          <p className="text-sm text-[var(--atlas-muted)]">
             On-device MediaPipe Tasks Vision (EfficientDet-Lite0) with IoU multi-frame tracking and ENU georeferencing. Browser edge processing (not tested on embedded GPU hardware).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => void initMediaPipe()}
             disabled={modelState === 'loading' || modelState === 'ready'}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50 min-h-[40px]"
+            className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 min-h-[40px]"
           >
             <Cpu className="h-4 w-4" aria-hidden="true" />
             <span>
@@ -413,7 +428,7 @@ export default function UavDetectionPage() {
             type="button"
             onClick={() => void handleExportAnnotatedVideo()}
             disabled={!uavVideoUrl || isExporting}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 min-h-[40px]"
+            className="atlas-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 min-h-[40px]"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             <span>{isExporting ? 'Exporting...' : 'Export Annotated Video'}</span>
@@ -421,9 +436,9 @@ export default function UavDetectionPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2.5 text-xs text-slate-700 dark:text-slate-300 flex flex-wrap items-center justify-between gap-3">
+      <div className="atlas-panel px-4 py-2.5 text-xs text-[var(--atlas-ink)] flex flex-wrap items-center justify-between gap-3">
         <span>{modelMessage}</span>
-        <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums">
+        <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums text-[var(--atlas-muted)]">
           <span>
             Position Source:{' '}
             {telemetry.some((t) => t.positionSource === 'nmea_log')
@@ -439,31 +454,31 @@ export default function UavDetectionPage() {
       </div>
 
       {exportStatus && (
-        <div aria-live="polite" className="text-xs text-sky-700 dark:text-sky-300">
+        <div aria-live="polite" className="text-xs font-mono font-semibold text-[var(--atlas-teal)]">
           {exportStatus}
         </div>
       )}
 
       {/* Video + Controls */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <section className="xl:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-4">
+        <section className="xl:col-span-2 atlas-panel p-4 space-y-4">
           {!uavVideoUrl ? (
             <div className="py-16 text-center space-y-3">
-              <Video className="h-8 w-8 mx-auto text-slate-400" aria-hidden="true" />
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                No UAV video stream loaded. Load the simulated flood scenario or upload a video in Data Intake.
+              <Video className="h-8 w-8 mx-auto text-[var(--atlas-muted)]" aria-hidden="true" />
+              <p className="text-sm text-[var(--atlas-muted)]">
+                No UAV video stream loaded. Load the simulated flood scenario or upload a video in 01 Intake.
               </p>
               <button
                 type="button"
                 onClick={() => void loadDemoScenario()}
-                className="px-4 py-2 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 min-h-[40px]"
+                className="atlas-btn-primary px-4 py-2 text-xs font-semibold min-h-[40px]"
               >
                 Load Demo Scenario
               </button>
             </div>
           ) : (
             <>
-              <div className="relative rounded-lg overflow-hidden bg-slate-950 border border-slate-800">
+              <div className="relative rounded-[2px] overflow-hidden bg-[var(--atlas-bg)] border border-[var(--atlas-rule-strong)]">
                 <video
                   ref={videoRef}
                   src={uavVideoUrl}
@@ -488,7 +503,7 @@ export default function UavDetectionPage() {
                   <button
                     type="button"
                     onClick={handleTogglePlay}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 min-h-[40px]"
+                    className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold min-h-[40px]"
                   >
                     {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                     <span>{isPlaying ? 'Pause' : 'Play UAV Stream'}</span>
@@ -502,14 +517,14 @@ export default function UavDetectionPage() {
                         drawOverlay(0);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-300 dark:border-slate-700 min-h-[40px]"
+                    className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium min-h-[40px]"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset Tracker</span>
                   </button>
                 </div>
 
-                <label className="inline-flex items-center gap-2 text-xs">
+                <label className="inline-flex items-center gap-2 text-xs text-[var(--atlas-ink)]">
                   <input
                     type="checkbox"
                     checked={liveDetectEnabled}
@@ -525,18 +540,18 @@ export default function UavDetectionPage() {
         </section>
 
         {/* Controls Panel */}
-        <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-5">
-          <h2 className="text-base font-semibold">Detector &amp; Tracking Controls</h2>
+        <section className="atlas-panel p-5 space-y-5">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Detector &amp; Tracking Controls</h2>
 
           <div className="space-y-1.5">
-            <label htmlFor="uav-class-filter" className="block text-xs font-medium">
+            <label htmlFor="uav-class-filter" className="block text-xs font-medium text-[var(--atlas-ink)]">
               Object Class Filter
             </label>
             <select
               id="uav-class-filter"
               value={classFilter}
               onChange={(e) => setClassFilter(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm min-h-[40px]"
+              className="w-full rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-sm min-h-[40px]"
             >
               <option value="all">All Classes ({detections.length})</option>
               {uniqueClasses.map((cls) => (
@@ -572,7 +587,7 @@ export default function UavDetectionPage() {
               id="uav-sample-select"
               value={sampleIntervalMs}
               onChange={(e) => setSampleIntervalMs(Number(e.target.value))}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm min-h-[40px]"
+              className="w-full rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-sm min-h-[40px]"
             >
               <option value={100}>100 ms (10 FPS max)</option>
               <option value={200}>200 ms (5 FPS max — Balanced)</option>
@@ -580,8 +595,8 @@ export default function UavDetectionPage() {
             </select>
           </div>
 
-          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
-            <p className="font-semibold text-slate-900 dark:text-slate-100">IoU Multi-Frame Deduplication</p>
+          <div className="pt-3 border-t border-[var(--atlas-rule)] text-xs text-[var(--atlas-muted)] space-y-1">
+            <p className="font-semibold text-[var(--atlas-ink)]">IoU Multi-Frame Deduplication</p>
             <p>
               Matches objects across frames using IoU &ge; 0.30 so moving persons and vehicles keep one track ID instead of being counted multiple times.
             </p>
@@ -590,16 +605,18 @@ export default function UavDetectionPage() {
       </div>
 
       {/* Accessible Table Alternative for Video Overlay */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h2 className="text-base font-semibold">Georeferenced Detection Records ({filteredDetections.length})</h2>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+      <section className="atlas-panel overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Georeferenced Detection Records ({filteredDetections.length})
+          </h2>
+          <span className="text-xs font-mono text-[var(--atlas-muted)]">
             Flat-ground ENU projection · Click row time to seek video
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+            <thead className="border-b border-[var(--atlas-rule)] text-[var(--atlas-muted)] font-mono">
               <tr>
                 <th className="py-2.5 px-4">ID / Track</th>
                 <th className="py-2.5 px-4">Class</th>
@@ -611,9 +628,9 @@ export default function UavDetectionPage() {
                 <th className="py-2.5 px-4">Source</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-mono tabular-nums">
+            <tbody className="divide-y divide-[var(--atlas-rule)] font-mono tabular-nums">
               {filteredDetections.map((det) => (
-                <tr key={det.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <tr key={det.id} className="hover:bg-[var(--atlas-surface-alt)]">
                   <td className="py-2.5 px-4 font-sans font-medium">
                     {det.id} · {det.trackId}
                   </td>
@@ -633,7 +650,7 @@ export default function UavDetectionPage() {
                           drawOverlay(det.timestampSec);
                         }
                       }}
-                      className="text-sky-600 dark:text-sky-400 hover:underline font-semibold"
+                      className="text-[var(--atlas-teal)] hover:underline font-semibold"
                     >
                       f{det.frame} ({det.timestampSec.toFixed(1)}s)
                     </button>

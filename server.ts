@@ -2,11 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
-import {fileURLToPath} from 'url';
 import {createApp} from './server/app.ts';
 import {getServerConfig, logStructured} from './server/config.ts';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function bootstrap(): Promise<void> {
   const cfg = getServerConfig();
@@ -20,9 +17,12 @@ async function bootstrap(): Promise<void> {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = path.resolve(process.cwd(), 'dist');
     const distWasmDir = path.join(distDir, 'mediapipe', 'wasm');
-    const fallbackWasmDir = path.resolve(__dirname, 'node_modules/@mediapipe/tasks-vision/wasm');
+    const fallbackWasmDir = path.resolve(
+      process.cwd(),
+      'node_modules/@mediapipe/tasks-vision/wasm',
+    );
 
     app.use(
       '/mediapipe/wasm',
@@ -36,7 +36,7 @@ async function bootstrap(): Promise<void> {
     );
 
     app.use(express.static(distDir));
-    app.get('/{*path}', (_req, res) => {
+    app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }
