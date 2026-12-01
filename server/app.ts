@@ -15,7 +15,7 @@ import {createApiRouter} from './routes/api.ts';
 export function createApp(): Express {
   const app = express();
 
-  // Required on Google Cloud Run so express-rate-limit reads X-Forwarded-For accurately
+  // Required on Render so express-rate-limit reads X-Forwarded-For accurately
   app.set('trust proxy', 1);
 
   app.use(compression());
