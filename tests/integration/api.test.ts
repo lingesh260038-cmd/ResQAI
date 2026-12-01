@@ -149,6 +149,21 @@ describe('Express API Integration Tests', () => {
     expect(res.body.items).toHaveLength(1);
     expect(res.body.items[0].box2d).toEqual([380, 490, 560, 540]);
     expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+
+    // Distinct image bypasses cache; mocked Gemini failure -> 502
+    geminiService.clearCache();
+    mockGenerateContent.mockRejectedValueOnce(
+      Object.assign(new Error('INVALID_ARGUMENT'), { status: 400 }),
+    );
+    const errRes = await request(app)
+      .post('/api/damage/assess')
+      .send({
+        imageBase64: createValid1x1PngBase64(0x77),
+        mimeType: 'image/png',
+        lowConnectivity: false,
+      });
+    expect(errRes.status).toBe(502);
+    expect(errRes.body.error).toBeTruthy();
   });
 
   it('POST /api/agents/run executes 6-agent fallback pipeline cleanly without keys', async () => {
