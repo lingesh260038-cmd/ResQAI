@@ -1,4 +1,4 @@
-import {Compass, Sparkles, Upload} from 'lucide-react';
+import { Compass, Sparkles, Upload } from 'lucide-react';
 
 interface OpeningFloodHeroProps {
   onStartFloodMission: () => void;
@@ -145,22 +145,46 @@ export function OpeningFloodHero({
             {/* Double-cased Roads & Broken Central Bridge */}
             <g fill="none" strokeLinecap="round">
               {/* North arterial road */}
-              <path d="M 28 118 Q 220 124 345 124 L 580 120" stroke="var(--atlas-road-casing)" strokeWidth="12" />
-              <path d="M 28 118 Q 220 124 345 124 L 580 120" stroke="var(--atlas-safe)" strokeWidth="5.5" />
+              <path
+                d="M 28 118 Q 220 124 345 124 L 580 120"
+                stroke="var(--atlas-road-casing)"
+                strokeWidth="12"
+              />
+              <path
+                d="M 28 118 Q 220 124 345 124 L 580 120"
+                stroke="var(--atlas-safe)"
+                strokeWidth="5.5"
+              />
 
               {/* East bypass over high ground */}
-              <path d="M 520 120 L 526 325 L 350 356" stroke="var(--atlas-road-casing)" strokeWidth="11" />
+              <path
+                d="M 520 120 L 526 325 L 350 356"
+                stroke="var(--atlas-road-casing)"
+                strokeWidth="11"
+              />
               <path d="M 520 120 L 526 325 L 350 356" stroke="var(--atlas-safe)" strokeWidth="5" />
 
               {/* Bridge approach + collapsed span */}
               <path d="M 332 124 L 332 194" stroke="var(--atlas-road-casing)" strokeWidth="12" />
               <path d="M 332 124 L 332 194" stroke="var(--atlas-safe)" strokeWidth="5" />
               <path d="M 332 276 L 332 365" stroke="var(--atlas-road-casing)" strokeWidth="12" />
-              <path d="M 332 276 L 332 365" stroke="var(--atlas-teal)" strokeWidth="5" strokeDasharray="7 5" />
+              <path
+                d="M 332 276 L 332 365"
+                stroke="var(--atlas-teal)"
+                strokeWidth="5"
+                strokeDasharray="7 5"
+              />
             </g>
 
             {/* Collapsed Bridge Span + Barrier */}
-            <rect x="322" y="190" width="20" height="22" rx="2" fill="var(--atlas-building-stroke)" />
+            <rect
+              x="322"
+              y="190"
+              width="20"
+              height="22"
+              rx="2"
+              fill="var(--atlas-building-stroke)"
+            />
             <rect
               x="325"
               y="224"
@@ -171,18 +195,51 @@ export function OpeningFloodHero({
               opacity="0.85"
               transform="rotate(18 333 236)"
             />
-            <rect x="322" y="258" width="20" height="20" rx="2" fill="var(--atlas-building-stroke)" />
+            <rect
+              x="322"
+              y="258"
+              width="20"
+              height="20"
+              rx="2"
+              fill="var(--atlas-building-stroke)"
+            />
             {/* Barrier badge */}
             <g transform="translate(332, 236)">
-              <circle r="11" fill="var(--atlas-critical)" stroke="var(--atlas-surface)" strokeWidth="2" />
-              <line x1="-5" y1="-5" x2="5" y2="5" stroke="var(--atlas-on-accent)" strokeWidth="2.2" />
-              <line x1="5" y1="-5" x2="-5" y2="5" stroke="var(--atlas-on-accent)" strokeWidth="2.2" />
+              <circle
+                r="11"
+                fill="var(--atlas-critical)"
+                stroke="var(--atlas-surface)"
+                strokeWidth="2"
+              />
+              <line
+                x1="-5"
+                y1="-5"
+                x2="5"
+                y2="5"
+                stroke="var(--atlas-on-accent)"
+                strokeWidth="2.2"
+              />
+              <line
+                x1="5"
+                y1="-5"
+                x2="-5"
+                y2="5"
+                stroke="var(--atlas-on-accent)"
+                strokeWidth="2.2"
+              />
             </g>
 
             {/* Flooded neighborhood houses + dry highground hospital/shelter */}
             {/* Hospital on north ridge */}
             <g transform="translate(132, 54)">
-              <rect width="58" height="38" rx="3" fill="var(--atlas-surface)" stroke="var(--atlas-teal)" strokeWidth="2" />
+              <rect
+                width="58"
+                height="38"
+                rx="3"
+                fill="var(--atlas-surface)"
+                stroke="var(--atlas-teal)"
+                strokeWidth="2"
+              />
               <rect x="25" y="9" width="8" height="20" fill="var(--atlas-critical)" rx="1" />
               <rect x="19" y="15" width="20" height="8" fill="var(--atlas-critical)" rx="1" />
             </g>
@@ -190,17 +247,54 @@ export function OpeningFloodHero({
             {/* Highground relief camp */}
             <g transform="translate(462, 294)">
               <polygon points="0,28 24,4 48,28" fill="var(--atlas-teal)" opacity="0.92" />
-              <rect x="6" y="26" width="36" height="10" fill="var(--atlas-surface)" stroke="var(--atlas-teal)" strokeWidth="1.5" />
+              <rect
+                x="6"
+                y="26"
+                width="36"
+                height="10"
+                fill="var(--atlas-surface)"
+                stroke="var(--atlas-teal)"
+                strokeWidth="1.5"
+              />
             </g>
 
             {/* Partially submerged south homes */}
             <g>
-              <rect x="132" y="294" width="46" height="32" rx="2" fill="var(--atlas-building)" stroke="var(--atlas-building-stroke)" strokeWidth="1.5" />
-              <polygon points="128,294 155,274 182,294" fill="var(--atlas-critical)" opacity="0.85" />
+              <rect
+                x="132"
+                y="294"
+                width="46"
+                height="32"
+                rx="2"
+                fill="var(--atlas-building)"
+                stroke="var(--atlas-building-stroke)"
+                strokeWidth="1.5"
+              />
+              <polygon
+                points="128,294 155,274 182,294"
+                fill="var(--atlas-critical)"
+                opacity="0.85"
+              />
               {/* Stranded residents marker on roof */}
-              <circle cx="155" cy="284" r="4.5" fill="var(--atlas-on-accent)" stroke="var(--atlas-critical)" strokeWidth="2" />
+              <circle
+                cx="155"
+                cy="284"
+                r="4.5"
+                fill="var(--atlas-on-accent)"
+                stroke="var(--atlas-critical)"
+                strokeWidth="2"
+              />
 
-              <rect x="208" y="314" width="44" height="30" rx="2" fill="var(--atlas-building)" stroke="var(--atlas-building-stroke)" strokeWidth="1.5" />
+              <rect
+                x="208"
+                y="314"
+                width="44"
+                height="30"
+                rx="2"
+                fill="var(--atlas-building)"
+                stroke="var(--atlas-building-stroke)"
+                strokeWidth="1.5"
+              />
               <polygon points="204,314 230,295 256,314" fill="var(--atlas-high)" opacity="0.85" />
             </g>
 
@@ -214,19 +308,54 @@ export function OpeningFloodHero({
               strokeLinecap="round"
             />
             <g transform="translate(128, 198) rotate(68)">
-              <polygon points="-10,-5 12,0 -10,5 -6,0" fill="var(--atlas-route)" stroke="var(--atlas-surface)" strokeWidth="1.5" />
+              <polygon
+                points="-10,-5 12,0 -10,5 -6,0"
+                fill="var(--atlas-route)"
+                stroke="var(--atlas-surface)"
+                strokeWidth="1.5"
+              />
             </g>
 
             {/* Map callout tags */}
             <g fontFamily="var(--font-mono)" fontSize="10" fontWeight="600">
-              <rect x="202" y="64" width="84" height="20" rx="3" fill="var(--atlas-surface)" stroke="var(--atlas-rule-strong)" />
-              <text x="244" y="77" textAnchor="middle" fill="var(--atlas-ink)">HOSPITAL</text>
+              <rect
+                x="202"
+                y="64"
+                width="84"
+                height="20"
+                rx="3"
+                fill="var(--atlas-surface)"
+                stroke="var(--atlas-rule-strong)"
+              />
+              <text x="244" y="77" textAnchor="middle" fill="var(--atlas-ink)">
+                HOSPITAL
+              </text>
 
-              <rect x="352" y="226" width="102" height="20" rx="3" fill="var(--atlas-surface)" stroke="var(--atlas-critical)" />
-              <text x="403" y="239" textAnchor="middle" fill="var(--atlas-critical)">BRIDGE BLOCKED</text>
+              <rect
+                x="352"
+                y="226"
+                width="102"
+                height="20"
+                rx="3"
+                fill="var(--atlas-surface)"
+                stroke="var(--atlas-critical)"
+              />
+              <text x="403" y="239" textAnchor="middle" fill="var(--atlas-critical)">
+                BRIDGE BLOCKED
+              </text>
 
-              <rect x="176" y="182" width="118" height="20" rx="3" fill="var(--atlas-surface)" stroke="var(--atlas-route)" />
-              <text x="235" y="195" textAnchor="middle" fill="var(--atlas-route)">BOAT PREVIEW</text>
+              <rect
+                x="176"
+                y="182"
+                width="118"
+                height="20"
+                rx="3"
+                fill="var(--atlas-surface)"
+                stroke="var(--atlas-route)"
+              />
+              <text x="235" y="195" textAnchor="middle" fill="var(--atlas-route)">
+                BOAT PREVIEW
+              </text>
             </g>
           </svg>
         </div>

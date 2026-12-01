@@ -1,6 +1,6 @@
-import {useState} from 'react';
-import {CheckCircle2, Edit3, Navigation, Video, X, XCircle} from 'lucide-react';
-import {motion} from 'motion/react';
+import { useState } from 'react';
+import { CheckCircle2, Edit3, Navigation, Video, X, XCircle } from 'lucide-react';
+import { motion } from 'motion/react';
 import type {
   AllocationRecommendation,
   DamageAssessmentItem,
@@ -9,7 +9,7 @@ import type {
   Facility,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {SourceTag} from './SeverityLabel.tsx';
+import { SourceTag } from './SeverityLabel.tsx';
 
 interface ZoneFieldDossierProps {
   zone: ZoneInfo;
@@ -34,15 +34,15 @@ const FACTOR_BREAKDOWN: Array<{
   colorVar: string;
   patternClass?: string;
 }> = [
-  {key: 'damage', label: 'Damage', colorVar: 'var(--atlas-critical)'},
-  {key: 'populationExposure', label: 'Population', colorVar: 'var(--atlas-high)'},
+  { key: 'damage', label: 'Damage', colorVar: 'var(--atlas-critical)' },
+  { key: 'populationExposure', label: 'Population', colorVar: 'var(--atlas-high)' },
   {
     key: 'peopleDetected',
     label: 'People seen',
     colorVar: 'var(--atlas-teal)',
     patternClass: 'atlas-hatch-diagonal',
   },
-  {key: 'criticalFacilityProximity', label: 'Facility proximity', colorVar: 'var(--atlas-route)'},
+  { key: 'criticalFacilityProximity', label: 'Facility proximity', colorVar: 'var(--atlas-route)' },
   {
     key: 'accessDifficulty',
     label: 'Access difficulty',
@@ -74,7 +74,11 @@ export function ZoneFieldDossier({
         ? 'var(--atlas-high)'
         : 'var(--atlas-teal)';
   const severityText =
-    clampedScore >= 70 ? 'Critical priority' : clampedScore >= 50 ? 'High priority' : 'Moderate priority';
+    clampedScore >= 70
+      ? 'Critical priority'
+      : clampedScore >= 50
+        ? 'High priority'
+        : 'Moderate priority';
 
   // Water gauge fill height inside 100px tall column
   const waterHeight = Math.round((clampedScore / 100) * 92);
@@ -82,10 +86,10 @@ export function ZoneFieldDossier({
 
   return (
     <motion.aside
-      initial={{opacity: 0, x: 24}}
-      animate={{opacity: 1, x: 0}}
-      exit={{opacity: 0, x: 24}}
-      transition={{duration: 0.22, ease: 'easeOut'}}
+      initial={{ opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: 24 }}
+      transition={{ duration: 0.22, ease: 'easeOut' }}
       aria-label={`Field dossier for ${zone.name}`}
       className="atlas-floating p-5 space-y-5 max-h-[82vh] overflow-y-auto"
     >
@@ -104,8 +108,8 @@ export function ZoneFieldDossier({
             {zone.name}
           </h3>
           <p className="text-xs text-[var(--atlas-muted)]">
-            {zone.population.toLocaleString()} residents · {zone.peopleDetectedCount} people spotted ·{' '}
-            {zone.floodedAccessOnly ? 'Flooded access (boat / NDRF)' : 'Passable road corridor'}
+            {zone.population.toLocaleString()} residents · {zone.peopleDetectedCount} people spotted
+            · {zone.floodedAccessOnly ? 'Flooded access (boat / NDRF)' : 'Passable road corridor'}
           </p>
         </div>
 
@@ -157,15 +161,24 @@ export function ZoneFieldDossier({
               strokeWidth="2"
             />
             {/* Calibration ticks at 70, 50, 25 */}
-            <line x1="39" y1="34" x2="45" y2="34" stroke="var(--atlas-critical)" strokeWidth="1.5" />
+            <line
+              x1="39"
+              y1="34"
+              x2="45"
+              y2="34"
+              stroke="var(--atlas-critical)"
+              strokeWidth="1.5"
+            />
             <line x1="39" y1="53" x2="45" y2="53" stroke="var(--atlas-high)" strokeWidth="1.5" />
             <line x1="39" y1="76" x2="45" y2="76" stroke="var(--atlas-muted)" strokeWidth="1.2" />
           </svg>
           <div className="min-w-0">
-            <p className="text-[11px] font-mono uppercase text-[var(--atlas-muted)]">Urgency gauge</p>
+            <p className="text-[11px] font-mono uppercase text-[var(--atlas-muted)]">
+              Urgency gauge
+            </p>
             <p
               className="font-mono text-2xl font-bold tabular-nums leading-tight"
-              style={{color: severityTone}}
+              style={{ color: severityTone }}
             >
               {clampedScore.toFixed(1)}
             </p>
@@ -177,7 +190,9 @@ export function ZoneFieldDossier({
         <div className="sm:col-span-8 space-y-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-[var(--atlas-ink)]">Why this score?</span>
-            <span className="font-mono text-[11px] text-[var(--atlas-muted)]">5 weighted factors</span>
+            <span className="font-mono text-[11px] text-[var(--atlas-muted)]">
+              5 weighted factors
+            </span>
           </div>
 
           <div
@@ -191,7 +206,7 @@ export function ZoneFieldDossier({
                 <div
                   key={f.key}
                   className={`h-full border-r border-[var(--atlas-surface)] last:border-r-0 ${f.patternClass ?? ''}`}
-                  style={{width: `${Math.min(100, val)}%`, backgroundColor: f.colorVar}}
+                  style={{ width: `${Math.min(100, val)}%`, backgroundColor: f.colorVar }}
                   title={`${f.label}: ${val.toFixed(1)} pts`}
                 />
               );
@@ -204,7 +219,7 @@ export function ZoneFieldDossier({
                 <span className="inline-flex items-center gap-1.5 text-[var(--atlas-muted)] truncate">
                   <span
                     className={`w-2.5 h-2.5 shrink-0 rounded-[1px] ${f.patternClass ?? ''}`}
-                    style={{backgroundColor: f.colorVar}}
+                    style={{ backgroundColor: f.colorVar }}
                     aria-hidden="true"
                   />
                   <span className="truncate">{f.label}</span>
@@ -241,7 +256,8 @@ export function ZoneFieldDossier({
                       {evId}
                     </span>
                     <span className="text-[var(--atlas-ink)]">
-                      {det && `${det.className} spotted at T+${det.timestampSec.toFixed(1)}s (${(det.confidence * 100).toFixed(0)}%)`}
+                      {det &&
+                        `${det.className} spotted at T+${det.timestampSec.toFixed(1)}s (${(det.confidence * 100).toFixed(0)}%)`}
                       {dmg && `${dmg.className} (${dmg.damageLevel}) — ${dmg.reason}`}
                       {fac && `${fac.name} (${fac.status})`}
                       {!det && !dmg && !fac && 'Survey telemetry record'}
@@ -277,7 +293,8 @@ export function ZoneFieldDossier({
 
         {zoneRecs.length === 0 ? (
           <p className="atlas-inset p-3 text-xs text-[var(--atlas-muted)]">
-            No reachable staged dispatch route is currently assigned to this zone. Check blocked corridors or available units.
+            No reachable staged dispatch route is currently assigned to this zone. Check blocked
+            corridors or available units.
           </p>
         ) : (
           <div className="space-y-3">
@@ -299,7 +316,9 @@ export function ZoneFieldDossier({
                     <span className="font-semibold text-[var(--atlas-ink)]">
                       {rec.unitsAssigned}× {rec.resourceName}
                     </span>
-                    <span className={`atlas-stamp px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${statusTone}`}>
+                    <span
+                      className={`atlas-stamp px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${statusTone}`}
+                    >
                       {rec.decisionStatus}
                     </span>
                   </div>
@@ -307,7 +326,10 @@ export function ZoneFieldDossier({
                   <p className="text-[var(--atlas-muted)] leading-relaxed">{rec.reason}</p>
 
                   <p className="font-mono text-[11px] text-[var(--atlas-ink)] flex flex-wrap items-center gap-1.5">
-                    <Navigation className="h-3 w-3 text-[var(--atlas-route)] shrink-0" aria-hidden="true" />
+                    <Navigation
+                      className="h-3 w-3 text-[var(--atlas-route)] shrink-0"
+                      aria-hidden="true"
+                    />
                     <span>{rec.routeNodes.join(' → ')}</span>
                     <span aria-hidden="true">·</span>
                     <span>{rec.distanceKm ?? '—'} km</span>
@@ -323,7 +345,7 @@ export function ZoneFieldDossier({
                       aria-label={`Units for ${rec.id} in dossier`}
                       value={draftUnits}
                       onChange={(e) =>
-                        setUnitsDrafts((prev) => ({...prev, [rec.id]: Number(e.target.value)}))
+                        setUnitsDrafts((prev) => ({ ...prev, [rec.id]: Number(e.target.value) }))
                       }
                       className="w-14 rounded-[3px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1 font-mono text-xs min-h-[34px]"
                     />
@@ -333,7 +355,7 @@ export function ZoneFieldDossier({
                       placeholder="Field note (optional)..."
                       value={draftReason}
                       onChange={(e) =>
-                        setReasonDrafts((prev) => ({...prev, [rec.id]: e.target.value}))
+                        setReasonDrafts((prev) => ({ ...prev, [rec.id]: e.target.value }))
                       }
                       className="flex-1 min-w-[120px] rounded-[3px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2.5 py-1 text-xs min-h-[34px]"
                     />

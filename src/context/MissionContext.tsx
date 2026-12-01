@@ -1,4 +1,4 @@
-import React, {createContext, useCallback, useContext, useEffect, useRef, useState} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type {
   AgentTraceStep,
   AllocationRecommendation,
@@ -22,13 +22,10 @@ import type {
   UnmetNeed,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {allocateResources} from '../lib/allocation.ts';
-import {
-  createDemoFloodScenario,
-  generateSyntheticUavVideoBlob,
-} from '../lib/demoGenerator.ts';
-import {fuseNmeaWithAttitudeTelemetry} from '../lib/nmea.ts';
-import {DEFAULT_PRIORITY_WEIGHTS, scoreZones} from '../lib/scoring.ts';
+import { allocateResources } from '../lib/allocation.ts';
+import { createDemoFloodScenario, generateSyntheticUavVideoBlob } from '../lib/demoGenerator.ts';
+import { fuseNmeaWithAttitudeTelemetry } from '../lib/nmea.ts';
+import { DEFAULT_PRIORITY_WEIGHTS, scoreZones } from '../lib/scoring.ts';
 
 interface MissionContextValue {
   activePage: PageId;
@@ -73,7 +70,7 @@ interface MissionContextValue {
   fuseNmeaPositionIntoTelemetry: (
     fixesOverride?: NmeaFixRecord[],
     attitudeOverride?: TelemetrySample[],
-  ) => {ok: boolean; message: string};
+  ) => { ok: boolean; message: string };
 
   detections: DetectionRecord[];
   setDetections: React.Dispatch<React.SetStateAction<DetectionRecord[]>>;
@@ -181,7 +178,7 @@ export const GUIDED_DEMO_STEPS: Array<{
   },
 ];
 
-export function MissionProvider({children}: {children: React.ReactNode}) {
+export function MissionProvider({ children }: { children: React.ReactNode }) {
   const [activePage, setActivePage] = useState<PageId>('overview');
   const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [lowConnectivity, setLowConnectivity] = useState<boolean>(false);
@@ -213,7 +210,9 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
   const [nodes, setNodes] = useState<RoadNode[]>([]);
   const [edges, setEdges] = useState<RoadEdge[]>([]);
   const [baselineEdges, setBaselineEdges] = useState<RoadEdge[]>([]);
-  const [baselineRecommendations, setBaselineRecommendations] = useState<AllocationRecommendation[]>([]);
+  const [baselineRecommendations, setBaselineRecommendations] = useState<
+    AllocationRecommendation[]
+  >([]);
   const [resources, setResources] = useState<ResourceStock[]>([]);
   const [groundTruth, setGroundTruth] = useState<GroundTruthPoint[]>([]);
 
@@ -328,11 +327,20 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         setBaselineEdges(edges);
         setBaselineRecommendations(recommendations);
       }
-      const nextEdges = edges.map((e) => (e.id === edgeId ? {...e, status} : e));
+      const nextEdges = edges.map((e) => (e.id === edgeId ? { ...e, status } : e));
       setEdges(nextEdges);
       recomputePlan(zones, resources, nodes, nextEdges, priorityWeights);
     },
-    [edges, baselineEdges.length, recommendations, zones, resources, nodes, priorityWeights, recomputePlan],
+    [
+      edges,
+      baselineEdges.length,
+      recommendations,
+      zones,
+      resources,
+      nodes,
+      priorityWeights,
+      recomputePlan,
+    ],
   );
 
   const resetRoadWhatIf = useCallback(() => {
@@ -344,7 +352,7 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
   const updateResourceQuantity = useCallback(
     (resourceId: string, totalAvailable: number) => {
       const nextResources = resources.map((r) =>
-        r.id === resourceId ? {...r, totalAvailable: Math.max(0, totalAvailable)} : r,
+        r.id === resourceId ? { ...r, totalAvailable: Math.max(0, totalAvailable) } : r,
       );
       setResources(nextResources);
       recomputePlan(zones, nextResources, nodes, edges, priorityWeights);
@@ -450,18 +458,22 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
 
   const runFullAnalysis = useCallback(async () => {
     if (!scenarioLoaded && zones.length === 0) {
-      setAnalysisError('Load the demo flood scenario or upload mission data before running analysis.');
+      setAnalysisError(
+        'Load the demo flood scenario or upload mission data before running analysis.',
+      );
       return;
     }
 
     setAnalysisRunning(true);
     setAnalysisError(null);
-    setAnalysisStatusText('Running 6-agent pipeline: Image -> Damage -> Spatial -> Priority -> Dispatch -> Critic...');
+    setAnalysisStatusText(
+      'Running 6-agent pipeline: Image -> Damage -> Spatial -> Priority -> Dispatch -> Critic...',
+    );
 
     try {
       const resp = await fetch('/api/agents/run', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           missionName,
           lowConnectivity,
@@ -503,7 +515,7 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
       });
 
       if (!resp.ok) {
-        const errBody = (await resp.json().catch(() => ({}))) as {error?: string};
+        const errBody = (await resp.json().catch(() => ({}))) as { error?: string };
         throw new Error(errBody.error || 'Agent pipeline request failed.');
       }
 
@@ -523,7 +535,7 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         data.scoredZones.map((sz) => {
           const existing = prev.find((p) => p.id === sz.id);
           return existing
-            ? {...existing, priorityScore: sz.priorityScore, contributions: sz.contributions}
+            ? { ...existing, priorityScore: sz.priorityScore, contributions: sz.contributions }
             : sz;
         }),
       );
@@ -585,9 +597,9 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
     (fixesOverride?: NmeaFixRecord[], attitudeOverride?: TelemetrySample[]) => {
       const targetFixes = fixesOverride ?? nmeaFixes;
       const targetAttitude = attitudeOverride ?? telemetry;
-      const {fused, error} = fuseNmeaWithAttitudeTelemetry(targetFixes, targetAttitude);
+      const { fused, error } = fuseNmeaWithAttitudeTelemetry(targetFixes, targetAttitude);
       if (error || fused.length === 0) {
-        return {ok: false, message: error ?? 'Could not fuse NMEA positions.'};
+        return { ok: false, message: error ?? 'Could not fuse NMEA positions.' };
       }
       setTelemetry(fused);
       return {

@@ -1,4 +1,4 @@
-import type {PriorityContributions, PriorityWeights, ZoneInfo} from '../../shared/types.ts';
+import type { PriorityContributions, PriorityWeights, ZoneInfo } from '../../shared/types.ts';
 
 export const DEFAULT_PRIORITY_WEIGHTS: PriorityWeights = {
   damage: 0.3,

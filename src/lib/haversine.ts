@@ -1,4 +1,4 @@
-import type {AccuracyEvalResult, DetectionRecord, GroundTruthPoint} from '../../shared/types.ts';
+import type { AccuracyEvalResult, DetectionRecord, GroundTruthPoint } from '../../shared/types.ts';
 
 const EARTH_RADIUS_M = 6378137;
 
@@ -19,12 +19,7 @@ export function toDegrees(rad: number): number {
 /**
  * Computes Haversine great-circle distance in metres between two WGS-84 points.
  */
-export function haversineDistanceM(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
+export function haversineDistanceM(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
   const phi1 = toRadians(lat1);

@@ -1,4 +1,4 @@
-import type {NormalizedBox} from '../../shared/types.ts';
+import type { NormalizedBox } from '../../shared/types.ts';
 
 export interface RawFrameDetection {
   className: string;
@@ -69,11 +69,7 @@ export class IoUTracker {
   /**
    * Associates current-frame detections against active tracks and returns tracked records.
    */
-  update(
-    detections: RawFrameDetection[],
-    frame: number,
-    timestampSec: number,
-  ): TrackedDetection[] {
+  update(detections: RawFrameDetection[], frame: number, timestampSec: number): TrackedDetection[] {
     this.tracks = this.tracks.filter((t) => frame - t.lastFrame <= this.maxMissedFrames);
 
     const usedTrackIndices = new Set<number>();

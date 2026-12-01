@@ -1,8 +1,8 @@
-import {CheckCircle2, ExternalLink, Info} from 'lucide-react';
-import {useMission} from '../context/MissionContext.tsx';
+import { CheckCircle2, ExternalLink, Info } from 'lucide-react';
+import { useMission } from '../context/MissionContext.tsx';
 
 export default function AboutAndHelpPage() {
-  const {runtimeConfig} = useMission();
+  const { runtimeConfig } = useMission();
 
   const services = [
     {
@@ -100,7 +100,9 @@ export default function AboutAndHelpPage() {
           About ResQAI &amp; Architecture
         </h1>
         <p className="text-sm text-[var(--atlas-muted)]">
-          Emergency command centre built for the PromptWars × TechSpark challenge, supporting NavIC NMEA receiver log processing and optional ISRO/NRSC Bhuvan WMS tiles on Leaflet (no ISRO endorsement or live NavIC hardware testing claimed).
+          Emergency command centre built for the PromptWars × TechSpark challenge, supporting NavIC
+          NMEA receiver log processing and optional ISRO/NRSC Bhuvan WMS tiles on Leaflet (no ISRO
+          endorsement or live NavIC hardware testing claimed).
         </p>
       </div>
 
@@ -190,30 +192,53 @@ export default function AboutAndHelpPage() {
       {/* Limitations & Edge Hardware Porting */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="atlas-panel p-5 space-y-2.5 text-xs">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Known Assumptions &amp; Limitations</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Known Assumptions &amp; Limitations
+          </h2>
           <ul className="list-disc pl-5 space-y-1.5 text-[var(--atlas-muted)]">
             <li>
-              <strong className="text-[var(--atlas-ink)]">Flat-ground georeferencing assumption:</strong> ENU ray intersection assumes local ground is level at height <em>h</em>; steep terrain requires a Digital Elevation Model (DEM) ray-marcher.
+              <strong className="text-[var(--atlas-ink)]">
+                Flat-ground georeferencing assumption:
+              </strong>{' '}
+              ENU ray intersection assumes local ground is level at height <em>h</em>; steep terrain
+              requires a Digital Elevation Model (DEM) ray-marcher.
             </li>
             <li>
-              <strong className="text-[var(--atlas-ink)]">SAR &amp; Hyperspectral:</strong> Accepted only as pre-rendered preview images (JPEG/PNG/WebP), not raw complex SLC/ENVI sensor cubes.
+              <strong className="text-[var(--atlas-ink)]">SAR &amp; Hyperspectral:</strong> Accepted
+              only as pre-rendered preview images (JPEG/PNG/WebP), not raw complex SLC/ENVI sensor
+              cubes.
             </li>
             <li>
-              <strong className="text-[var(--atlas-ink)]">Change Detection:</strong> Pixel deltas smaller than a few pixels, or caused by camera parallax, shadows, or seasonal variation, cannot be reliably judged automatically.
+              <strong className="text-[var(--atlas-ink)]">Change Detection:</strong> Pixel deltas
+              smaller than a few pixels, or caused by camera parallax, shadows, or seasonal
+              variation, cannot be reliably judged automatically.
             </li>
             <li>
-              <strong className="text-[var(--atlas-ink)]">Simulated Dispatch &amp; Map Overlays:</strong> Resource routing, operator approvals, and map overlays are decision-support simulations and are not official survey data.
+              <strong className="text-[var(--atlas-ink)]">
+                Simulated Dispatch &amp; Map Overlays:
+              </strong>{' '}
+              Resource routing, operator approvals, and map overlays are decision-support
+              simulations and are not official survey data.
             </li>
           </ul>
         </div>
 
         <div className="atlas-panel p-5 space-y-2.5 text-xs">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Edge Processing &amp; Embedded GPU Porting</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Edge Processing &amp; Embedded GPU Porting
+          </h2>
           <p className="text-[var(--atlas-muted)] leading-relaxed">
-            Video detection runs entirely in the browser using MediaPipe Tasks Vision WebGPU/WASM (described honestly as <strong className="text-[var(--atlas-ink)]">browser edge processing</strong>; it has not been tested on embedded GPU hardware).
+            Video detection runs entirely in the browser using MediaPipe Tasks Vision WebGPU/WASM
+            (described honestly as{' '}
+            <strong className="text-[var(--atlas-ink)]">browser edge processing</strong>; it has not
+            been tested on embedded GPU hardware).
           </p>
           <p className="text-[var(--atlas-muted)] leading-relaxed">
-            To port onto an embedded UAV companion computer (e.g., NVIDIA Jetson Orin Nano or Google Coral): compile EfficientDet-Lite0 / YOLOv8n to TensorRT FP16 or EdgeTPU TFLite, stream MAVLink/ROS2 telemetry synchronized by monotonic PTS timestamps into the same TypeScript/C++ ENU georeferencing module, and transmit only compact GeoJSON detections over low-bandwidth links.
+            To port onto an embedded UAV companion computer (e.g., NVIDIA Jetson Orin Nano or Google
+            Coral): compile EfficientDet-Lite0 / YOLOv8n to TensorRT FP16 or EdgeTPU TFLite, stream
+            MAVLink/ROS2 telemetry synchronized by monotonic PTS timestamps into the same
+            TypeScript/C++ ENU georeferencing module, and transmit only compact GeoJSON detections
+            over low-bandwidth links.
           </p>
         </div>
       </section>

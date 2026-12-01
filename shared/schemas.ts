@@ -1,16 +1,10 @@
-import {z} from 'zod';
+import { z } from 'zod';
 
 /**
  * Zod schemas for API boundary validation and Gemini structured output validation.
  */
 
-export const DamageLevelSchema = z.enum([
-  'none',
-  'minor',
-  'major',
-  'destroyed',
-  'uncertain',
-]);
+export const DamageLevelSchema = z.enum(['none', 'minor', 'major', 'destroyed', 'uncertain']);
 
 export const NormalizedBoxSchema = z
   .tuple([
@@ -106,7 +100,7 @@ export const MissionSnapshotSchema = z.object({
       z.object({
         id: z.string().max(60),
         name: z.string().max(120),
-        centroid: z.object({lat: z.number(), lng: z.number()}),
+        centroid: z.object({ lat: z.number(), lng: z.number() }),
         population: z.number().min(0),
         damageScoreRaw: z.number().min(0).max(1),
         peopleDetectedCount: z.number().min(0),

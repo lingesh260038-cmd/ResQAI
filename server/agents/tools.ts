@@ -1,11 +1,11 @@
-import {Type, type FunctionDeclaration} from '@google/genai';
-import {z} from 'zod';
-import type {MissionSnapshotSchema} from '../../shared/schemas.ts';
-import type {ZoneInfo} from '../../shared/types.ts';
-import {allocateResources} from '../../src/lib/allocation.ts';
-import {haversineDistanceM} from '../../src/lib/haversine.ts';
-import {computeShortestRoute} from '../../src/lib/routing.ts';
-import {scoreZones} from '../../src/lib/scoring.ts';
+import { Type, type FunctionDeclaration } from '@google/genai';
+import { z } from 'zod';
+import type { MissionSnapshotSchema } from '../../shared/schemas.ts';
+import type { ZoneInfo } from '../../shared/types.ts';
+import { allocateResources } from '../../src/lib/allocation.ts';
+import { haversineDistanceM } from '../../src/lib/haversine.ts';
+import { computeShortestRoute } from '../../src/lib/routing.ts';
+import { scoreZones } from '../../src/lib/scoring.ts';
 
 export type MissionSnapshot = z.infer<typeof MissionSnapshotSchema>;
 
@@ -30,9 +30,9 @@ export const MISSION_TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        lat: {type: Type.NUMBER, description: 'Target latitude in decimal degrees.'},
-        lon: {type: Type.NUMBER, description: 'Target longitude in decimal degrees.'},
-        maxDistanceKm: {type: Type.NUMBER, description: 'Maximum search radius in kilometers.'},
+        lat: { type: Type.NUMBER, description: 'Target latitude in decimal degrees.' },
+        lon: { type: Type.NUMBER, description: 'Target longitude in decimal degrees.' },
+        maxDistanceKm: { type: Type.NUMBER, description: 'Maximum search radius in kilometers.' },
       },
       required: ['lat', 'lon'],
     },
@@ -44,24 +44,25 @@ export const MISSION_TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        startNodeId: {type: Type.STRING, description: 'Origin road node ID.'},
-        endNodeId: {type: Type.STRING, description: 'Destination road node ID.'},
+        startNodeId: { type: Type.STRING, description: 'Origin road node ID.' },
+        endNodeId: { type: Type.STRING, description: 'Destination road node ID.' },
         allowFlooded: {
           type: Type.BOOLEAN,
           description: 'True for rescue boats/amphibious teams; false for wheeled ambulances.',
         },
-        speedKmh: {type: Type.NUMBER, description: 'Assumed speed in km/h.'},
+        speedKmh: { type: Type.NUMBER, description: 'Assumed speed in km/h.' },
       },
       required: ['startNodeId', 'endNodeId', 'allowFlooded'],
     },
   },
   {
     name: 'scoreZones',
-    description: 'Compute deterministic priority scores and factor contributions for all disaster zones.',
+    description:
+      'Compute deterministic priority scores and factor contributions for all disaster zones.',
     parameters: {
       type: Type.OBJECT,
       properties: {
-        topN: {type: Type.INTEGER, description: 'Optional limit on returned zones.'},
+        topN: { type: Type.INTEGER, description: 'Optional limit on returned zones.' },
       },
     },
   },
@@ -72,13 +73,13 @@ export const MISSION_TOOL_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        includeUnmetNeeds: {type: Type.BOOLEAN, description: 'Include unmet need explanations.'},
+        includeUnmetNeeds: { type: Type.BOOLEAN, description: 'Include unmet need explanations.' },
       },
     },
   },
 ];
 
-const GetDetectionsArgs = z.object({className: z.string().max(60).optional()});
+const GetDetectionsArgs = z.object({ className: z.string().max(60).optional() });
 const FindNearbyArgs = z.object({
   lat: z.number().min(-90).max(90),
   lon: z.number().min(-180).max(180),
@@ -90,8 +91,8 @@ const ComputeRouteArgs = z.object({
   allowFlooded: z.boolean(),
   speedKmh: z.number().positive().max(150).optional(),
 });
-const ScoreZonesArgs = z.object({topN: z.number().int().positive().max(50).optional()});
-const AllocateArgs = z.object({includeUnmetNeeds: z.boolean().optional()});
+const ScoreZonesArgs = z.object({ topN: z.number().int().positive().max(50).optional() });
+const AllocateArgs = z.object({ includeUnmetNeeds: z.boolean().optional() });
 
 function snapshotZonesToFull(mission: MissionSnapshot): ZoneInfo[] {
   return mission.zones.map((z) => ({
@@ -116,13 +117,13 @@ export function executeAllowListedTool(
   toolName: string,
   rawArgs: unknown,
   mission: MissionSnapshot,
-): {ok: true; result: unknown; summary: string} | {ok: false; error: string} {
+): { ok: true; result: unknown; summary: string } | { ok: false; error: string } {
   const argsObj = typeof rawArgs === 'object' && rawArgs !== null ? rawArgs : {};
 
   switch (toolName) {
     case 'getDetections': {
       const parsed = GetDetectionsArgs.safeParse(argsObj);
-      if (!parsed.success) return {ok: false, error: 'Invalid arguments for getDetections.'};
+      if (!parsed.success) return { ok: false, error: 'Invalid arguments for getDetections.' };
       const filter = parsed.data.className?.toLowerCase();
       const dets = filter
         ? mission.detections.filter((d) => d.className.toLowerCase().includes(filter))
@@ -132,14 +133,15 @@ export function executeAllowListedTool(
         : mission.damageItems;
       return {
         ok: true,
-        result: {detections: dets.slice(0, 30), damageItems: dmg.slice(0, 30)},
+        result: { detections: dets.slice(0, 30), damageItems: dmg.slice(0, 30) },
         summary: `Returned ${dets.length} detections and ${dmg.length} damage records`,
       };
     }
 
     case 'findNearbyFacilities': {
       const parsed = FindNearbyArgs.safeParse(argsObj);
-      if (!parsed.success) return {ok: false, error: 'Invalid arguments for findNearbyFacilities.'};
+      if (!parsed.success)
+        return { ok: false, error: 'Invalid arguments for findNearbyFacilities.' };
       const maxKm = parsed.data.maxDistanceKm ?? 50;
       const nearby = mission.facilities
         .map((f) => ({
@@ -152,14 +154,14 @@ export function executeAllowListedTool(
         .sort((a, b) => a.distanceKm - b.distanceKm);
       return {
         ok: true,
-        result: {facilities: nearby},
+        result: { facilities: nearby },
         summary: `Found ${nearby.length} facilities within ${maxKm} km`,
       };
     }
 
     case 'computeRoute': {
       const parsed = ComputeRouteArgs.safeParse(argsObj);
-      if (!parsed.success) return {ok: false, error: 'Invalid arguments for computeRoute.'};
+      if (!parsed.success) return { ok: false, error: 'Invalid arguments for computeRoute.' };
       const res = computeShortestRoute(
         mission.nodes,
         mission.edges,
@@ -181,7 +183,7 @@ export function executeAllowListedTool(
 
     case 'scoreZones': {
       const parsed = ScoreZonesArgs.safeParse(argsObj);
-      if (!parsed.success) return {ok: false, error: 'Invalid arguments for scoreZones.'};
+      if (!parsed.success) return { ok: false, error: 'Invalid arguments for scoreZones.' };
       const scored = scoreZones(snapshotZonesToFull(mission));
       const sliced = parsed.data.topN ? scored.slice(0, parsed.data.topN) : scored;
       return {
@@ -201,7 +203,7 @@ export function executeAllowListedTool(
 
     case 'allocateResources': {
       const parsed = AllocateArgs.safeParse(argsObj);
-      if (!parsed.success) return {ok: false, error: 'Invalid arguments for allocateResources.'};
+      if (!parsed.success) return { ok: false, error: 'Invalid arguments for allocateResources.' };
       const scored = scoreZones(snapshotZonesToFull(mission));
       const plan = allocateResources(scored, mission.resources, mission.nodes, mission.edges);
       return {
@@ -223,6 +225,6 @@ export function executeAllowListedTool(
     }
 
     default:
-      return {ok: false, error: `Tool '${toolName}' is not on the server allowlist.`};
+      return { ok: false, error: `Tool '${toolName}' is not on the server allowlist.` };
   }
 }

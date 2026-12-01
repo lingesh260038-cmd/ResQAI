@@ -1,87 +1,97 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
     --font-display: 'Fraunces', 'Noto Sans Tamil', 'Noto Sans Devanagari', Georgia, serif;
-    --font-sans: 'IBM Plex Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-sans:
+      'IBM Plex Sans', 'Noto Sans Tamil', 'Noto Sans Devanagari', system-ui, -apple-system,
+      sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
     /* Rescue Field Atlas — Day (Survey Paper) */
-    --atlas-bg: #F4EFE3;
-    --atlas-surface: #FFFBF2;
-    --atlas-surface-alt: #EAE3D2;
-    --atlas-ink: #1F2A24;
-    --atlas-muted: #52594F;
-    --atlas-teal: #14594D;
-    --atlas-critical: #A8321A;
-    --atlas-high: #8A4B00;
-    --atlas-route: #6E1F4B;
-    --atlas-safe: #2F6130;
-    --atlas-on-accent: #FFFBF2;
+    --atlas-bg: #f4efe3;
+    --atlas-surface: #fffbf2;
+    --atlas-surface-alt: #eae3d2;
+    --atlas-ink: #1f2a24;
+    --atlas-muted: #52594f;
+    --atlas-teal: #14594d;
+    --atlas-critical: #a8321a;
+    --atlas-high: #8a4b00;
+    --atlas-route: #6e1f4b;
+    --atlas-safe: #2f6130;
+    --atlas-on-accent: #fffbf2;
 
     /* Living Flood Atlas Cartographic Terrain & Water Tokens (Day) */
-    --atlas-land: #EFE8D6;
-    --atlas-land-high: #E5DEC8;
-    --atlas-land-contour: #C8BFA6;
-    --atlas-water: #4D8DA3;
-    --atlas-water-deep: #255E73;
-    --atlas-water-flood: #3A7C94;
-    --atlas-water-ripple: #F4EFE3;
-    --atlas-foliage: #7F9D75;
-    --atlas-building: #D8CBB3;
-    --atlas-building-stroke: #9A8D74;
-    --atlas-road-casing: #D6CEBC;
-    --atlas-shadow-sm: 0 2px 8px color-mix(in srgb, #1F2A24 7%, transparent);
-    --atlas-shadow-md: 0 8px 24px color-mix(in srgb, #1F2A24 10%, transparent), 0 1px 3px color-mix(in srgb, #1F2A24 6%, transparent);
-    --atlas-shadow-lg: 0 18px 42px color-mix(in srgb, #1F2A24 14%, transparent), 0 4px 12px color-mix(in srgb, #1F2A24 8%, transparent);
+    --atlas-land: #efe8d6;
+    --atlas-land-high: #e5dec8;
+    --atlas-land-contour: #c8bfa6;
+    --atlas-water: #4d8da3;
+    --atlas-water-deep: #255e73;
+    --atlas-water-flood: #3a7c94;
+    --atlas-water-ripple: #f4efe3;
+    --atlas-foliage: #7f9d75;
+    --atlas-building: #d8cbb3;
+    --atlas-building-stroke: #9a8d74;
+    --atlas-road-casing: #d6cebc;
+    --atlas-shadow-sm: 0 2px 8px color-mix(in srgb, #1f2a24 7%, transparent);
+    --atlas-shadow-md:
+      0 8px 24px color-mix(in srgb, #1f2a24 10%, transparent),
+      0 1px 3px color-mix(in srgb, #1f2a24 6%, transparent);
+    --atlas-shadow-lg:
+      0 18px 42px color-mix(in srgb, #1f2a24 14%, transparent),
+      0 4px 12px color-mix(in srgb, #1f2a24 8%, transparent);
 
-    --atlas-rule: color-mix(in srgb, #1F2A24 13%, transparent);
-    --atlas-rule-strong: color-mix(in srgb, #1F2A24 24%, transparent);
-    --atlas-teal-wash: color-mix(in srgb, #14594D 10%, #FFFBF2);
-    --atlas-critical-wash: color-mix(in srgb, #A8321A 10%, #FFFBF2);
-    --atlas-high-wash: color-mix(in srgb, #8A4B00 10%, #FFFBF2);
-    --atlas-route-wash: color-mix(in srgb, #6E1F4B 10%, #FFFBF2);
-    --atlas-safe-wash: color-mix(in srgb, #2F6130 10%, #FFFBF2);
+    --atlas-rule: color-mix(in srgb, #1f2a24 13%, transparent);
+    --atlas-rule-strong: color-mix(in srgb, #1f2a24 24%, transparent);
+    --atlas-teal-wash: color-mix(in srgb, #14594d 10%, #fffbf2);
+    --atlas-critical-wash: color-mix(in srgb, #a8321a 10%, #fffbf2);
+    --atlas-high-wash: color-mix(in srgb, #8a4b00 10%, #fffbf2);
+    --atlas-route-wash: color-mix(in srgb, #6e1f4b 10%, #fffbf2);
+    --atlas-safe-wash: color-mix(in srgb, #2f6130 10%, #fffbf2);
   }
 
   .dark {
     /* Rescue Field Atlas — Night Field */
-    --atlas-bg: #121A16;
-    --atlas-surface: #1B2620;
-    --atlas-surface-alt: #16201B;
-    --atlas-ink: #EDE6D3;
-    --atlas-muted: #B5BCAA;
-    --atlas-teal: #6FD3BC;
-    --atlas-critical: #FF8A6B;
-    --atlas-high: #F2B84B;
-    --atlas-route: #E79AC4;
-    --atlas-safe: #9BD08A;
-    --atlas-on-accent: #121A16;
+    --atlas-bg: #121a16;
+    --atlas-surface: #1b2620;
+    --atlas-surface-alt: #16201b;
+    --atlas-ink: #ede6d3;
+    --atlas-muted: #b5bcaa;
+    --atlas-teal: #6fd3bc;
+    --atlas-critical: #ff8a6b;
+    --atlas-high: #f2b84b;
+    --atlas-route: #e79ac4;
+    --atlas-safe: #9bd08a;
+    --atlas-on-accent: #121a16;
 
     /* Living Flood Atlas Cartographic Terrain & Water Tokens (Night Field) */
-    --atlas-land: #17211C;
-    --atlas-land-high: #1E2B24;
-    --atlas-land-contour: #2F4037;
-    --atlas-water: #214B5C;
+    --atlas-land: #17211c;
+    --atlas-land-high: #1e2b24;
+    --atlas-land-contour: #2f4037;
+    --atlas-water: #214b5c;
     --atlas-water-deep: #153543;
-    --atlas-water-flood: #25586D;
-    --atlas-water-ripple: #6FD3BC;
-    --atlas-foliage: #2C4634;
-    --atlas-building: #26352D;
+    --atlas-water-flood: #25586d;
+    --atlas-water-ripple: #6fd3bc;
+    --atlas-foliage: #2c4634;
+    --atlas-building: #26352d;
     --atlas-building-stroke: #405449;
-    --atlas-road-casing: #0E1511;
+    --atlas-road-casing: #0e1511;
     --atlas-shadow-sm: 0 2px 10px color-mix(in srgb, #000000 28%, transparent);
-    --atlas-shadow-md: 0 10px 28px color-mix(in srgb, #000000 38%, transparent), 0 1px 3px color-mix(in srgb, #000000 24%, transparent);
-    --atlas-shadow-lg: 0 20px 48px color-mix(in srgb, #000000 50%, transparent), 0 4px 12px color-mix(in srgb, #000000 32%, transparent);
+    --atlas-shadow-md:
+      0 10px 28px color-mix(in srgb, #000000 38%, transparent),
+      0 1px 3px color-mix(in srgb, #000000 24%, transparent);
+    --atlas-shadow-lg:
+      0 20px 48px color-mix(in srgb, #000000 50%, transparent),
+      0 4px 12px color-mix(in srgb, #000000 32%, transparent);
 
-    --atlas-rule: color-mix(in srgb, #EDE6D3 13%, transparent);
-    --atlas-rule-strong: color-mix(in srgb, #EDE6D3 26%, transparent);
-    --atlas-teal-wash: color-mix(in srgb, #6FD3BC 11%, #1B2620);
-    --atlas-critical-wash: color-mix(in srgb, #FF8A6B 11%, #1B2620);
-    --atlas-high-wash: color-mix(in srgb, #F2B84B 11%, #1B2620);
-    --atlas-route-wash: color-mix(in srgb, #E79AC4 11%, #1B2620);
-    --atlas-safe-wash: color-mix(in srgb, #9BD08A 11%, #1B2620);
+    --atlas-rule: color-mix(in srgb, #ede6d3 13%, transparent);
+    --atlas-rule-strong: color-mix(in srgb, #ede6d3 26%, transparent);
+    --atlas-teal-wash: color-mix(in srgb, #6fd3bc 11%, #1b2620);
+    --atlas-critical-wash: color-mix(in srgb, #ff8a6b 11%, #1b2620);
+    --atlas-high-wash: color-mix(in srgb, #f2b84b 11%, #1b2620);
+    --atlas-route-wash: color-mix(in srgb, #e79ac4 11%, #1b2620);
+    --atlas-safe-wash: color-mix(in srgb, #9bd08a 11%, #1b2620);
   }
 
   html {
@@ -96,13 +106,18 @@
     line-height: 1.55;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: var(--font-display);
     text-wrap: balance;
     letter-spacing: -0.015em;
   }
 
-  code, pre, .font-mono {
+  code,
+  pre,
+  .font-mono {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
@@ -211,7 +226,8 @@
 
 /* Living Flood Atlas Motion (water ripples & flowing route preview; pausable + tab-visibility governed) */
 @keyframes atlasWaterRipple {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateX(0px);
     opacity: 0.48;
   }
@@ -284,7 +300,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -293,7 +311,10 @@
 }
 
 @media print {
-  aside, header, nav, .no-print {
+  aside,
+  header,
+  nav,
+  .no-print {
     display: none !important;
   }
   main {

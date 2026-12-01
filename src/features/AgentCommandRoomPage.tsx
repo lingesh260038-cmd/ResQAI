@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -9,9 +9,9 @@ import {
   Send,
   ShieldAlert,
 } from 'lucide-react';
-import {SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import type {AgentId} from '../../shared/types.ts';
+import { SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import type { AgentId } from '../../shared/types.ts';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -25,12 +25,12 @@ const STATION_ORDER: Array<{
   shortName: string;
   role: string;
 }> = [
-  {agentId: 'image_interpretation', shortName: 'Image', role: 'UAV & pixel indexing'},
-  {agentId: 'damage_analysis', shortName: 'Damage', role: 'Structural & flood severity'},
-  {agentId: 'spatial_reasoning', shortName: 'Spatial', role: 'Roads & facility graph'},
-  {agentId: 'prioritisation', shortName: 'Priority', role: 'Weighted 5-factor ranking'},
-  {agentId: 'response_planning', shortName: 'Dispatch', role: 'Dijkstra route allocation'},
-  {agentId: 'verification_critic', shortName: 'Critic', role: 'Evidence & claim audit'},
+  { agentId: 'image_interpretation', shortName: 'Image', role: 'UAV & pixel indexing' },
+  { agentId: 'damage_analysis', shortName: 'Damage', role: 'Structural & flood severity' },
+  { agentId: 'spatial_reasoning', shortName: 'Spatial', role: 'Roads & facility graph' },
+  { agentId: 'prioritisation', shortName: 'Priority', role: 'Weighted 5-factor ranking' },
+  { agentId: 'response_planning', shortName: 'Dispatch', role: 'Dijkstra route allocation' },
+  { agentId: 'verification_critic', shortName: 'Critic', role: 'Evidence & claim audit' },
 ];
 
 export default function AgentCommandRoomPage() {
@@ -66,13 +66,13 @@ export default function AgentCommandRoomPage() {
 
     setAsking(true);
     setChatError(null);
-    setChatHistory((prev) => [...prev, {role: 'user', text: trimmed}]);
+    setChatHistory((prev) => [...prev, { role: 'user', text: trimmed }]);
     setQuestion('');
 
     try {
       const resp = await fetch('/api/mission/ask', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           question: trimmed,
           mission: {
@@ -224,9 +224,9 @@ export default function AgentCommandRoomPage() {
         <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
           {STATION_ORDER.map((station, idx) => {
             // Match exact agentId or fallback index match if trace uses custom IDs
-            const traceStep =
-              traceById.get(station.agentId) ?? agentTrace[idx] ?? null;
-            const isSelected = activeStation && traceStep && activeStation.agentId === traceStep.agentId;
+            const traceStep = traceById.get(station.agentId) ?? agentTrace[idx] ?? null;
+            const isSelected =
+              activeStation && traceStep && activeStation.agentId === traceStep.agentId;
 
             const statusLabel = analysisRunning
               ? 'WAITING'
@@ -325,8 +325,9 @@ export default function AgentCommandRoomPage() {
 
           {agentTrace.length === 0 ? (
             <div className="p-8 text-center text-sm text-[var(--atlas-muted)]">
-              Click &ldquo;Run 6-Agent Pipeline&rdquo; to log transmissions from Image Interpretation,
-              Damage Analysis, Spatial Reasoning, Prioritisation, Response Planning, and Verification Critic.
+              Click &ldquo;Run 6-Agent Pipeline&rdquo; to log transmissions from Image
+              Interpretation, Damage Analysis, Spatial Reasoning, Prioritisation, Response Planning,
+              and Verification Critic.
             </div>
           ) : (
             showFullLog && (
@@ -371,7 +372,10 @@ export default function AgentCommandRoomPage() {
                           ) : (
                             <ul className="space-y-1.5">
                               {step.toolCalls.map((tc, idx) => (
-                                <li key={idx} className="border-l-2 border-[var(--atlas-teal)] pl-2">
+                                <li
+                                  key={idx}
+                                  className="border-l-2 border-[var(--atlas-teal)] pl-2"
+                                >
                                   <div className="font-semibold text-[var(--atlas-ink)]">
                                     {tc.toolName}({tc.inputSummary})
                                   </div>
@@ -429,7 +433,9 @@ export default function AgentCommandRoomPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    setQuestion('Which zone needs boats first and why is the main bridge unavailable?')
+                    setQuestion(
+                      'Which zone needs boats first and why is the main bridge unavailable?',
+                    )
                   }
                   className="block text-left text-[var(--atlas-teal)] hover:underline"
                 >
@@ -473,7 +479,10 @@ export default function AgentCommandRoomPage() {
           </div>
 
           {chatError && (
-            <p role="alert" className="px-4 py-2 text-xs text-[var(--atlas-critical)] font-semibold">
+            <p
+              role="alert"
+              className="px-4 py-2 text-xs text-[var(--atlas-critical)] font-semibold"
+            >
               {chatError}
             </p>
           )}

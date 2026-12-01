@@ -1,11 +1,11 @@
-import {useCallback, useEffect, useRef, useState} from 'react';
-import {Cpu, Download, Pause, Play, RefreshCw, Video} from 'lucide-react';
-import {SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {georeferencePixel, getDetectionAnchorPixel} from '../lib/georeference.ts';
-import {IoUTracker} from '../lib/iouTracker.ts';
-import {interpolateTelemetry} from '../lib/telemetry.ts';
-import type {DetectionRecord, NormalizedBox} from '../../shared/types.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Cpu, Download, Pause, Play, RefreshCw, Video } from 'lucide-react';
+import { SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { georeferencePixel, getDetectionAnchorPixel } from '../lib/georeference.ts';
+import { IoUTracker } from '../lib/iouTracker.ts';
+import { interpolateTelemetry } from '../lib/telemetry.ts';
+import type { DetectionRecord, NormalizedBox } from '../../shared/types.ts';
 
 const EFFICIENTDET_MODEL_URL =
   'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite';
@@ -16,8 +16,8 @@ interface DetectorHandle {
     timestampMs: number,
   ) => {
     detections: Array<{
-      boundingBox?: {originX: number; originY: number; width: number; height: number};
-      categories: Array<{categoryName?: string; score?: number}>;
+      boundingBox?: { originX: number; originY: number; width: number; height: number };
+      categories: Array<{ categoryName?: string; score?: number }>;
     }>;
   };
   close: () => void;
@@ -102,7 +102,9 @@ export default function UavDetectionPage() {
       setDelegateUsed(chosenDelegate);
       setModelState('ready');
       setLiveDetectEnabled(true);
-      setModelMessage(`MediaPipe ObjectDetector active on ${chosenDelegate} (browser edge processing).`);
+      setModelMessage(
+        `MediaPipe ObjectDetector active on ${chosenDelegate} (browser edge processing).`,
+      );
     } catch (err) {
       setModelState('error');
       setModelMessage(
@@ -332,15 +334,15 @@ export default function UavDetectionPage() {
     const canvas = canvasRef.current;
     if (!video || !canvas) return;
     if (typeof MediaRecorder === 'undefined' || typeof canvas.captureStream !== 'function') {
-      setExportStatus('Annotated video export is unsupported in this browser (MediaRecorder/captureStream unavailable).');
+      setExportStatus(
+        'Annotated video export is unsupported in this browser (MediaRecorder/captureStream unavailable).',
+      );
       return;
     }
 
-    const supportedMime = [
-      'video/webm;codecs=vp9',
-      'video/webm;codecs=vp8',
-      'video/webm',
-    ].find((m) => MediaRecorder.isTypeSupported(m));
+    const supportedMime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(
+      (m) => MediaRecorder.isTypeSupported(m),
+    );
 
     if (!supportedMime) {
       setExportStatus('No supported WebM MediaRecorder codec found in this browser.');
@@ -351,14 +353,14 @@ export default function UavDetectionPage() {
     setExportStatus('Recording annotated bounding-box stream...');
 
     const stream = canvas.captureStream(15);
-    const recorder = new MediaRecorder(stream, {mimeType: supportedMime});
+    const recorder = new MediaRecorder(stream, { mimeType: supportedMime });
     const chunks: BlobPart[] = [];
     recorder.ondataavailable = (ev) => {
       if (ev.data.size > 0) chunks.push(ev.data);
     };
     recorder.onstop = () => {
       stream.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(chunks, {type: supportedMime});
+      const blob = new Blob(chunks, { type: supportedMime });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -386,8 +388,7 @@ export default function UavDetectionPage() {
 
   const filteredDetections = detections.filter(
     (d) =>
-      d.confidence >= confidenceThreshold &&
-      (classFilter === 'all' || d.className === classFilter),
+      d.confidence >= confidenceThreshold && (classFilter === 'all' || d.className === classFilter),
   );
 
   const uniqueClasses = Array.from(new Set(detections.map((d) => d.className)));
@@ -403,7 +404,8 @@ export default function UavDetectionPage() {
             Spot Stranded People &amp; Vehicles
           </h1>
           <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
-            Run on-device MediaPipe detection right inside your browser to locate people, boats, and vehicles in drone footage and map them to ground coordinates.
+            Run on-device MediaPipe detection right inside your browser to locate people, boats, and
+            vehicles in drone footage and map them to ground coordinates.
           </p>
         </div>
 
@@ -437,7 +439,10 @@ export default function UavDetectionPage() {
       </div>
 
       {exportStatus && (
-        <div aria-live="polite" className="text-xs font-mono font-semibold text-[var(--atlas-teal)]">
+        <div
+          aria-live="polite"
+          className="text-xs font-mono font-semibold text-[var(--atlas-teal)]"
+        >
           {exportStatus}
         </div>
       )}
@@ -470,7 +475,8 @@ export default function UavDetectionPage() {
             <div className="py-16 text-center space-y-3">
               <Video className="h-8 w-8 mx-auto text-[var(--atlas-muted)]" aria-hidden="true" />
               <p className="text-sm text-[var(--atlas-muted)]">
-                No UAV video stream loaded. Load the simulated flood scenario or upload a video in 01 Intake.
+                No UAV video stream loaded. Load the simulated flood scenario or upload a video in
+                01 Intake.
               </p>
               <button
                 type="button"
@@ -485,10 +491,22 @@ export default function UavDetectionPage() {
               {/* Optical Scanner Viewfinder Frame with Corner Brackets */}
               <div className="relative rounded-[6px] overflow-hidden bg-[var(--atlas-bg)] border border-[var(--atlas-rule-strong)] p-2">
                 {/* Corner Reticle Brackets */}
-                <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-[var(--atlas-teal)] z-10" />
-                <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-[var(--atlas-teal)] z-10" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-[var(--atlas-teal)] z-10" />
-                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-[var(--atlas-teal)] z-10" />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-[var(--atlas-teal)] z-10"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-[var(--atlas-teal)] z-10"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-[var(--atlas-teal)] z-10"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-[var(--atlas-teal)] z-10"
+                />
 
                 {/* Top-Left Optical Reticle Tag */}
                 <span
@@ -560,10 +578,15 @@ export default function UavDetectionPage() {
 
         {/* Controls Panel */}
         <section className="atlas-panel p-5 space-y-5">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Detector &amp; Tracking Controls</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Detector &amp; Tracking Controls
+          </h2>
 
           <div className="space-y-1.5">
-            <label htmlFor="uav-class-filter" className="block text-xs font-medium text-[var(--atlas-ink)]">
+            <label
+              htmlFor="uav-class-filter"
+              className="block text-xs font-medium text-[var(--atlas-ink)]"
+            >
               Object Class Filter
             </label>
             <select
@@ -584,7 +607,9 @@ export default function UavDetectionPage() {
           <div className="space-y-1.5">
             <label htmlFor="uav-conf-slider" className="flex justify-between text-xs font-medium">
               <span>Confidence Threshold</span>
-              <span className="font-mono tabular-nums">{(confidenceThreshold * 100).toFixed(0)}%</span>
+              <span className="font-mono tabular-nums">
+                {(confidenceThreshold * 100).toFixed(0)}%
+              </span>
             </label>
             <input
               id="uav-conf-slider"
@@ -617,7 +642,8 @@ export default function UavDetectionPage() {
           <div className="pt-3 border-t border-[var(--atlas-rule)] text-xs text-[var(--atlas-muted)] space-y-1">
             <p className="font-semibold text-[var(--atlas-ink)]">IoU Multi-Frame Deduplication</p>
             <p>
-              Matches objects across frames using IoU &ge; 0.30 so moving persons and vehicles keep one track ID instead of being counted multiple times.
+              Matches objects across frames using IoU &ge; 0.30 so moving persons and vehicles keep
+              one track ID instead of being counted multiple times.
             </p>
           </div>
         </section>
@@ -655,8 +681,12 @@ export default function UavDetectionPage() {
                   </td>
                   <td className="py-2.5 px-4 font-sans">{det.className}</td>
                   <td className="py-2.5 px-4 text-right">{(det.confidence * 100).toFixed(0)}%</td>
-                  <td className="py-2.5 px-4 text-right">{det.lat !== null ? det.lat.toFixed(6) : '—'}</td>
-                  <td className="py-2.5 px-4 text-right">{det.lon !== null ? det.lon.toFixed(6) : '—'}</td>
+                  <td className="py-2.5 px-4 text-right">
+                    {det.lat !== null ? det.lat.toFixed(6) : '—'}
+                  </td>
+                  <td className="py-2.5 px-4 text-right">
+                    {det.lon !== null ? det.lon.toFixed(6) : '—'}
+                  </td>
                   <td className="py-2.5 px-4 text-right">
                     {det.uncertaintyM !== null ? `±${det.uncertaintyM.toFixed(1)}` : '—'}
                   </td>

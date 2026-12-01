@@ -1,6 +1,6 @@
-import {Suspense, lazy} from 'react';
-import {AppShell} from './components/AppShell.tsx';
-import {MissionProvider, useMission} from './context/MissionContext.tsx';
+import { Suspense, lazy } from 'react';
+import { AppShell } from './components/AppShell.tsx';
+import { MissionProvider, useMission } from './context/MissionContext.tsx';
 
 const MissionOverviewPage = lazy(() => import('./features/MissionOverviewPage.tsx'));
 const DataIntakePage = lazy(() => import('./features/DataIntakePage.tsx'));
@@ -9,15 +9,13 @@ const DamageAssessmentPage = lazy(() => import('./features/DamageAssessmentPage.
 const ChangeDetectionPage = lazy(() => import('./features/ChangeDetectionPage.tsx'));
 const LiveMapPage = lazy(() => import('./features/LiveMapPage.tsx'));
 const AgentCommandRoomPage = lazy(() => import('./features/AgentCommandRoomPage.tsx'));
-const PrioritiesAndResourcesPage = lazy(
-  () => import('./features/PrioritiesAndResourcesPage.tsx'),
-);
+const PrioritiesAndResourcesPage = lazy(() => import('./features/PrioritiesAndResourcesPage.tsx'));
 const AccuracyLabPage = lazy(() => import('./features/AccuracyLabPage.tsx'));
 const ReportsAndExportPage = lazy(() => import('./features/ReportsAndExportPage.tsx'));
 const AboutAndHelpPage = lazy(() => import('./features/AboutAndHelpPage.tsx'));
 
 function ActivePageSwitch() {
-  const {activePage} = useMission();
+  const { activePage } = useMission();
 
   return (
     <Suspense

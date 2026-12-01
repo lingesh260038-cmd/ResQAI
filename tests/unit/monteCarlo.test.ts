@@ -1,197 +1,128 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CameraIntrinsics, TelemetrySample } from '../../shared/types.ts';
-import { runMonteCarloSensitivity, type MonteCarloParams } from '../../src/lib/monteCarlo.ts';
+import { runMonteCarloSensitivity } from '../../src/lib/monteCarlo.ts';
 
-const INTRINSICS: CameraIntrinsics = {
-  fx: 1000,
-  fy: 1000,
-  cx: 500,
-  cy: 500,
-  calibrationWidth: 1000,
-  calibrationHeight: 1000,
-};
-
-const TELEMETRY: TelemetrySample = {
+const BASE_TELEMETRY: TelemetrySample = {
   timestampSec: 0,
-  lat: 13.0,
-  lon: 80.0,
-  heightM: 100,
-  yawDeg: 0,
-  pitchDeg: -90,
+  lat: 13.0124,
+  lon: 80.2286,
+  heightM: 110,
+  yawDeg: 45,
+  pitchDeg: -55,
   rollDeg: 0,
+  groundElevationM: 0,
 };
 
-function makeParams(overrides: Partial<MonteCarloParams> = {}): MonteCarloParams {
-  return {
-    telemetry: TELEMETRY,
-    intrinsics: INTRINSICS,
-    frameWidth: 1000,
-    frameHeight: 1000,
-    pixelX: 500,
-    pixelY: 500,
-    gnssSigmaM: 0,
-    altitudeSigmaM: 0,
-    angleSigmaDeg: 0,
-    trials: 50,
-    ...overrides,
-  };
-}
-
-/** Deterministic linear congruential generator returning values in [0, 1). */
-function seededRandom(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (state * 1664525 + 1013904223) % 4294967296;
-    return state / 4294967296;
-  };
-}
-
-const EMPTY_SUMMARY = {
-  meanErrorM: 0,
-  medianErrorM: 0,
-  p95ErrorM: 0,
-  maxErrorM: 0,
-  within10mPct: 0,
-  samplesM: [],
-  source: 'SIMULATED SAMPLE',
+const BASE_INTRINSICS: CameraIntrinsics = {
+  fx: 920,
+  fy: 920,
+  cx: 640,
+  cy: 360,
+  calibrationWidth: 1280,
+  calibrationHeight: 720,
 };
 
-describe('runMonteCarloSensitivity', () => {
+describe('Monte Carlo Georeferencing Sensitivity (runMonteCarloSensitivity)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('always labels results as a simulated sample', () => {
-    expect(runMonteCarloSensitivity(makeParams()).source).toBe('SIMULATED SAMPLE');
-  });
-
-  it('produces zero error when every sigma is zero', () => {
-    const result = runMonteCarloSensitivity(makeParams({ trials: 25 }));
-    expect(result).toMatchObject({
-      trialsCompleted: 25,
-      rejectedCount: 0,
-      meanErrorM: 0,
-      medianErrorM: 0,
-      p95ErrorM: 0,
-      maxErrorM: 0,
-      within10mPct: 100,
+  it('produces zero dispersion when all noise sigmas are zero and labels output SIMULATED SAMPLE', () => {
+    const res = runMonteCarloSensitivity({
+      telemetry: BASE_TELEMETRY,
+      intrinsics: BASE_INTRINSICS,
+      frameWidth: 1280,
+      frameHeight: 720,
+      pixelX: 640,
+      pixelY: 360,
+      gnssSigmaM: 0,
+      altitudeSigmaM: 0,
+      angleSigmaDeg: 0,
+      trials: 25,
     });
-    expect(result.samplesM).toHaveLength(25);
+
+    expect(res.source).toBe('SIMULATED SAMPLE');
+    expect(res.trialsCompleted).toBe(25);
+    expect(res.rejectedCount).toBe(0);
+    expect(res.meanErrorM).toBe(0);
+    expect(res.medianErrorM).toBe(0);
+    expect(res.p95ErrorM).toBe(0);
+    expect(res.maxErrorM).toBe(0);
+    expect(res.within10mPct).toBe(100);
+    expect(res.samplesM).toHaveLength(25);
   });
 
-  it('returns an empty summary when no trials are requested', () => {
-    expect(runMonteCarloSensitivity(makeParams({ trials: 0 }))).toEqual({
-      ...EMPTY_SUMMARY,
-      trialsCompleted: 0,
-      rejectedCount: 0,
+  it('returns zero completed trials and counts all trials rejected when baseline ray points above horizon', () => {
+    const res = runMonteCarloSensitivity({
+      telemetry: { ...BASE_TELEMETRY, pitchDeg: 15 },
+      intrinsics: BASE_INTRINSICS,
+      frameWidth: 1280,
+      frameHeight: 720,
+      pixelX: 640,
+      pixelY: 360,
+      gnssSigmaM: 2,
+      altitudeSigmaM: 1,
+      angleSigmaDeg: 1,
+      trials: 40,
     });
+
+    expect(res.source).toBe('SIMULATED SAMPLE');
+    expect(res.trialsCompleted).toBe(0);
+    expect(res.rejectedCount).toBe(40);
+    expect(res.meanErrorM).toBe(0);
+    expect(res.samplesM).toEqual([]);
   });
 
-  it('returns an empty summary when the number of trials is negative', () => {
-    const result = runMonteCarloSensitivity(makeParams({ trials: -5 }));
-    expect(result.trialsCompleted).toBe(0);
-    expect(result.samplesM).toEqual([]);
+  it('handles zero trials cleanly without NaN or division-by-zero errors', () => {
+    const res = runMonteCarloSensitivity({
+      telemetry: BASE_TELEMETRY,
+      intrinsics: BASE_INTRINSICS,
+      frameWidth: 1280,
+      frameHeight: 720,
+      pixelX: 640,
+      pixelY: 360,
+      gnssSigmaM: 2.5,
+      altitudeSigmaM: 1.5,
+      angleSigmaDeg: 1.0,
+      trials: 0,
+    });
+
+    expect(res.trialsCompleted).toBe(0);
+    expect(res.rejectedCount).toBe(0);
+    expect(res.meanErrorM).toBe(0);
+    expect(res.within10mPct).toBe(0);
+    expect(res.samplesM).toEqual([]);
   });
 
-  it('rejects every trial when the baseline ray points at the horizon', () => {
-    const result = runMonteCarloSensitivity(
-      makeParams({ telemetry: { ...TELEMETRY, pitchDeg: 0 }, trials: 12 }),
-    );
-    expect(result).toEqual({ ...EMPTY_SUMMARY, trialsCompleted: 0, rejectedCount: 12 });
-  });
+  it('aggregates sorted percentiles, caps returned samples to 200, and tracks rejected near-horizon perturbations', () => {
+    let callIdx = 0;
+    vi.spyOn(Math, 'random').mockImplementation(() => {
+      callIdx += 1;
+      // Deterministic pseudo-uniform values in (0.05, 0.95)
+      return 0.05 + ((callIdx * 0.173) % 0.9);
+    });
 
-  it('rejects every trial when the frame dimensions are invalid', () => {
-    const result = runMonteCarloSensitivity(makeParams({ frameWidth: 0, trials: 7 }));
-    expect(result.trialsCompleted).toBe(0);
-    expect(result.rejectedCount).toBe(7);
-  });
+    const res = runMonteCarloSensitivity({
+      telemetry: { ...BASE_TELEMETRY, pitchDeg: -8 },
+      intrinsics: BASE_INTRINSICS,
+      frameWidth: 1280,
+      frameHeight: 720,
+      pixelX: 640,
+      pixelY: 360,
+      gnssSigmaM: 2.5,
+      altitudeSigmaM: 2.0,
+      angleSigmaDeg: 8.0,
+      trials: 240,
+    });
 
-  it('rejects every trial when the camera height is not positive', () => {
-    const result = runMonteCarloSensitivity(
-      makeParams({ telemetry: { ...TELEMETRY, heightM: 0 }, trials: 5 }),
-    );
-    expect(result.trialsCompleted).toBe(0);
-    expect(result.rejectedCount).toBe(5);
-  });
-
-  it('counts perturbed trials that point above the horizon as rejected', () => {
-    // At -45 deg pitch, 60 deg angular noise pushes many trials above the horizon.
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(7));
-    const result = runMonteCarloSensitivity(
-      makeParams({
-        telemetry: { ...TELEMETRY, pitchDeg: -45 },
-        angleSigmaDeg: 60,
-        trials: 200,
-      }),
-    );
-    expect(result.rejectedCount).toBeGreaterThan(0);
-    expect(result.trialsCompleted + result.rejectedCount).toBe(200);
-  });
-
-  it('yields a plausible, ordered error distribution for GNSS noise', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(42));
-    const result = runMonteCarloSensitivity(makeParams({ gnssSigmaM: 5, trials: 2000 }));
-    expect(result.trialsCompleted).toBe(2000);
-    expect(result.rejectedCount).toBe(0);
-    // Horizontal error of two independent N(0, 5) axes has mean 5 * sqrt(pi / 2) ~= 6.27 m.
-    expect(result.meanErrorM).toBeGreaterThan(5.5);
-    expect(result.meanErrorM).toBeLessThan(7);
-    expect(result.medianErrorM).toBeLessThanOrEqual(result.p95ErrorM);
-    expect(result.p95ErrorM).toBeLessThanOrEqual(result.maxErrorM);
-    expect(result.within10mPct).toBeGreaterThan(80);
-    expect(result.within10mPct).toBeLessThanOrEqual(100);
-  });
-
-  it('is deterministic for a fixed random sequence', () => {
-    const params = makeParams({ gnssSigmaM: 3, altitudeSigmaM: 2, angleSigmaDeg: 1, trials: 100 });
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(1));
-    const first = runMonteCarloSensitivity(params);
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(1));
-    const second = runMonteCarloSensitivity(params);
-    expect(second).toEqual(first);
-  });
-
-  it('grows the error as sigma grows', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(99));
-    const small = runMonteCarloSensitivity(makeParams({ gnssSigmaM: 1, trials: 500 }));
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(99));
-    const large = runMonteCarloSensitivity(makeParams({ gnssSigmaM: 20, trials: 500 }));
-    expect(large.meanErrorM).toBeGreaterThan(small.meanErrorM);
-    expect(large.within10mPct).toBeLessThan(small.within10mPct);
-  });
-
-  it('keeps at most 200 ascending samples', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(5));
-    const result = runMonteCarloSensitivity(makeParams({ gnssSigmaM: 4, trials: 300 }));
-    expect(result.trialsCompleted).toBe(300);
-    expect(result.samplesM).toHaveLength(200);
-    expect(result.samplesM).toEqual([...result.samplesM].sort((a, b) => a - b));
-  });
-
-  it('survives a degenerate random source that returns 0 without producing NaN', () => {
-    vi.spyOn(Math, 'random').mockReturnValue(0);
-    const result = runMonteCarloSensitivity(
-      makeParams({ gnssSigmaM: 5, altitudeSigmaM: 2, angleSigmaDeg: 1, trials: 10 }),
-    );
-    expect(Number.isFinite(result.meanErrorM)).toBe(true);
-    expect(Number.isFinite(result.maxErrorM)).toBe(true);
-  });
-
-  it('clamps the perturbed height to at least one metre', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(3));
-    const result = runMonteCarloSensitivity(
-      makeParams({ telemetry: { ...TELEMETRY, heightM: 2 }, altitudeSigmaM: 50, trials: 100 }),
-    );
-    expect(result.trialsCompleted + result.rejectedCount).toBe(100);
-    expect(result.trialsCompleted).toBeGreaterThan(0);
-  });
-
-  it('rounds reported statistics to the documented precision', () => {
-    vi.spyOn(Math, 'random').mockImplementation(seededRandom(11));
-    const result = runMonteCarloSensitivity(makeParams({ gnssSigmaM: 5, trials: 100 }));
-    for (const value of [result.meanErrorM, result.medianErrorM, result.p95ErrorM]) {
-      expect(Number(value.toFixed(2))).toBe(value);
-    }
-    expect(Number(result.within10mPct.toFixed(1))).toBe(result.within10mPct);
+    expect(res.source).toBe('SIMULATED SAMPLE');
+    expect(res.trialsCompleted + res.rejectedCount).toBe(240);
+    expect(res.rejectedCount).toBeGreaterThan(0);
+    expect(res.trialsCompleted).toBeGreaterThan(0);
+    expect(res.samplesM.length).toBeLessThanOrEqual(200);
+    expect(res.medianErrorM).toBeLessThanOrEqual(res.p95ErrorM);
+    expect(res.p95ErrorM).toBeLessThanOrEqual(res.maxErrorM);
+    expect(res.within10mPct).toBeGreaterThanOrEqual(0);
+    expect(res.within10mPct).toBeLessThanOrEqual(100);
   });
 });

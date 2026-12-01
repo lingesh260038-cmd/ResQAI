@@ -1,4 +1,4 @@
-import type {DecisionLogEntry, DetectionRecord} from '../../shared/types.ts';
+import type { DecisionLogEntry, DetectionRecord } from '../../shared/types.ts';
 
 /**
  * Escapes HTML special characters to safely display untrusted labels in popups or text.
@@ -45,7 +45,7 @@ export function buildDetectionsGeoJson(detections: DetectionRecord[]): {
   features: Array<{
     type: 'Feature';
     id: string;
-    geometry: {type: 'Point'; coordinates: [number, number]} | null;
+    geometry: { type: 'Point'; coordinates: [number, number] } | null;
     properties: Record<string, string | number | null | number[]>;
   }>;
 } {
@@ -120,7 +120,16 @@ export function buildDetectionsCsv(detections: DetectionRecord[]): string {
  * Exports operator human-in-the-loop decision log as a formula-injection-safe CSV string.
  */
 export function buildDecisionLogCsv(entries: DecisionLogEntry[]): string {
-  const header = ['id', 'recommendation_id', 'action', 'resource', 'zone', 'units', 'reason', 'timestamp'].join(',');
+  const header = [
+    'id',
+    'recommendation_id',
+    'action',
+    'resource',
+    'zone',
+    'units',
+    'reason',
+    'timestamp',
+  ].join(',');
   const rows = entries.map((entry) =>
     [
       sanitizeCsvTextCell(entry.id),

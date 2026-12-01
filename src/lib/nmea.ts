@@ -90,7 +90,9 @@ export function nmeaCoordToDecimal(
   return Number(decimal.toFixed(7));
 }
 
-function parseNmeaUtcTimeSeconds(rawTime: string): {formatted: string; secondsOfDay: number} | null {
+function parseNmeaUtcTimeSeconds(
+  rawTime: string,
+): { formatted: string; secondsOfDay: number } | null {
   const clean = rawTime.trim();
   const match = clean.match(/^(\d{2})(\d{2})(\d{2})(\.\d+)?$/);
   if (!match) return null;
@@ -99,7 +101,7 @@ function parseNmeaUtcTimeSeconds(rawTime: string): {formatted: string; secondsOf
   const ss = Number(match[3] + (match[4] ?? ''));
   if (hh > 23 || mm > 59 || ss >= 60) return null;
   const formatted = `${match[1]}:${match[2]}:${match[3]}${match[4] ?? ''}`;
-  return {formatted, secondsOfDay: hh * 3600 + mm * 60 + ss};
+  return { formatted, secondsOfDay: hh * 3600 + mm * 60 + ss };
 }
 
 function parseRmcDate(rawDate: string): string | null {
@@ -232,7 +234,11 @@ export function parseNmeaLog(
   let currentRmcDate: string | null = null;
   let sawAnyRmcDate = false;
 
-  const getOrCreateEpoch = (utcKey: string, utcTime: string, secondsOfDay: number): EpochAccumulator => {
+  const getOrCreateEpoch = (
+    utcKey: string,
+    utcTime: string,
+    secondsOfDay: number,
+  ): EpochAccumulator => {
     let ep = epochs.get(utcKey);
     if (!ep) {
       ep = {
@@ -456,7 +462,11 @@ export function parseNmeaLog(
     if (!effectiveDate) missingDateCount += 1;
 
     const usedSystems =
-      navicUsedCount > 0 ? ['NavIC', ...otherSystems] : otherSystems.length > 0 ? otherSystems : [primaryTalker];
+      navicUsedCount > 0
+        ? ['NavIC', ...otherSystems]
+        : otherSystems.length > 0
+          ? otherSystems
+          : [primaryTalker];
 
     return {
       index: idx,
@@ -504,9 +514,9 @@ export function parseNmeaLog(
 export function fuseNmeaWithAttitudeTelemetry(
   nmeaFixes: NmeaFixRecord[],
   attitudeTelemetry: TelemetrySample[],
-): {fused: TelemetrySample[]; error?: string} {
+): { fused: TelemetrySample[]; error?: string } {
   if (nmeaFixes.length === 0) {
-    return {fused: [], error: 'No NMEA position fixes are loaded.'};
+    return { fused: [], error: 'No NMEA position fixes are loaded.' };
   }
   if (attitudeTelemetry.length === 0) {
     return {
@@ -518,7 +528,9 @@ export function fuseNmeaWithAttitudeTelemetry(
 
   const sortedFixes = [...nmeaFixes].sort((a, b) => a.timestampSec - b.timestampSec);
 
-  const interpolateFix = (tSec: number): {lat: number; lon: number; navicStatus: NavicVerificationLabel} => {
+  const interpolateFix = (
+    tSec: number,
+  ): { lat: number; lon: number; navicStatus: NavicVerificationLabel } => {
     if (tSec <= sortedFixes[0].timestampSec) {
       return {
         lat: sortedFixes[0].lat,
@@ -528,7 +540,7 @@ export function fuseNmeaWithAttitudeTelemetry(
     }
     const last = sortedFixes[sortedFixes.length - 1];
     if (tSec >= last.timestampSec) {
-      return {lat: last.lat, lon: last.lon, navicStatus: last.navicStatus};
+      return { lat: last.lat, lon: last.lon, navicStatus: last.navicStatus };
     }
     for (let i = 0; i < sortedFixes.length - 1; i++) {
       const a = sortedFixes[i];
@@ -543,7 +555,7 @@ export function fuseNmeaWithAttitudeTelemetry(
         };
       }
     }
-    return {lat: last.lat, lon: last.lon, navicStatus: last.navicStatus};
+    return { lat: last.lat, lon: last.lon, navicStatus: last.navicStatus };
   };
 
   const fused: TelemetrySample[] = attitudeTelemetry.map((sample) => {
@@ -557,7 +569,7 @@ export function fuseNmeaWithAttitudeTelemetry(
     };
   });
 
-  return {fused};
+  return { fused };
 }
 
 /**

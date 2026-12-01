@@ -1,16 +1,12 @@
-import {useState} from 'react';
-import {Download, FileText, Printer, Square, Volume2} from 'lucide-react';
-import {SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {
-  buildDecisionLogCsv,
-  buildDetectionsCsv,
-  buildDetectionsGeoJson,
-} from '../lib/exports.ts';
-import type {ReportLanguage} from '../../shared/types.ts';
+import { useState } from 'react';
+import { Download, FileText, Printer, Square, Volume2 } from 'lucide-react';
+import { SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { buildDecisionLogCsv, buildDetectionsCsv, buildDetectionsGeoJson } from '../lib/exports.ts';
+import type { ReportLanguage } from '../../shared/types.ts';
 
 function downloadFile(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], {type: mime});
+  const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -56,7 +52,7 @@ export default function ReportsAndExportPage() {
 
       const resp = await fetch('/api/reports/situation', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           language,
           allocationsSummary: allocationsSummary || 'No dispatches allocated yet.',
@@ -152,13 +148,16 @@ export default function ReportsAndExportPage() {
           Field Situation Report &amp; Exports
         </h1>
         <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
-          Draft printable English, Tamil, or Hindi situation reports, listen via Read-Aloud briefing, and export RFC 7946 GeoJSON or formula-safe CSV logs.
+          Draft printable English, Tamil, or Hindi situation reports, listen via Read-Aloud
+          briefing, and export RFC 7946 GeoJSON or formula-safe CSV logs.
         </p>
       </div>
 
       {/* Geospatial & Decision Exports */}
       <section className="no-print atlas-panel p-5 space-y-4">
-        <h2 className="text-base font-bold text-[var(--atlas-ink)]">Geospatial &amp; Decision Exports</h2>
+        <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+          Geospatial &amp; Decision Exports
+        </h2>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -180,11 +179,7 @@ export default function ReportsAndExportPage() {
             type="button"
             disabled={detections.length === 0}
             onClick={() =>
-              downloadFile(
-                'resqai_detections.csv',
-                buildDetectionsCsv(detections),
-                'text/csv',
-              )
+              downloadFile('resqai_detections.csv', buildDetectionsCsv(detections), 'text/csv')
             }
             className="atlas-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
           >
@@ -196,11 +191,7 @@ export default function ReportsAndExportPage() {
             type="button"
             disabled={decisionLog.length === 0}
             onClick={() =>
-              downloadFile(
-                'resqai_decisions.csv',
-                buildDecisionLogCsv(decisionLog),
-                'text/csv',
-              )
+              downloadFile('resqai_decisions.csv', buildDecisionLogCsv(decisionLog), 'text/csv')
             }
             className="atlas-btn-secondary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-40 min-h-[40px]"
           >
@@ -320,7 +311,9 @@ export default function ReportsAndExportPage() {
           </div>
 
           <footer className="pt-4 border-t border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--atlas-muted)]">
-            <span>Zones tracked: {zones.length} · Staged routes: {recommendations.length}</span>
+            <span>
+              Zones tracked: {zones.length} · Staged routes: {recommendations.length}
+            </span>
             <span>Decision approvals logged: {decisionLog.length}</span>
           </footer>
         </article>

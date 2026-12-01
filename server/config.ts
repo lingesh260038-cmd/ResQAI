@@ -162,10 +162,7 @@ export function getServerConfig(): ServerConfig {
   const rawPort = rawPortStr ? Number(rawPortStr) : 3000;
   const rawCapStr = (process.env.MAX_DAILY_AI_CALLS ?? '').trim();
   const rawCap = rawCapStr ? Number(rawCapStr) : 250;
-  const bhuvan = validateBhuvanWmsConfig(
-    process.env.BHUVAN_WMS_URL,
-    process.env.BHUVAN_WMS_LAYER,
-  );
+  const bhuvan = validateBhuvanWmsConfig(process.env.BHUVAN_WMS_URL, process.env.BHUVAN_WMS_LAYER);
   return {
     port: Number.isInteger(rawPort) && rawPort >= 1 && rawPort <= 65535 ? rawPort : 3000,
     nodeEnv: (process.env.NODE_ENV ?? '').trim() || 'development',

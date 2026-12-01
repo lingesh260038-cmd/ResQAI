@@ -1,12 +1,21 @@
-import {Suspense, lazy, useCallback, useMemo, useState} from 'react';
-import {AlertCircle, AlertTriangle, CheckCircle2, Eye, MapPin, Play, RotateCcw, Video} from 'lucide-react';
-import type {BhuvanTileState, MapPopupSelection} from '../components/LeafletBhuvanMap.tsx';
-import {RoadStatusIndicator, SourceTag} from '../components/SeverityLabel.tsx';
-import {SurveyMapFrame} from '../components/SurveyMapFrame.tsx';
-import {ZoneFieldDossier} from '../components/ZoneFieldDossier.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {escapeHtmlText} from '../lib/exports.ts';
-import type {RoadStatus, ZoneInfo} from '../../shared/types.ts';
+import { Suspense, lazy, useCallback, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  AlertTriangle,
+  CheckCircle2,
+  Eye,
+  MapPin,
+  Play,
+  RotateCcw,
+  Video,
+} from 'lucide-react';
+import type { BhuvanTileState, MapPopupSelection } from '../components/LeafletBhuvanMap.tsx';
+import { RoadStatusIndicator, SourceTag } from '../components/SeverityLabel.tsx';
+import { SurveyMapFrame } from '../components/SurveyMapFrame.tsx';
+import { ZoneFieldDossier } from '../components/ZoneFieldDossier.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { escapeHtmlText } from '../lib/exports.ts';
+import type { RoadStatus, ZoneInfo } from '../../shared/types.ts';
 
 const LeafletBhuvanMap = lazy(() => import('../components/LeafletBhuvanMap.tsx'));
 
@@ -65,9 +74,7 @@ export default function LiveMapPage() {
     () => zones.find((z) => z.id === selectedZoneId) ?? null,
     [zones, selectedZoneId],
   );
-  const selectedZoneRank = selectedZone
-    ? zones.findIndex((z) => z.id === selectedZone.id) + 1
-    : 0;
+  const selectedZoneRank = selectedZone ? zones.findIndex((z) => z.id === selectedZone.id) + 1 : 0;
   const modifiedCount = useMemo(() => {
     if (baselineEdges.length === 0) return 0;
     const baseMap = new Map(baselineEdges.map((e) => [e.id, e.status]));
@@ -88,9 +95,7 @@ export default function LiveMapPage() {
   }, []);
 
   const bhuvanConfigured = Boolean(
-    runtimeConfig?.bhuvanConfigured &&
-      runtimeConfig.bhuvanWmsUrl &&
-      runtimeConfig.bhuvanWmsLayer,
+    runtimeConfig?.bhuvanConfigured && runtimeConfig.bhuvanWmsUrl && runtimeConfig.bhuvanWmsLayer,
   );
   const showLeafletBhuvan = bhuvanConfigured && !useSvgFallback;
   const bhuvanActuallyActive = showLeafletBhuvan && bhuvanTileState === 'loaded';
@@ -109,7 +114,7 @@ export default function LiveMapPage() {
   }, []);
 
   const toggleLayer = (key: keyof typeof layers) => {
-    setLayers((prev) => ({...prev, [key]: !prev[key]}));
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const activeFallbackNotice =
@@ -184,10 +189,15 @@ export default function LiveMapPage() {
       {bhuvanActuallyActive ? (
         <div className="rounded-[3px] border border-[var(--atlas-safe)] bg-[var(--atlas-safe-wash)] px-4 py-2.5 text-xs text-[var(--atlas-ink)] flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--atlas-safe)]" aria-hidden="true" />
+            <CheckCircle2
+              className="h-4 w-4 shrink-0 text-[var(--atlas-safe)]"
+              aria-hidden="true"
+            />
             <span>Bhuvan WMS active — map tiles loaded from {runtimeConfig?.bhuvanWmsOrigin}.</span>
           </span>
-          <span className="font-mono text-[var(--atlas-muted)]">Source attribution: ISRO / NRSC Bhuvan</span>
+          <span className="font-mono text-[var(--atlas-muted)]">
+            Source attribution: ISRO / NRSC Bhuvan
+          </span>
         </div>
       ) : (
         activeFallbackNotice && (
@@ -196,7 +206,10 @@ export default function LiveMapPage() {
             className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] px-4 py-2.5 text-xs text-[var(--atlas-ink)] flex flex-wrap items-center justify-between gap-2"
           >
             <span className="inline-flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 shrink-0 text-[var(--atlas-high)]" aria-hidden="true" />
+              <AlertCircle
+                className="h-4 w-4 shrink-0 text-[var(--atlas-high)]"
+                aria-hidden="true"
+              />
               <span>{activeFallbackNotice}</span>
             </span>
             <span className="font-mono text-[var(--atlas-muted)]">
@@ -389,7 +402,7 @@ export default function LiveMapPage() {
                 <li className="flex items-center gap-2.5">
                   <span
                     className="inline-block w-3 h-3 bg-[var(--atlas-critical)] shrink-0"
-                    style={{clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)'}}
+                    style={{ clipPath: 'polygon(50% 0%, 0% 100%, 100% 100%)' }}
                   />
                   <span>Structural / Bridge Damage</span>
                 </li>

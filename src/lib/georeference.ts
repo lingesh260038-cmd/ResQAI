@@ -1,5 +1,5 @@
-import type {CameraIntrinsics, NormalizedBox, TelemetrySample} from '../../shared/types.ts';
-import {toDegrees, toRadians} from './haversine.ts';
+import type { CameraIntrinsics, NormalizedBox, TelemetrySample } from '../../shared/types.ts';
+import { toDegrees, toRadians } from './haversine.ts';
 
 const EARTH_RADIUS_M = 6378137;
 
@@ -67,7 +67,7 @@ export function undistortPixelToNormalized(
   pixelY: number,
   intrinsics: CameraIntrinsics,
   iterations = 6,
-): {xn: number; yn: number} {
+): { xn: number; yn: number } {
   const xDist = (pixelX - intrinsics.cx) / intrinsics.fx;
   const yDist = (pixelY - intrinsics.cy) / intrinsics.fy;
 
@@ -77,7 +77,7 @@ export function undistortPixelToNormalized(
   const p2 = intrinsics.p2 ?? 0;
 
   if (k1 === 0 && k2 === 0 && p1 === 0 && p2 === 0) {
-    return {xn: xDist, yn: yDist};
+    return { xn: xDist, yn: yDist };
   }
 
   let xn = xDist;
@@ -93,7 +93,7 @@ export function undistortPixelToNormalized(
     yn = (yDist - dy) / radial;
   }
 
-  return {xn, yn};
+  return { xn, yn };
 }
 
 /**
@@ -106,7 +106,7 @@ export function getDetectionAnchorPixel(
   pitchDeg: number,
   frameWidth: number,
   frameHeight: number,
-): {pixelX: number; pixelY: number} {
+): { pixelX: number; pixelY: number } {
   const [ymin, xmin, ymax, xmax] = box;
   const xNorm = (xmin + xmax) / 2 / 1000;
   const yNorm = pitchDeg <= -70 ? (ymin + ymax) / 2 / 1000 : ymax / 1000;
@@ -123,7 +123,7 @@ export function getDetectionAnchorPixel(
  * Flat-ground assumption: assumes local terrain is horizontal at elevation `groundElevationM`.
  */
 export function georeferencePixel(input: GeoreferenceInput): GeoreferenceResult {
-  const {telemetry, frameWidth, frameHeight} = input;
+  const { telemetry, frameWidth, frameHeight } = input;
 
   if (!Number.isFinite(telemetry.heightM) || telemetry.heightM <= 0) {
     return {
@@ -165,7 +165,7 @@ export function georeferencePixel(input: GeoreferenceInput): GeoreferenceResult 
     };
   }
 
-  const {xn, yn} = undistortPixelToNormalized(input.pixelX, input.pixelY, scaled);
+  const { xn, yn } = undistortPixelToNormalized(input.pixelX, input.pixelY, scaled);
   return georeferenceNormalizedRay(xn, yn, telemetry);
 }
 

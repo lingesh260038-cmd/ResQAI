@@ -1,4 +1,4 @@
-import {detectChangeRegionsFromBuffers, type AffineMatrix} from '../lib/changeDetection.ts';
+import { detectChangeRegionsFromBuffers, type AffineMatrix } from '../lib/changeDetection.ts';
 
 export interface ChangeWorkerRequest {
   beforeBuffer: ArrayBuffer;
@@ -12,8 +12,16 @@ export interface ChangeWorkerRequest {
 }
 
 self.onmessage = (event: MessageEvent<ChangeWorkerRequest>) => {
-  const {beforeBuffer, afterBuffer, width, height, sensitivity, minAreaPixels, gsdMetersPerPixel, affine} =
-    event.data;
+  const {
+    beforeBuffer,
+    afterBuffer,
+    width,
+    height,
+    sensitivity,
+    minAreaPixels,
+    gsdMetersPerPixel,
+    affine,
+  } = event.data;
 
   const beforeRgba = new Uint8ClampedArray(beforeBuffer);
   const afterRgba = new Uint8ClampedArray(afterBuffer);

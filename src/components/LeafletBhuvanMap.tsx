@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import {useEffect, useRef} from 'react';
+import { useEffect, useRef } from 'react';
 import type {
   AllocationRecommendation,
   ChangeRegion,
@@ -11,7 +11,7 @@ import type {
   RoadNode,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {escapeHtmlText} from '../lib/exports.ts';
+import { escapeHtmlText } from '../lib/exports.ts';
 
 export type BhuvanTileState = 'connecting' | 'loaded' | 'failed';
 
@@ -97,7 +97,7 @@ export default function LeafletBhuvanMap({
     tileErrorsRef.current = 0;
     onTileStatusChange('connecting');
 
-    const center = zones[0]?.centroid ?? {lat: 13.0145, lng: 80.233};
+    const center = zones[0]?.centroid ?? { lat: 13.0145, lng: 80.233 };
     const map = L.map(el, {
       center: [center.lat, center.lng],
       zoom: 15,
@@ -110,7 +110,8 @@ export default function LeafletBhuvanMap({
       format: 'image/png',
       transparent: false,
       version: '1.1.1',
-      attribution: 'Map imagery: ISRO / NRSC Bhuvan WMS (operational overlay not official survey data)',
+      attribution:
+        'Map imagery: ISRO / NRSC Bhuvan WMS (operational overlay not official survey data)',
     });
 
     wmsLayerInstance.on('tileload', () => {
@@ -176,8 +177,7 @@ export default function LeafletBhuvanMap({
             : z.priorityScore >= 50
               ? colors.high
               : colors.teal;
-        const dashArray =
-          z.priorityScore >= 70 ? undefined : z.priorityScore >= 50 ? '6 3' : '3 3';
+        const dashArray = z.priorityScore >= 70 ? undefined : z.priorityScore >= 50 ? '6 3' : '3 3';
         const poly = L.polygon(
           z.polygon.map((p) => [p.lat, p.lng] as L.LatLngExpression),
           {
@@ -216,8 +216,7 @@ export default function LeafletBhuvanMap({
           {
             color,
             weight: e.status === 'blocked' ? 3 : 4,
-            dashArray:
-              e.status === 'blocked' ? '3 5' : e.status === 'flooded' ? '8 4' : undefined,
+            dashArray: e.status === 'blocked' ? '3 5' : e.status === 'flooded' ? '8 4' : undefined,
           },
         ).addTo(group);
       }

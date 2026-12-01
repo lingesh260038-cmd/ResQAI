@@ -1,4 +1,4 @@
-import type {TelemetrySample} from '../../shared/types.ts';
+import type { TelemetrySample } from '../../shared/types.ts';
 
 /**
  * Performs shortest-angle interpolation between two angles in degrees (wrapping across 0/360).
@@ -26,11 +26,11 @@ export function interpolateTelemetry(
   const sorted = [...samples].sort((a, b) => a.timestampSec - b.timestampSec);
 
   if (timestampSec <= sorted[0].timestampSec) {
-    return {...sorted[0], timestampSec};
+    return { ...sorted[0], timestampSec };
   }
   const last = sorted[sorted.length - 1];
   if (timestampSec >= last.timestampSec) {
-    return {...last, timestampSec};
+    return { ...last, timestampSec };
   }
 
   for (let i = 0; i < sorted.length - 1; i++) {
@@ -58,5 +58,5 @@ export function interpolateTelemetry(
     }
   }
 
-  return {...last, timestampSec};
+  return { ...last, timestampSec };
 }

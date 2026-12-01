@@ -1,13 +1,13 @@
-import React, {useMemo, useState} from 'react';
-import {Activity, Download, Upload} from 'lucide-react';
-import {SourceTag, VerificationIndicator} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {evaluateAccuracy} from '../lib/haversine.ts';
-import {runMonteCarloSensitivity} from '../lib/monteCarlo.ts';
-import {SAMPLE_TEMPLATES, parseGroundTruthCsv} from '../lib/parsers.ts';
+import React, { useMemo, useState } from 'react';
+import { Activity, Download, Upload } from 'lucide-react';
+import { SourceTag, VerificationIndicator } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { evaluateAccuracy } from '../lib/haversine.ts';
+import { runMonteCarloSensitivity } from '../lib/monteCarlo.ts';
+import { SAMPLE_TEMPLATES, parseGroundTruthCsv } from '../lib/parsers.ts';
 
 function downloadCsv(filename: string, content: string) {
-  const blob = new Blob([content], {type: 'text/csv'});
+  const blob = new Blob([content], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -17,7 +17,7 @@ function downloadCsv(filename: string, content: string) {
 }
 
 export default function AccuracyLabPage() {
-  const {detections, groundTruth, setGroundTruth, telemetry, intrinsics, loadDemoScenario} =
+  const { detections, groundTruth, setGroundTruth, telemetry, intrinsics, loadDemoScenario } =
     useMission();
 
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -73,14 +73,17 @@ export default function AccuracyLabPage() {
             Verify Map Location Accuracy
           </h1>
           <p className="text-sm text-[var(--atlas-muted)] max-w-2xl">
-            Compare georeferenced coordinates against ground-truth survey markers (PASS target: mean error ≤ 10.0 m) and test sensor noise sensitivity.
+            Compare georeferenced coordinates against ground-truth survey markers (PASS target: mean
+            error ≤ 10.0 m) and test sensor noise sensitivity.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => downloadCsv('ground_truth_template.csv', SAMPLE_TEMPLATES.groundTruthCsv)}
+            onClick={() =>
+              downloadCsv('ground_truth_template.csv', SAMPLE_TEMPLATES.groundTruthCsv)
+            }
             className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold min-h-[40px]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -115,7 +118,9 @@ export default function AccuracyLabPage() {
         className="atlas-panel-elevated grid grid-cols-2 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--atlas-rule)]"
       >
         <div className="p-4">
-          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Target (≤ 10 m)</p>
+          <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">
+            Target (≤ 10 m)
+          </p>
           <div className="mt-1.5">
             <VerificationIndicator
               passed={evalResult.matchedCount > 0 && evalResult.passed}
@@ -160,12 +165,16 @@ export default function AccuracyLabPage() {
         {/* Per-Record Ground Truth Comparison */}
         <section className="atlas-panel overflow-hidden">
           <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex items-center justify-between">
-            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Matched Haversine Residuals</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              Matched Haversine Residuals
+            </h2>
             <SourceTag source="COMPUTED" />
           </div>
           {evalResult.records.length === 0 ? (
             <div className="p-8 text-center space-y-3">
-              <p className="text-sm text-[var(--atlas-muted)]">No matched ground truth records yet.</p>
+              <p className="text-sm text-[var(--atlas-muted)]">
+                No matched ground truth records yet.
+              </p>
               <button
                 type="button"
                 onClick={() => void loadDemoScenario()}
@@ -213,13 +222,16 @@ export default function AccuracyLabPage() {
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--atlas-rule)]">
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-[var(--atlas-high)]" aria-hidden="true" />
-              <h2 className="text-base font-bold text-[var(--atlas-ink)]">Monte Carlo Sensitivity Test</h2>
+              <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+                Monte Carlo Sensitivity Test
+              </h2>
             </div>
             <SourceTag source="SIMULATED SAMPLE" />
           </div>
 
           <p className="text-xs text-[var(--atlas-high)] font-medium">
-            Notice: Synthetic perturbation study — not field survey accuracy. Evaluates flat-ground ENU error propagation under sensor noise.
+            Notice: Synthetic perturbation study — not field survey accuracy. Evaluates flat-ground
+            ENU error propagation under sensor noise.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
@@ -301,19 +313,27 @@ export default function AccuracyLabPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--atlas-rule)] text-xs font-mono tabular-nums">
               <div>
                 <p className="text-[var(--atlas-muted)] font-sans">Sim Mean</p>
-                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.meanErrorM} m</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">
+                  {monteCarlo.meanErrorM} m
+                </p>
               </div>
               <div>
                 <p className="text-[var(--atlas-muted)] font-sans">Sim Median</p>
-                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.medianErrorM} m</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">
+                  {monteCarlo.medianErrorM} m
+                </p>
               </div>
               <div>
                 <p className="text-[var(--atlas-muted)] font-sans">Sim P95</p>
-                <p className="text-base font-bold text-[var(--atlas-ink)]">{monteCarlo.p95ErrorM} m</p>
+                <p className="text-base font-bold text-[var(--atlas-ink)]">
+                  {monteCarlo.p95ErrorM} m
+                </p>
               </div>
               <div>
                 <p className="text-[var(--atlas-muted)] font-sans">≤ 10 m Rate</p>
-                <p className="text-base font-bold text-[var(--atlas-safe)]">{monteCarlo.within10mPct}%</p>
+                <p className="text-base font-bold text-[var(--atlas-safe)]">
+                  {monteCarlo.within10mPct}%
+                </p>
               </div>
             </div>
           )}

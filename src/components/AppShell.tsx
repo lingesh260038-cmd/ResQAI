@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Activity,
   Bot,
@@ -19,38 +19,50 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
-import type {PageId} from '../../shared/types.ts';
-import {GUIDED_DEMO_STEPS, useMission} from '../context/MissionContext.tsx';
+import type { PageId } from '../../shared/types.ts';
+import { GUIDED_DEMO_STEPS, useMission } from '../context/MissionContext.tsx';
 
 export const MISSION_TRAIL_ITEMS: Array<{
   id: PageId;
   num: string;
   label: string;
   fullLabel: string;
-  icon: React.ComponentType<{className?: string}>;
+  icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {id: 'intake', num: '01', label: 'Intake', fullLabel: 'Data Intake', icon: Upload},
-  {id: 'uav', num: '02', label: 'Detect', fullLabel: 'UAV Detection', icon: Video},
-  {id: 'damage', num: '03', label: 'Assess', fullLabel: 'Damage Assessment', icon: ShieldAlert},
-  {id: 'change', num: '04', label: 'Change', fullLabel: 'Change Detection', icon: GitCompare},
-  {id: 'map', num: '05', label: 'Map', fullLabel: 'Live Map', icon: MapPin},
-  {id: 'agents', num: '06', label: 'Agents', fullLabel: 'Agent Command Room', icon: Bot},
-  {id: 'priorities', num: '07', label: 'Respond', fullLabel: 'Priorities & Resources', icon: Layers},
-  {id: 'accuracy', num: '08', label: 'Verify', fullLabel: 'Accuracy Lab', icon: Crosshair},
-  {id: 'reports', num: '09', label: 'Report', fullLabel: 'Reports & Export', icon: FileSpreadsheet},
+  { id: 'intake', num: '01', label: 'Intake', fullLabel: 'Data Intake', icon: Upload },
+  { id: 'uav', num: '02', label: 'Detect', fullLabel: 'UAV Detection', icon: Video },
+  { id: 'damage', num: '03', label: 'Assess', fullLabel: 'Damage Assessment', icon: ShieldAlert },
+  { id: 'change', num: '04', label: 'Change', fullLabel: 'Change Detection', icon: GitCompare },
+  { id: 'map', num: '05', label: 'Map', fullLabel: 'Live Map', icon: MapPin },
+  { id: 'agents', num: '06', label: 'Agents', fullLabel: 'Agent Command Room', icon: Bot },
+  {
+    id: 'priorities',
+    num: '07',
+    label: 'Respond',
+    fullLabel: 'Priorities & Resources',
+    icon: Layers,
+  },
+  { id: 'accuracy', num: '08', label: 'Verify', fullLabel: 'Accuracy Lab', icon: Crosshair },
+  {
+    id: 'reports',
+    num: '09',
+    label: 'Report',
+    fullLabel: 'Reports & Export',
+    icon: FileSpreadsheet,
+  },
 ];
 
 export const NAV_ITEMS: Array<{
   id: PageId;
   label: string;
-  icon: React.ComponentType<{className?: string}>;
+  icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {id: 'overview', label: 'Mission Overview', icon: Activity},
-  ...MISSION_TRAIL_ITEMS.map(({id, fullLabel, icon}) => ({id, label: fullLabel, icon})),
-  {id: 'about', label: 'About & Help', icon: HelpCircle},
+  { id: 'overview', label: 'Mission Overview', icon: Activity },
+  ...MISSION_TRAIL_ITEMS.map(({ id, fullLabel, icon }) => ({ id, label: fullLabel, icon })),
+  { id: 'about', label: 'About & Help', icon: HelpCircle },
 ];
 
-export function AppShell({children}: {children: React.ReactNode}) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     activePage,
     setActivePage,
@@ -127,7 +139,10 @@ export function AppShell({children}: {children: React.ReactNode}) {
               </button>
 
               {/* Desktop Overview & About shortcuts */}
-              <nav aria-label="Utility navigation" className="hidden lg:flex items-center gap-1 ml-2 pl-3 border-l border-[var(--atlas-rule)]">
+              <nav
+                aria-label="Utility navigation"
+                className="hidden lg:flex items-center gap-1 ml-2 pl-3 border-l border-[var(--atlas-rule)]"
+              >
                 <button
                   type="button"
                   onClick={() => handleSelectPage('overview')}
@@ -167,7 +182,10 @@ export function AppShell({children}: {children: React.ReactNode}) {
                 }`}
                 title="Keep detection, georeferencing, scoring, and routing local when Gemini is unavailable"
               >
-                <WifiOff className="h-3.5 w-3.5 shrink-0 text-[var(--atlas-high)]" aria-hidden="true" />
+                <WifiOff
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--atlas-high)]"
+                  aria-hidden="true"
+                />
                 <span className="hidden md:inline">
                   {lowConnectivity ? 'Low-Connectivity On' : 'Low-Connectivity'}
                 </span>
@@ -176,7 +194,11 @@ export function AppShell({children}: {children: React.ReactNode}) {
               <button
                 type="button"
                 onClick={toggleTheme}
-                aria-label={theme === 'dark' ? 'Switch to Day survey paper theme' : 'Switch to Night Field theme'}
+                aria-label={
+                  theme === 'dark'
+                    ? 'Switch to Day survey paper theme'
+                    : 'Switch to Night Field theme'
+                }
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-[3px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] hover:bg-[var(--atlas-surface-alt)] shrink-0 min-h-[38px]"
               >
                 {theme === 'dark' ? (
@@ -298,7 +320,9 @@ export function AppShell({children}: {children: React.ReactNode}) {
                   >
                     <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">
-                      {trailMeta ? `${trailMeta.num} ${trailMeta.label} — ${item.label}` : item.label}
+                      {trailMeta
+                        ? `${trailMeta.num} ${trailMeta.label} — ${item.label}`
+                        : item.label}
                     </span>
                   </button>
                 );
@@ -361,7 +385,10 @@ export function AppShell({children}: {children: React.ReactNode}) {
       </header>
 
       {/* Main Field Atlas Viewport */}
-      <main id="main-content" className="flex-1 w-full max-w-[1440px] mx-auto p-4 lg:p-6 overflow-x-hidden">
+      <main
+        id="main-content"
+        className="flex-1 w-full max-w-[1440px] mx-auto p-4 lg:p-6 overflow-x-hidden"
+      >
         <div aria-live="polite" className="sr-only">
           {analysisStatusText}
         </div>
@@ -371,7 +398,9 @@ export function AppShell({children}: {children: React.ReactNode}) {
             aria-live="assertive"
             className="mb-4 rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)]"
           >
-            <span className="font-mono font-semibold text-[var(--atlas-critical)] mr-2">ALERT:</span>
+            <span className="font-mono font-semibold text-[var(--atlas-critical)] mr-2">
+              ALERT:
+            </span>
             {analysisError}
           </div>
         )}

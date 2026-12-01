@@ -1,8 +1,8 @@
-import {useState} from 'react';
-import {AlertCircle, ScanSearch} from 'lucide-react';
-import {DamageSeverityIndicator, SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import type {DamageAssessmentItem} from '../../shared/types.ts';
+import { useState } from 'react';
+import { AlertCircle, ScanSearch } from 'lucide-react';
+import { DamageSeverityIndicator, SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import type { DamageAssessmentItem } from '../../shared/types.ts';
 
 async function imageUrlToResizedJpegBase64(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -57,7 +57,7 @@ export default function DamageAssessmentPage() {
       const jpegBase64 = await imageUrlToResizedJpegBase64(activeImageUrl);
       const resp = await fetch('/api/damage/assess', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           imageBase64: jpegBase64,
           mimeType: 'image/jpeg',
@@ -146,7 +146,10 @@ export default function DamageAssessmentPage() {
           aria-live="assertive"
           className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)] flex items-center gap-2"
         >
-          <AlertCircle className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]" aria-hidden="true" />
+          <AlertCircle
+            className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]"
+            aria-hidden="true"
+          />
           <span>{errorText}</span>
         </div>
       )}
@@ -161,7 +164,10 @@ export default function DamageAssessmentPage() {
       {/* Annotated Imagery Frame */}
       <section className="atlas-panel-elevated p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--atlas-muted)]">
-          <span>DAMAGE INTERPRETATION PLATE · {selectedSource === 'sar' ? 'SAR PREVIEW' : 'POST-FLOOD OPTICAL'}</span>
+          <span>
+            DAMAGE INTERPRETATION PLATE ·{' '}
+            {selectedSource === 'sar' ? 'SAR PREVIEW' : 'POST-FLOOD OPTICAL'}
+          </span>
           <span>{damageItems.length} annotated region(s)</span>
         </div>
         {!activeImageUrl ? (
@@ -260,10 +266,7 @@ export default function DamageAssessmentPage() {
             <tbody className="divide-y divide-[var(--atlas-rule)]">
               {damageItems.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={7}
-                    className="py-6 px-4 text-center text-[var(--atlas-muted)]"
-                  >
+                  <td colSpan={7} className="py-6 px-4 text-center text-[var(--atlas-muted)]">
                     {summaryText ??
                       'No damage detections returned. Run Gemini analysis online or load the built-in SIMULATED SAMPLE demo.'}
                   </td>

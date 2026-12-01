@@ -1,6 +1,6 @@
-import {createHash} from 'crypto';
-import {GoogleGenAI} from '@google/genai';
-import {getServerConfig, logStructured} from './config.ts';
+import { createHash } from 'crypto';
+import { GoogleGenAI } from '@google/genai';
+import { getServerConfig, logStructured } from './config.ts';
 
 interface CacheEntry {
   value: string;
@@ -27,7 +27,10 @@ export function isNonRetryableGeminiError(err: unknown): boolean {
     code?: number | string;
   };
   const status = maybe.status ?? maybe.statusCode;
-  if (typeof status === 'number' && (status === 400 || status === 401 || status === 403 || status === 404 || status === 429)) {
+  if (
+    typeof status === 'number' &&
+    (status === 400 || status === 401 || status === 403 || status === 404 || status === 429)
+  ) {
     return true;
   }
   if (maybe.name === 'ZodError' || maybe.name === 'SyntaxError') {
@@ -60,7 +63,7 @@ class GeminiServiceManager {
     }
   }
 
-  getDailyUsage(): {used: number; limit: number} {
+  getDailyUsage(): { used: number; limit: number } {
     this.resetIfNewDay();
     return {
       used: this.dailyCount,
@@ -93,12 +96,7 @@ class GeminiServiceManager {
       .digest('hex');
   }
 
-  hashImageKey(
-    namespace: string,
-    imageBytes: Buffer,
-    mimeType: string,
-    model: string,
-  ): string {
+  hashImageKey(namespace: string, imageBytes: Buffer, mimeType: string, model: string): string {
     return createHash('sha256')
       .update(namespace)
       .update('\0')
@@ -136,7 +134,7 @@ class GeminiServiceManager {
         this.cache.delete(oldestKey);
       }
     }
-    this.cache.set(key, {value, createdAt: now});
+    this.cache.set(key, { value, createdAt: now });
   }
 
   clearCache(): void {
@@ -155,7 +153,7 @@ class GeminiServiceManager {
   async withTimeoutAndRetry<T>(
     operationName: string,
     fn: (signal: AbortSignal) => Promise<T>,
-    options: {timeoutMs?: number; maxAttempts?: number} = {},
+    options: { timeoutMs?: number; maxAttempts?: number } = {},
   ): Promise<T> {
     const timeoutMs = options.timeoutMs ?? REQUEST_TIMEOUT_MS;
     const maxAttempts = options.maxAttempts ?? 2;
@@ -174,7 +172,7 @@ class GeminiServiceManager {
               const reason = controller.signal.reason;
               reject(reason instanceof Error ? reason : new Error('GEMINI_TIMEOUT'));
             },
-            {once: true},
+            { once: true },
           );
         });
 

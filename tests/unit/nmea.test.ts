@@ -1,5 +1,5 @@
-import {describe, expect, it} from 'vitest';
-import {georeferencePixel} from '../../src/lib/georeference.ts';
+import { describe, expect, it } from 'vitest';
+import { georeferencePixel } from '../../src/lib/georeference.ts';
 import {
   MAX_NMEA_LINES,
   SIMULATED_NAVIC_NMEA_LOG,
@@ -12,7 +12,9 @@ import {
 
 describe('NavIC / GNSS NMEA 0183 Parser & Fusion', () => {
   it('validates checksums and rejects corrupted NMEA sentences', () => {
-    const valid = buildNmeaSentence('GIGGA,041500.00,1300.9000,N,08013.8420,E,1,06,1.1,124.5,M,-88.2,M,,');
+    const valid = buildNmeaSentence(
+      'GIGGA,041500.00,1300.9000,N,08013.8420,E,1,06,1.1,124.5,M,-88.2,M,,',
+    );
     expect(verifyNmeaChecksum(valid)).toBe(true);
 
     // Flip checksum hex byte to force mismatch
@@ -104,7 +106,7 @@ describe('NavIC / GNSS NMEA 0183 Parser & Fusion', () => {
     expect(noDateRes.fixes[0].utcDate).toBeNull();
     expect(noDateRes.fixes[0].utcIso).toBeNull();
 
-    const withDateRes = parseNmeaLog(ggaOnly, {fallbackDate: '2026-12-01'});
+    const withDateRes = parseNmeaLog(ggaOnly, { fallbackDate: '2026-12-01' });
     expect(withDateRes.needsDateInput).toBe(false);
     expect(withDateRes.dateSource).toBe('user_supplied');
     expect(withDateRes.fixes[0].utcDate).toBe('2026-12-01');
@@ -112,7 +114,7 @@ describe('NavIC / GNSS NMEA 0183 Parser & Fusion', () => {
   });
 
   it('requires separate attitude/AGL telemetry, preserves it, and feeds NMEA positions into georeferencing', () => {
-    const parsed = parseNmeaLog(SIMULATED_NAVIC_NMEA_LOG, {sourceLabel: 'SIMULATED SAMPLE'});
+    const parsed = parseNmeaLog(SIMULATED_NAVIC_NMEA_LOG, { sourceLabel: 'SIMULATED SAMPLE' });
     expect(parsed.checksumFailureCount).toBe(0);
     expect(parsed.fixes.length).toBeGreaterThanOrEqual(4);
 
@@ -163,7 +165,7 @@ describe('NavIC / GNSS NMEA 0183 Parser & Fusion', () => {
   });
 
   it('enforces NMEA line limits with safe error messages', () => {
-    const tooManyLines = Array.from({length: MAX_NMEA_LINES + 5}, () => '$GIGGA').join('\n');
+    const tooManyLines = Array.from({ length: MAX_NMEA_LINES + 5 }, () => '$GIGGA').join('\n');
     const res = parseNmeaLog(tooManyLines);
     expect(res.fixes).toHaveLength(0);
     expect(res.errors[0]).toContain('line limit');

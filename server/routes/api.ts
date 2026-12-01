@@ -1,5 +1,5 @@
-import {Type} from '@google/genai';
-import {Router, type Request, type Response} from 'express';
+import { Type } from '@google/genai';
+import { Router, type Request, type Response } from 'express';
 import {
   AskMissionRequestSchema,
   ChangeCropClassifyRequestSchema,
@@ -9,18 +9,18 @@ import {
   MissionSnapshotSchema,
   SituationReportRequestSchema,
 } from '../../shared/schemas.ts';
-import type {AppRuntimeConfig, DamageAssessmentItem} from '../../shared/types.ts';
-import {allocateResources} from '../../src/lib/allocation.ts';
-import {scoreZones} from '../../src/lib/scoring.ts';
-import {getServerConfig, logStructured} from '../config.ts';
-import {geminiService} from '../geminiClient.ts';
+import type { AppRuntimeConfig, DamageAssessmentItem } from '../../shared/types.ts';
+import { allocateResources } from '../../src/lib/allocation.ts';
+import { scoreZones } from '../../src/lib/scoring.ts';
+import { getServerConfig, logStructured } from '../config.ts';
+import { geminiService } from '../geminiClient.ts';
 import {
   createAgentRunLimiter,
   createAiRouteLimiter,
   validateBase64ImagePayload,
 } from '../middleware/security.ts';
-import {runAgentPipeline} from '../agents/orchestrator.ts';
-import {MISSION_TOOL_DECLARATIONS, executeAllowListedTool} from '../agents/tools.ts';
+import { runAgentPipeline } from '../agents/orchestrator.ts';
+import { MISSION_TOOL_DECLARATIONS, executeAllowListedTool } from '../agents/tools.ts';
 
 function extractJson(text: string): unknown {
   const trimmed = text.trim();
@@ -73,13 +73,13 @@ export function createApiRouter(): Router {
   router.post('/damage/assess', aiRouteLimiter, async (req: Request, res: Response) => {
     const parsed = DamageAssessRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({error: 'Invalid damage assessment payload.'});
+      res.status(400).json({ error: 'Invalid damage assessment payload.' });
       return;
     }
 
     const sigCheck = validateBase64ImagePayload(parsed.data.imageBase64, parsed.data.mimeType);
     if (!sigCheck.ok) {
-      res.status(400).json({error: sigCheck.reason});
+      res.status(400).json({ error: sigCheck.reason });
       return;
     }
 
@@ -135,20 +135,20 @@ export function createApiRouter(): Router {
             responseSchema: {
               type: Type.OBJECT,
               properties: {
-                summary: {type: Type.STRING},
+                summary: { type: Type.STRING },
                 detections: {
                   type: Type.ARRAY,
                   items: {
                     type: Type.OBJECT,
                     properties: {
-                      class: {type: Type.STRING},
+                      class: { type: Type.STRING },
                       damage_level: {
                         type: Type.STRING,
                         enum: ['none', 'minor', 'major', 'destroyed', 'uncertain'],
                       },
-                      confidence: {type: Type.NUMBER},
-                      box_2d: {type: Type.ARRAY, items: {type: Type.NUMBER}},
-                      reason: {type: Type.STRING},
+                      confidence: { type: Type.NUMBER },
+                      box_2d: { type: Type.ARRAY, items: { type: Type.NUMBER } },
+                      reason: { type: Type.STRING },
                     },
                     required: ['class', 'damage_level', 'confidence', 'box_2d', 'reason'],
                   },
@@ -177,7 +177,7 @@ export function createApiRouter(): Router {
         source: 'LIVE AI',
       }));
 
-      const payload = {summary: validated.summary, items, source: 'LIVE AI'};
+      const payload = { summary: validated.summary, items, source: 'LIVE AI' };
       geminiService.setCached(cacheKey, JSON.stringify(payload));
       res.json(payload);
     } catch (err) {
@@ -193,7 +193,7 @@ export function createApiRouter(): Router {
   router.post('/change/classify', aiRouteLimiter, async (req: Request, res: Response) => {
     const parsed = ChangeCropClassifyRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({error: 'Invalid change crop payload.'});
+      res.status(400).json({ error: 'Invalid change crop payload.' });
       return;
     }
 
@@ -201,7 +201,7 @@ export function createApiRouter(): Router {
       const bCheck = validateBase64ImagePayload(crop.beforeBase64, crop.mimeType);
       const aCheck = validateBase64ImagePayload(crop.afterBase64, crop.mimeType);
       if (!bCheck.ok || !aCheck.ok) {
-        res.status(400).json({error: 'Invalid image signature in change detection crop.'});
+        res.status(400).json({ error: 'Invalid image signature in change detection crop.' });
         return;
       }
     }
@@ -224,15 +224,15 @@ export function createApiRouter(): Router {
 
     try {
       const parts: Array<
-        | {text: string}
-        | {inlineData: {mimeType: 'image/jpeg' | 'image/png' | 'image/webp'; data: string}}
+        | { text: string }
+        | { inlineData: { mimeType: 'image/jpeg' | 'image/png' | 'image/webp'; data: string } }
       > = [
         {
           text: 'Classify each before/after crop pair below. Note misalignment or shadow artifacts if unsure.',
         },
       ];
       for (const crop of parsed.data.crops) {
-        parts.push({text: `Crop ID: ${crop.id}, areaSqM: ${crop.areaSqM ?? 'unknown'}`});
+        parts.push({ text: `Crop ID: ${crop.id}, areaSqM: ${crop.areaSqM ?? 'unknown'}` });
         parts.push({
           inlineData: {
             mimeType: crop.mimeType,
@@ -250,7 +250,7 @@ export function createApiRouter(): Router {
       const response = await geminiService.withTimeoutAndRetry('change_classify', (signal) =>
         aiClient.models.generateContent({
           model: cfg.geminiModel,
-          contents: {parts},
+          contents: { parts },
           config: {
             responseMimeType: 'application/json',
             responseSchema: {
@@ -261,10 +261,10 @@ export function createApiRouter(): Router {
                   items: {
                     type: Type.OBJECT,
                     properties: {
-                      id: {type: Type.STRING},
-                      classification: {type: Type.STRING},
-                      severity: {type: Type.STRING, enum: ['low', 'moderate', 'high']},
-                      reason: {type: Type.STRING},
+                      id: { type: Type.STRING },
+                      classification: { type: Type.STRING },
+                      severity: { type: Type.STRING, enum: ['low', 'moderate', 'high'] },
+                      reason: { type: Type.STRING },
                     },
                     required: ['id', 'classification', 'severity', 'reason'],
                   },
@@ -278,19 +278,19 @@ export function createApiRouter(): Router {
       );
 
       const validated = ChangeCropClassifyResponseSchema.parse(extractJson(response.text ?? '{}'));
-      res.json({...validated, source: 'LIVE AI'});
+      res.json({ ...validated, source: 'LIVE AI' });
     } catch (err) {
       logStructured('ERROR', 'change_classify_failed', {
         errorType: err instanceof Error ? err.message : 'unknown_error',
       });
-      res.status(502).json({error: 'Unable to classify change crops with Gemini right now.'});
+      res.status(502).json({ error: 'Unable to classify change crops with Gemini right now.' });
     }
   });
 
   router.post('/agents/run', agentRunLimiter, async (req: Request, res: Response) => {
     const parsed = MissionSnapshotSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({error: 'Invalid mission payload for agent pipeline.'});
+      res.status(400).json({ error: 'Invalid mission payload for agent pipeline.' });
       return;
     }
 
@@ -306,11 +306,11 @@ export function createApiRouter(): Router {
   router.post('/mission/ask', aiRouteLimiter, async (req: Request, res: Response) => {
     const parsed = AskMissionRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({error: 'Invalid question or mission snapshot.'});
+      res.status(400).json({ error: 'Invalid question or mission snapshot.' });
       return;
     }
 
-    const {question, mission} = parsed.data;
+    const { question, mission } = parsed.data;
     const aiClient = geminiService.getClient();
     const cfg = getServerConfig();
 
@@ -366,7 +366,7 @@ export function createApiRouter(): Router {
           contents,
           config: {
             systemInstruction,
-            tools: [{functionDeclarations: MISSION_TOOL_DECLARATIONS}],
+            tools: [{ functionDeclarations: MISSION_TOOL_DECLARATIONS }],
             abortSignal: signal,
           },
         }),
@@ -382,15 +382,15 @@ export function createApiRouter(): Router {
             functionResponse: {
               id: c.id,
               name: c.name ?? '',
-              response: {output: exec.ok ? exec.result : {error: exec.error}},
+              response: { output: exec.ok ? exec.result : { error: exec.error } },
             },
           };
         });
         const resp2 = await geminiService.withTimeoutAndRetry('mission_ask_2', (signal) =>
           aiClient.models.generateContent({
             model: cfg.geminiModel,
-            contents: [...contents, firstContent, {role: 'user', parts: toolParts}],
-            config: {systemInstruction, abortSignal: signal},
+            contents: [...contents, firstContent, { role: 'user', parts: toolParts }],
+            config: { systemInstruction, abortSignal: signal },
           }),
         );
         finalAnswer = resp2.text ?? finalAnswer;
@@ -401,7 +401,8 @@ export function createApiRouter(): Router {
       );
 
       res.json({
-        answer: finalAnswer || 'Data insufficient to answer this query from current mission records.',
+        answer:
+          finalAnswer || 'Data insufficient to answer this query from current mission records.',
         citedIds,
         source: 'LIVE AI',
       });
@@ -409,18 +410,18 @@ export function createApiRouter(): Router {
       logStructured('ERROR', 'mission_ask_failed', {
         errorType: err instanceof Error ? err.message : 'unknown_error',
       });
-      res.status(502).json({error: 'Unable to query Gemini for Ask the Mission right now.'});
+      res.status(502).json({ error: 'Unable to query Gemini for Ask the Mission right now.' });
     }
   });
 
   router.post('/reports/situation', aiRouteLimiter, async (req: Request, res: Response) => {
     const parsed = SituationReportRequestSchema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({error: 'Invalid situation report request.'});
+      res.status(400).json({ error: 'Invalid situation report request.' });
       return;
     }
 
-    const {language, mission, allocationsSummary} = parsed.data;
+    const { language, mission, allocationsSummary } = parsed.data;
     const aiClient = geminiService.getClient();
     const cfg = getServerConfig();
 
@@ -490,7 +491,7 @@ export function createApiRouter(): Router {
       logStructured('ERROR', 'situation_report_failed', {
         errorType: err instanceof Error ? err.message : 'unknown_error',
       });
-      res.status(502).json({error: 'Unable to generate situation report right now.'});
+      res.status(502).json({ error: 'Unable to generate situation report right now.' });
     }
   });
 

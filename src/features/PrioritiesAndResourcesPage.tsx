@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -8,14 +8,14 @@ import {
   Sliders,
   XCircle,
 } from 'lucide-react';
-import {RoadStatusIndicator, SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {buildDecisionLogCsv} from '../lib/exports.ts';
-import {DEFAULT_PRIORITY_WEIGHTS} from '../lib/scoring.ts';
-import type {RoadStatus, ZoneInfo} from '../../shared/types.ts';
+import { RoadStatusIndicator, SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { buildDecisionLogCsv } from '../lib/exports.ts';
+import { DEFAULT_PRIORITY_WEIGHTS } from '../lib/scoring.ts';
+import type { RoadStatus, ZoneInfo } from '../../shared/types.ts';
 
 function downloadText(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], {type: mime});
+  const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -31,8 +31,13 @@ const FACTOR_META: Array<{
   colorVar: string;
   patternClass?: string;
 }> = [
-  {key: 'damage', label: 'Damage', shortLabel: 'Dmg', colorVar: 'var(--atlas-critical)'},
-  {key: 'populationExposure', label: 'Population', shortLabel: 'Pop', colorVar: 'var(--atlas-high)'},
+  { key: 'damage', label: 'Damage', shortLabel: 'Dmg', colorVar: 'var(--atlas-critical)' },
+  {
+    key: 'populationExposure',
+    label: 'Population',
+    shortLabel: 'Pop',
+    colorVar: 'var(--atlas-high)',
+  },
   {
     key: 'peopleDetected',
     label: 'People Seen',
@@ -113,7 +118,7 @@ export default function PrioritiesAndResourcesPage() {
 
   const handleWeightChange = (key: keyof typeof priorityWeights, val: number) => {
     captureBaselineIfUnset();
-    setPriorityWeights({...priorityWeights, [key]: val});
+    setPriorityWeights({ ...priorityWeights, [key]: val });
   };
 
   if (!scenarioLoaded && zones.length === 0) {
@@ -153,7 +158,8 @@ export default function PrioritiesAndResourcesPage() {
           Prioritize Zones &amp; Dispatch Teams
         </h1>
         <p className="text-xs font-mono text-[var(--atlas-muted)]">
-          Priority = 100 × (0.30·Damage + 0.25·PopExposure + 0.20·PeopleDetected + 0.15·FacilityProximity + 0.10·AccessDifficulty)
+          Priority = 100 × (0.30·Damage + 0.25·PopExposure + 0.20·PeopleDetected +
+          0.15·FacilityProximity + 0.10·AccessDifficulty)
         </p>
       </div>
 
@@ -163,7 +169,8 @@ export default function PrioritiesAndResourcesPage() {
         className="rounded-[3px] border border-[var(--atlas-teal)] bg-[var(--atlas-teal-wash)] px-4 py-3 text-xs text-[var(--atlas-ink)]"
       >
         <span className="font-mono font-semibold text-[var(--atlas-teal)] mr-2">SAFEGUARD:</span>
-        Human-in-the-loop required: Nothing is dispatched automatically without an operator stamp. All dispatch recommendations below are decision-support simulations.
+        Human-in-the-loop required: Nothing is dispatched automatically without an operator stamp.
+        All dispatch recommendations below are decision-support simulations.
       </div>
 
       {/* Numbered Field Dossiers + Why This Zone Panel */}
@@ -187,7 +194,7 @@ export default function PrioritiesAndResourcesPage() {
                 <li key={f.key} className="inline-flex items-center gap-1.5">
                   <span
                     className={`inline-block w-3 h-3 border border-[var(--atlas-rule-strong)] ${f.patternClass ?? ''}`}
-                    style={{backgroundColor: f.colorVar}}
+                    style={{ backgroundColor: f.colorVar }}
                     aria-hidden="true"
                   />
                   <span>{f.shortLabel}</span>
@@ -231,7 +238,10 @@ export default function PrioritiesAndResourcesPage() {
                       )}
                       <span className="text-lg font-bold text-[var(--atlas-ink)]">
                         {z.priorityScore.toFixed(1)}
-                        <span className="text-xs font-normal text-[var(--atlas-muted)]"> / 100</span>
+                        <span className="text-xs font-normal text-[var(--atlas-muted)]">
+                          {' '}
+                          / 100
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -287,8 +297,11 @@ export default function PrioritiesAndResourcesPage() {
                 <p className="font-mono text-[11px] text-[var(--atlas-muted)]">{selectedZone.id}</p>
               </div>
               <p className="text-[var(--atlas-ink)] leading-relaxed">
-                Score <span className="font-mono font-bold">{selectedZone.priorityScore.toFixed(1)}/100</span> driven by{' '}
-                {selectedZone.population.toLocaleString()} residents,{' '}
+                Score{' '}
+                <span className="font-mono font-bold">
+                  {selectedZone.priorityScore.toFixed(1)}/100
+                </span>{' '}
+                driven by {selectedZone.population.toLocaleString()} residents,{' '}
                 {selectedZone.peopleDetectedCount} UAV-detected individuals, and{' '}
                 {selectedZone.floodedAccessOnly
                   ? 'flooded access corridors requiring boats/NDRF.'
@@ -304,12 +317,12 @@ export default function PrioritiesAndResourcesPage() {
                     const dmg = damageItems.find((d) => d.id === evId);
                     const fac = facilities.find((f) => f.id === evId);
                     return (
-                      <li
-                        key={evId}
-                        className="atlas-inset px-2.5 py-2 text-[var(--atlas-ink)]"
-                      >
-                        <span className="font-mono font-semibold text-[var(--atlas-teal)]">{evId}: </span>
-                        {det && `${det.className} at T+${det.timestampSec}s (${(det.confidence * 100).toFixed(0)}%)`}
+                      <li key={evId} className="atlas-inset px-2.5 py-2 text-[var(--atlas-ink)]">
+                        <span className="font-mono font-semibold text-[var(--atlas-teal)]">
+                          {evId}:{' '}
+                        </span>
+                        {det &&
+                          `${det.className} at T+${det.timestampSec}s (${(det.confidence * 100).toFixed(0)}%)`}
                         {dmg && `${dmg.className} [${dmg.damageLevel}] — ${dmg.reason}`}
                         {fac && `${fac.name} (${fac.status})`}
                         {!det && !dmg && !fac && 'Mission telemetry / GIS record'}
@@ -320,7 +333,9 @@ export default function PrioritiesAndResourcesPage() {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[var(--atlas-muted)]">Select a zone dossier to inspect evidence.</p>
+            <p className="text-xs text-[var(--atlas-muted)]">
+              Select a zone dossier to inspect evidence.
+            </p>
           )}
         </section>
       </div>
@@ -448,7 +463,10 @@ export default function PrioritiesAndResourcesPage() {
           className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] p-4 space-y-2"
         >
           <h2 className="text-sm font-bold text-[var(--atlas-ink)] flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-[var(--atlas-high)]" aria-hidden="true" />
+            <AlertTriangle
+              className="h-4 w-4 shrink-0 text-[var(--atlas-high)]"
+              aria-hidden="true"
+            />
             <span>Unmet Needs &amp; Blocked-Route Alerts ({unmetNeeds.length})</span>
           </h2>
           <ul className="space-y-1 text-xs text-[var(--atlas-ink)]">
@@ -486,7 +504,10 @@ export default function PrioritiesAndResourcesPage() {
                     : 'border-[var(--atlas-rule-strong)] text-[var(--atlas-muted)] bg-[var(--atlas-surface-alt)]';
 
             return (
-              <div key={rec.id} className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div
+                key={rec.id}
+                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              >
                 <div className="space-y-1.5 text-xs">
                   <div className="flex flex-wrap items-center gap-2.5">
                     <span className="font-mono font-bold text-[var(--atlas-ink)]">{rec.id}</span>
@@ -494,7 +515,9 @@ export default function PrioritiesAndResourcesPage() {
                       {rec.unitsAssigned}× {rec.resourceName} → {rec.zoneName}
                     </span>
                     <SourceTag source={rec.source} />
-                    <span className={`atlas-stamp px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${statusTone}`}>
+                    <span
+                      className={`atlas-stamp px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${statusTone}`}
+                    >
                       {rec.decisionStatus}
                     </span>
                   </div>
@@ -533,7 +556,7 @@ export default function PrioritiesAndResourcesPage() {
                     placeholder="Reason (optional)..."
                     value={draftReason}
                     onChange={(e) =>
-                      setReasonDrafts((prev) => ({...prev, [rec.id]: e.target.value}))
+                      setReasonDrafts((prev) => ({ ...prev, [rec.id]: e.target.value }))
                     }
                     className="w-40 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2.5 py-1.5 text-xs min-h-[38px]"
                   />
@@ -608,7 +631,8 @@ export default function PrioritiesAndResourcesPage() {
         </div>
         {decisionLog.length === 0 ? (
           <p className="p-5 text-xs text-[var(--atlas-muted)]">
-            No operator decisions recorded yet. Approve, edit, or reject any recommendation above to log it.
+            No operator decisions recorded yet. Approve, edit, or reject any recommendation above to
+            log it.
           </p>
         ) : (
           <div className="overflow-x-auto">

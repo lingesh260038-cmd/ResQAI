@@ -1,4 +1,4 @@
-import {useCallback, useMemo, useState} from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ChevronRight,
@@ -8,18 +8,18 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import {motion} from 'motion/react';
-import {OpeningFloodHero} from '../components/OpeningFloodHero.tsx';
-import {RescueTimeline} from '../components/RescueTimeline.tsx';
+import { motion } from 'motion/react';
+import { OpeningFloodHero } from '../components/OpeningFloodHero.tsx';
+import { RescueTimeline } from '../components/RescueTimeline.tsx';
 import {
   DamageSeverityIndicator,
   RoadStatusIndicator,
   SourceTag,
 } from '../components/SeverityLabel.tsx';
-import {SurveyMapFrame, type SurveyMapLayers} from '../components/SurveyMapFrame.tsx';
-import {ZoneFieldDossier} from '../components/ZoneFieldDossier.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import type {RoadStatus, ZoneInfo} from '../../shared/types.ts';
+import { SurveyMapFrame, type SurveyMapLayers } from '../components/SurveyMapFrame.tsx';
+import { ZoneFieldDossier } from '../components/ZoneFieldDossier.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import type { RoadStatus, ZoneInfo } from '../../shared/types.ts';
 
 const NEXT_ROAD_STATUS: Record<RoadStatus, RoadStatus> = {
   open: 'flooded',
@@ -63,9 +63,9 @@ export default function MissionOverviewPage() {
   const [queueOpen, setQueueOpen] = useState(true);
   const [layersDrawerOpen, setLayersDrawerOpen] = useState(false);
   const [whatIfMode, setWhatIfMode] = useState(false);
-  const [timelineHighlight, setTimelineHighlight] = useState<
-    Partial<Record<keyof SurveyMapLayers, boolean>> | null
-  >(null);
+  const [timelineHighlight, setTimelineHighlight] = useState<Partial<
+    Record<keyof SurveyMapLayers, boolean>
+  > | null>(null);
 
   const [layers, setLayers] = useState<SurveyMapLayers>({
     detections: true,
@@ -80,7 +80,7 @@ export default function MissionOverviewPage() {
   });
 
   const handleToggleLayer = (key: keyof SurveyMapLayers) => {
-    setLayers((prev) => ({...prev, [key]: !prev[key]}));
+    setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleSelectZone = useCallback((zone: ZoneInfo) => {
@@ -100,9 +100,7 @@ export default function MissionOverviewPage() {
     () => zones.find((z) => z.id === selectedZoneId) ?? null,
     [zones, selectedZoneId],
   );
-  const selectedZoneRank = selectedZone
-    ? zones.findIndex((z) => z.id === selectedZone.id) + 1
-    : 0;
+  const selectedZoneRank = selectedZone ? zones.findIndex((z) => z.id === selectedZone.id) + 1 : 0;
 
   const modifiedEdges = useMemo(() => {
     if (baselineEdges.length === 0) return [];
@@ -245,7 +243,8 @@ export default function MissionOverviewPage() {
               {recommendations.filter((r) => r.reachable).length}
             </p>
             <p className="text-[11px] text-[var(--atlas-muted)]">
-              {totalResources} relief units · {runtimeConfig?.geminiConfigured ? 'Gemini Ready' : 'Rule Mode'}
+              {totalResources} relief units ·{' '}
+              {runtimeConfig?.geminiConfigured ? 'Gemini Ready' : 'Rule Mode'}
             </p>
           </div>
 
@@ -269,11 +268,7 @@ export default function MissionOverviewPage() {
           {/* Primary Hero Living Map */}
           <div
             className={`relative ${
-              selectedZone
-                ? 'lg:col-span-7'
-                : queueOpen
-                  ? 'lg:col-span-8'
-                  : 'lg:col-span-12'
+              selectedZone ? 'lg:col-span-7' : queueOpen ? 'lg:col-span-8' : 'lg:col-span-12'
             }`}
           >
             {/* Floating Map Layer & What-If Controls */}
@@ -485,7 +480,7 @@ export default function MissionOverviewPage() {
                         : 'text-[var(--atlas-teal)]';
 
                     return (
-                      <motion.li key={z.id} layout transition={{duration: 0.2}}>
+                      <motion.li key={z.id} layout transition={{ duration: 0.2 }}>
                         <button
                           type="button"
                           onClick={() => handleSelectZone(z)}

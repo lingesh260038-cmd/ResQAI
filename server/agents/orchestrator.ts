@@ -1,8 +1,5 @@
-import {Type, type Content, type GoogleGenAI} from '@google/genai';
-import {
-  AgentAnalysisOutputSchema,
-  CriticVerificationSchema,
-} from '../../shared/schemas.ts';
+import { Type, type Content, type GoogleGenAI } from '@google/genai';
+import { AgentAnalysisOutputSchema, CriticVerificationSchema } from '../../shared/schemas.ts';
 import type {
   AgentId,
   AgentTraceStep,
@@ -11,10 +8,10 @@ import type {
   UnmetNeed,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {allocateResources} from '../../src/lib/allocation.ts';
-import {scoreZones} from '../../src/lib/scoring.ts';
-import {getServerConfig, logStructured} from '../config.ts';
-import {geminiService} from '../geminiClient.ts';
+import { allocateResources } from '../../src/lib/allocation.ts';
+import { scoreZones } from '../../src/lib/scoring.ts';
+import { getServerConfig, logStructured } from '../config.ts';
+import { geminiService } from '../geminiClient.ts';
 import {
   MISSION_TOOL_DECLARATIONS,
   executeAllowListedTool,
@@ -32,7 +29,7 @@ export interface AgentPipelineResult {
   mode: 'LIVE AI' | 'COMPUTED';
 }
 
-const AGENT_DEFS: Array<{id: AgentId; name: string; goal: string}> = [
+const AGENT_DEFS: Array<{ id: AgentId; name: string; goal: string }> = [
   {
     id: 'image_interpretation',
     name: 'Image Interpretation Agent',
@@ -81,7 +78,7 @@ function extractJsonObject(text: string): unknown {
   }
 }
 
-function consumeRunBudgetOrThrow(budget: {count: number; limit: number}): void {
+function consumeRunBudgetOrThrow(budget: { count: number; limit: number }): void {
   if (budget.count >= budget.limit) {
     throw new Error('AGENT_RUN_CALL_CAP_REACHED');
   }
@@ -94,9 +91,9 @@ async function runSingleGeminiAgent(
   agentDef: (typeof AGENT_DEFS)[number],
   mission: MissionSnapshot,
   priorSummaries: string[],
-  runBudget: {count: number; limit: number},
+  runBudget: { count: number; limit: number },
 ): Promise<{
-  parsed: {summary: string; keyFindings: string[]; citedRecordIds: string[]};
+  parsed: { summary: string; keyFindings: string[]; citedRecordIds: string[] };
   toolCalls: ToolCallTrace[];
 }> {
   const toolCalls: ToolCallTrace[] = [];
@@ -117,7 +114,7 @@ async function runSingleGeminiAgent(
     .filter(Boolean)
     .join('\n');
 
-  const contents: Content[] = [{role: 'user', parts: [{text: promptText}]}];
+  const contents: Content[] = [{ role: 'user', parts: [{ text: promptText }] }];
 
   for (let round = 0; round < 2; round++) {
     consumeRunBudgetOrThrow(runBudget);
@@ -127,7 +124,7 @@ async function runSingleGeminiAgent(
         contents,
         config: {
           systemInstruction,
-          tools: [{functionDeclarations: MISSION_TOOL_DECLARATIONS}],
+          tools: [{ functionDeclarations: MISSION_TOOL_DECLARATIONS }],
           abortSignal: signal,
         },
       }),
@@ -138,7 +135,7 @@ async function runSingleGeminiAgent(
     if (calls && calls.length > 0 && candidateContent) {
       contents.push(candidateContent);
       const responseParts: Array<{
-        functionResponse: {id?: string; name: string; response: {output: unknown}};
+        functionResponse: { id?: string; name: string; response: { output: unknown } };
       }> = [];
 
       for (const call of calls.slice(0, 4)) {
@@ -159,19 +156,19 @@ async function runSingleGeminiAgent(
           functionResponse: {
             id: call.id,
             name: toolName,
-            response: {output: exec.ok ? exec.result : {error: exec.error}},
+            response: { output: exec.ok ? exec.result : { error: exec.error } },
           },
         });
       }
 
-      contents.push({role: 'user', parts: responseParts});
+      contents.push({ role: 'user', parts: responseParts });
       continue;
     }
 
     const rawText = response.text ?? '';
     const jsonVal = extractJsonObject(rawText);
     const validated = AgentAnalysisOutputSchema.parse(jsonVal);
-    return {parsed: validated, toolCalls};
+    return { parsed: validated, toolCalls };
   }
 
   // Final structured formatting pass if tool loop exhausted 2 rounds
@@ -186,9 +183,9 @@ async function runSingleGeminiAgent(
         responseSchema: {
           type: Type.OBJECT,
           properties: {
-            summary: {type: Type.STRING},
-            keyFindings: {type: Type.ARRAY, items: {type: Type.STRING}},
-            citedRecordIds: {type: Type.ARRAY, items: {type: Type.STRING}},
+            summary: { type: Type.STRING },
+            keyFindings: { type: Type.ARRAY, items: { type: Type.STRING } },
+            citedRecordIds: { type: Type.ARRAY, items: { type: Type.STRING } },
           },
           required: ['summary', 'keyFindings', 'citedRecordIds'],
         },
@@ -198,7 +195,7 @@ async function runSingleGeminiAgent(
   );
 
   const finalParsed = AgentAnalysisOutputSchema.parse(extractJsonObject(finalResp.text ?? '{}'));
-  return {parsed: finalParsed, toolCalls};
+  return { parsed: finalParsed, toolCalls };
 }
 
 function buildDeterministicAgentStep(
@@ -256,7 +253,9 @@ function buildDeterministicAgentStep(
       agentName: agentDef.name,
       status: 'fallback',
       summary: `Identified ${severe.length} major/destroyed infrastructure impacts out of ${mission.damageItems.length} damage assessments.`,
-      details: severe.map((s) => `${s.id} (${s.className}: ${s.damageLevel})`).join('; ') || 'No severe damage items logged.',
+      details:
+        severe.map((s) => `${s.id} (${s.className}: ${s.damageLevel})`).join('; ') ||
+        'No severe damage items logged.',
       toolCalls,
       durationMs: Math.max(2, Date.now() - t0),
       source: 'COMPUTED',
@@ -269,7 +268,7 @@ function buildDeterministicAgentStep(
     if (topZone) {
       const facExec = executeAllowListedTool(
         'findNearbyFacilities',
-        {lat: topZone.centroid.lat, lon: topZone.centroid.lng, maxDistanceKm: 15},
+        { lat: topZone.centroid.lat, lon: topZone.centroid.lng, maxDistanceKm: 15 },
         mission,
       );
       toolCalls.push({
@@ -283,7 +282,12 @@ function buildDeterministicAgentStep(
       const startNode = mission.nodes[0]?.id ?? topZone.nearestNodeId;
       const routeExec = executeAllowListedTool(
         'computeRoute',
-        {startNodeId: startNode, endNodeId: topZone.nearestNodeId, allowFlooded: true, speedKmh: 16},
+        {
+          startNodeId: startNode,
+          endNodeId: topZone.nearestNodeId,
+          allowFlooded: true,
+          speedKmh: 16,
+        },
         mission,
       );
       toolCalls.push({
@@ -338,7 +342,7 @@ function buildDeterministicAgentStep(
   }
 
   if (agentDef.id === 'response_planning') {
-    const exec = executeAllowListedTool('allocateResources', {includeUnmetNeeds: true}, mission);
+    const exec = executeAllowListedTool('allocateResources', { includeUnmetNeeds: true }, mission);
     toolCalls.push({
       toolName: 'allocateResources',
       inputSummary: '{"includeUnmetNeeds":true}',
@@ -374,9 +378,11 @@ function buildDeterministicAgentStep(
   ]);
 
   const citedTokens = priorSteps
-    .flatMap((s) => (s.details.match(/\b(?:DET|DMG|ZONE|FAC|RES|E|N)-[A-Z0-9-]+\b/g) ?? []))
+    .flatMap((s) => s.details.match(/\b(?:DET|DMG|ZONE|FAC|RES|E|N)-[A-Z0-9-]+\b/g) ?? [])
     .filter((id, i, arr) => arr.indexOf(id) === i);
-  const unknownCitations = citedTokens.filter((id) => !allKnownIds.has(id) && !id.startsWith('REC-'));
+  const unknownCitations = citedTokens.filter(
+    (id) => !allKnownIds.has(id) && !id.startsWith('REC-'),
+  );
 
   const verified = unknownCitations.length === 0;
   return {
@@ -431,7 +437,7 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
   const trace: AgentTraceStep[] = [];
   const priorSummaries: string[] = [];
   let usedLiveAiAnywhere = false;
-  const runBudget = {count: 0, limit: MAX_GEMINI_CALLS_PER_AGENT_RUN};
+  const runBudget = { count: 0, limit: MAX_GEMINI_CALLS_PER_AGENT_RUN };
 
   const validEntityIds = new Set<string>([
     ...mission.detections.map((d) => d.id),
@@ -496,10 +502,10 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
                 responseSchema: {
                   type: Type.OBJECT,
                   properties: {
-                    verified: {type: Type.BOOLEAN},
-                    supportedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
-                    rejectedClaims: {type: Type.ARRAY, items: {type: Type.STRING}},
-                    rationale: {type: Type.STRING},
+                    verified: { type: Type.BOOLEAN },
+                    supportedClaims: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    rejectedClaims: { type: Type.ARRAY, items: { type: Type.STRING } },
+                    rationale: { type: Type.STRING },
                   },
                   required: ['verified', 'supportedClaims', 'rejectedClaims', 'rationale'],
                 },
@@ -527,7 +533,7 @@ export async function runAgentPipeline(mission: MissionSnapshot): Promise<AgentP
           verified: criticParsed.verified,
         });
       } else {
-        const {parsed, toolCalls} = await runSingleGeminiAgent(
+        const { parsed, toolCalls } = await runSingleGeminiAgent(
           aiClient,
           model,
           agentDef,

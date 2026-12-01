@@ -10,9 +10,9 @@ import type {
   TelemetrySample,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {georeferencePixel, getDetectionAnchorPixel} from './georeference.ts';
-import {scoreZones} from './scoring.ts';
-import {interpolateTelemetry} from './telemetry.ts';
+import { georeferencePixel, getDetectionAnchorPixel } from './georeference.ts';
+import { scoreZones } from './scoring.ts';
+import { interpolateTelemetry } from './telemetry.ts';
 
 export interface DemoScenarioBundle {
   missionName: string;
@@ -178,16 +178,12 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
     return null;
   }
 
-  const mimeCandidates = [
-    'video/webm;codecs=vp8',
-    'video/webm;codecs=vp9',
-    'video/webm',
-  ];
+  const mimeCandidates = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
   const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m));
   if (!mimeType) return null;
 
   const stream = canvas.captureStream(15);
-  const recorder = new MediaRecorder(stream, {mimeType});
+  const recorder = new MediaRecorder(stream, { mimeType });
   const chunks: BlobPart[] = [];
   recorder.ondataavailable = (ev) => {
     if (ev.data && ev.data.size > 0) chunks.push(ev.data);
@@ -203,19 +199,22 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
       resolve(blob);
     };
 
-    const failsafeTimer = window.setTimeout(() => {
-      try {
-        if (recorder.state === 'recording') {
-          recorder.stop();
+    const failsafeTimer = window.setTimeout(
+      () => {
+        try {
+          if (recorder.state === 'recording') {
+            recorder.stop();
+          }
+        } catch {
+          // Ignore stop error on timeout
         }
-      } catch {
-        // Ignore stop error on timeout
-      }
-      finish(chunks.length > 0 ? new Blob(chunks, {type: mimeType}) : null);
-    }, Math.max(4000, durationSec * 1000 + 2500));
+        finish(chunks.length > 0 ? new Blob(chunks, { type: mimeType }) : null);
+      },
+      Math.max(4000, durationSec * 1000 + 2500),
+    );
 
     recorder.onstop = () => {
-      finish(new Blob(chunks, {type: mimeType}));
+      finish(new Blob(chunks, { type: mimeType }));
     };
     recorder.onerror = () => {
       finish(null);
@@ -271,9 +270,9 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
 
       // Persons on rooftops (distinct high-contrast silhouettes)
       const personPositions = [
-        {x: 145 + Math.sin(progress * 6) * 4, y: 175},
-        {x: 172, y: 180},
-        {x: 410 + Math.cos(progress * 5) * 4, y: 196},
+        { x: 145 + Math.sin(progress * 6) * 4, y: 175 },
+        { x: 172, y: 180 },
+        { x: 410 + Math.cos(progress * 5) * 4, y: 196 },
       ];
       for (const p of personPositions) {
         ctx.fillStyle = '#ef4444';
@@ -296,7 +295,7 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
       } else if (recorder.state === 'recording') {
         recorder.stop();
       } else {
-        finish(chunks.length > 0 ? new Blob(chunks, {type: mimeType}) : null);
+        finish(chunks.length > 0 ? new Blob(chunks, { type: mimeType }) : null);
       }
     };
 
@@ -310,7 +309,7 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
  * and clearly tagged SIMULATED SAMPLE.
  */
 export function createDemoFloodScenario(): DemoScenarioBundle {
-  const {beforeSvgDataUrl, afterSvgDataUrl, sarSvgDataUrl} = buildDemoSatelliteSvgs();
+  const { beforeSvgDataUrl, afterSvgDataUrl, sarSvgDataUrl } = buildDemoSatelliteSvgs();
 
   const intrinsics: CameraIntrinsics = {
     fx: 920,
@@ -524,28 +523,98 @@ export function createDemoFloodScenario(): DemoScenarioBundle {
   ];
 
   const nodes: RoadNode[] = [
-    {id: 'N-DEPOT', name: 'Central Staging Depot', lat: 13.0215, lng: 80.2235},
-    {id: 'N-NORTH-JCT', name: 'North Arterial Junction', lat: 13.0185, lng: 80.2315},
-    {id: 'N-BRIDGE-N', name: 'River Bridge North Approach', lat: 13.0162, lng: 80.2334},
-    {id: 'N-BRIDGE-S', name: 'River Bridge South Approach', lat: 13.0135, lng: 80.2334},
-    {id: 'N-EAST-BYP', name: 'East Elevated Causeway', lat: 13.0172, lng: 80.2425},
-    {id: 'N-ZONE-A', name: 'Zone A — Riverbank Ward', lat: 13.0149, lng: 80.2304},
-    {id: 'N-ZONE-B', name: 'Zone B — South Basin Colony', lat: 13.0112, lng: 80.2325},
-    {id: 'N-ZONE-C', name: 'Zone C — East Highground', lat: 13.0145, lng: 80.2412},
-    {id: 'N-ZONE-D', name: 'Zone D — West Canal Pocket', lat: 13.0118, lng: 80.2248},
+    { id: 'N-DEPOT', name: 'Central Staging Depot', lat: 13.0215, lng: 80.2235 },
+    { id: 'N-NORTH-JCT', name: 'North Arterial Junction', lat: 13.0185, lng: 80.2315 },
+    { id: 'N-BRIDGE-N', name: 'River Bridge North Approach', lat: 13.0162, lng: 80.2334 },
+    { id: 'N-BRIDGE-S', name: 'River Bridge South Approach', lat: 13.0135, lng: 80.2334 },
+    { id: 'N-EAST-BYP', name: 'East Elevated Causeway', lat: 13.0172, lng: 80.2425 },
+    { id: 'N-ZONE-A', name: 'Zone A — Riverbank Ward', lat: 13.0149, lng: 80.2304 },
+    { id: 'N-ZONE-B', name: 'Zone B — South Basin Colony', lat: 13.0112, lng: 80.2325 },
+    { id: 'N-ZONE-C', name: 'Zone C — East Highground', lat: 13.0145, lng: 80.2412 },
+    { id: 'N-ZONE-D', name: 'Zone D — West Canal Pocket', lat: 13.0118, lng: 80.2248 },
   ];
 
   const edges: RoadEdge[] = [
-    {id: 'E-1', name: 'Depot Express Link', from: 'N-DEPOT', to: 'N-NORTH-JCT', distanceKm: 1.15, status: 'open'},
-    {id: 'E-2', name: 'Depot West Spur', from: 'N-DEPOT', to: 'N-ZONE-D', distanceKm: 1.45, status: 'flooded'},
-    {id: 'E-3', name: 'North Bridge Approach', from: 'N-NORTH-JCT', to: 'N-BRIDGE-N', distanceKm: 0.42, status: 'open'},
-    {id: 'E-4', name: 'Main River Bridge', from: 'N-BRIDGE-N', to: 'N-BRIDGE-S', distanceKm: 0.31, status: 'blocked'},
-    {id: 'E-5', name: 'West Riverbank Road', from: 'N-NORTH-JCT', to: 'N-ZONE-A', distanceKm: 0.55, status: 'flooded'},
-    {id: 'E-6', name: 'East Elevated Bypass', from: 'N-NORTH-JCT', to: 'N-EAST-BYP', distanceKm: 1.35, status: 'open'},
-    {id: 'E-7', name: 'East Causeway South', from: 'N-EAST-BYP', to: 'N-ZONE-C', distanceKm: 0.48, status: 'open'},
-    {id: 'E-8', name: 'South Basin Connector', from: 'N-ZONE-C', to: 'N-BRIDGE-S', distanceKm: 0.96, status: 'flooded'},
-    {id: 'E-9', name: 'Colony Inner Road', from: 'N-BRIDGE-S', to: 'N-ZONE-B', distanceKm: 0.35, status: 'flooded'},
-    {id: 'E-10', name: 'Canal Embankment Track', from: 'N-ZONE-A', to: 'N-ZONE-D', distanceKm: 0.78, status: 'blocked'},
+    {
+      id: 'E-1',
+      name: 'Depot Express Link',
+      from: 'N-DEPOT',
+      to: 'N-NORTH-JCT',
+      distanceKm: 1.15,
+      status: 'open',
+    },
+    {
+      id: 'E-2',
+      name: 'Depot West Spur',
+      from: 'N-DEPOT',
+      to: 'N-ZONE-D',
+      distanceKm: 1.45,
+      status: 'flooded',
+    },
+    {
+      id: 'E-3',
+      name: 'North Bridge Approach',
+      from: 'N-NORTH-JCT',
+      to: 'N-BRIDGE-N',
+      distanceKm: 0.42,
+      status: 'open',
+    },
+    {
+      id: 'E-4',
+      name: 'Main River Bridge',
+      from: 'N-BRIDGE-N',
+      to: 'N-BRIDGE-S',
+      distanceKm: 0.31,
+      status: 'blocked',
+    },
+    {
+      id: 'E-5',
+      name: 'West Riverbank Road',
+      from: 'N-NORTH-JCT',
+      to: 'N-ZONE-A',
+      distanceKm: 0.55,
+      status: 'flooded',
+    },
+    {
+      id: 'E-6',
+      name: 'East Elevated Bypass',
+      from: 'N-NORTH-JCT',
+      to: 'N-EAST-BYP',
+      distanceKm: 1.35,
+      status: 'open',
+    },
+    {
+      id: 'E-7',
+      name: 'East Causeway South',
+      from: 'N-EAST-BYP',
+      to: 'N-ZONE-C',
+      distanceKm: 0.48,
+      status: 'open',
+    },
+    {
+      id: 'E-8',
+      name: 'South Basin Connector',
+      from: 'N-ZONE-C',
+      to: 'N-BRIDGE-S',
+      distanceKm: 0.96,
+      status: 'flooded',
+    },
+    {
+      id: 'E-9',
+      name: 'Colony Inner Road',
+      from: 'N-BRIDGE-S',
+      to: 'N-ZONE-B',
+      distanceKm: 0.35,
+      status: 'flooded',
+    },
+    {
+      id: 'E-10',
+      name: 'Canal Embankment Track',
+      from: 'N-ZONE-A',
+      to: 'N-ZONE-D',
+      distanceKm: 0.78,
+      status: 'blocked',
+    },
   ];
 
   const facilities: Facility[] = [
@@ -606,12 +675,12 @@ export function createDemoFloodScenario(): DemoScenarioBundle {
       id: 'ZONE-A',
       name: 'Zone A — Riverbank Ward',
       polygon: [
-        {lat: 13.0165, lng: 80.2282},
-        {lat: 13.0165, lng: 80.2328},
-        {lat: 13.0137, lng: 80.2328},
-        {lat: 13.0137, lng: 80.2282},
+        { lat: 13.0165, lng: 80.2282 },
+        { lat: 13.0165, lng: 80.2328 },
+        { lat: 13.0137, lng: 80.2328 },
+        { lat: 13.0137, lng: 80.2282 },
       ],
-      centroid: {lat: 13.0149, lng: 80.2304},
+      centroid: { lat: 13.0149, lng: 80.2304 },
       population: 4800,
       damageScoreRaw: 0.88,
       peopleDetectedCount: 3,
@@ -634,12 +703,12 @@ export function createDemoFloodScenario(): DemoScenarioBundle {
       id: 'ZONE-B',
       name: 'Zone B — South Basin Colony',
       polygon: [
-        {lat: 13.0132, lng: 80.2298},
-        {lat: 13.0132, lng: 80.2355},
-        {lat: 13.0098, lng: 80.2355},
-        {lat: 13.0098, lng: 80.2298},
+        { lat: 13.0132, lng: 80.2298 },
+        { lat: 13.0132, lng: 80.2355 },
+        { lat: 13.0098, lng: 80.2355 },
+        { lat: 13.0098, lng: 80.2298 },
       ],
-      centroid: {lat: 13.0112, lng: 80.2325},
+      centroid: { lat: 13.0112, lng: 80.2325 },
       population: 6400,
       damageScoreRaw: 0.79,
       peopleDetectedCount: 2,
@@ -662,12 +731,12 @@ export function createDemoFloodScenario(): DemoScenarioBundle {
       id: 'ZONE-C',
       name: 'Zone C — East Highground',
       polygon: [
-        {lat: 13.0166, lng: 80.2385},
-        {lat: 13.0166, lng: 80.2442},
-        {lat: 13.0128, lng: 80.2442},
-        {lat: 13.0128, lng: 80.2385},
+        { lat: 13.0166, lng: 80.2385 },
+        { lat: 13.0166, lng: 80.2442 },
+        { lat: 13.0128, lng: 80.2442 },
+        { lat: 13.0128, lng: 80.2385 },
       ],
-      centroid: {lat: 13.0145, lng: 80.2412},
+      centroid: { lat: 13.0145, lng: 80.2412 },
       population: 3100,
       damageScoreRaw: 0.34,
       peopleDetectedCount: 1,
@@ -690,12 +759,12 @@ export function createDemoFloodScenario(): DemoScenarioBundle {
       id: 'ZONE-D',
       name: 'Zone D — West Canal Pocket',
       polygon: [
-        {lat: 13.0135, lng: 80.2225},
-        {lat: 13.0135, lng: 80.2275},
-        {lat: 13.0102, lng: 80.2275},
-        {lat: 13.0102, lng: 80.2225},
+        { lat: 13.0135, lng: 80.2225 },
+        { lat: 13.0135, lng: 80.2275 },
+        { lat: 13.0102, lng: 80.2275 },
+        { lat: 13.0102, lng: 80.2225 },
       ],
-      centroid: {lat: 13.0118, lng: 80.2248},
+      centroid: { lat: 13.0118, lng: 80.2248 },
       population: 2200,
       damageScoreRaw: 0.62,
       peopleDetectedCount: 0,

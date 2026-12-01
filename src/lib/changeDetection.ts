@@ -1,4 +1,4 @@
-import type {NormalizedBox} from '../../shared/types.ts';
+import type { NormalizedBox } from '../../shared/types.ts';
 
 export interface Point2D {
   x: number;
@@ -73,7 +73,7 @@ export function solveAffineFromThreePoints(
   const solY = solve3x3(mat, rhsY);
 
   if (!solX || !solY) {
-    return {...IDENTITY_AFFINE};
+    return { ...IDENTITY_AFFINE };
   }
 
   return {
@@ -132,7 +132,8 @@ export function detectChangeRegionsFromBuffers(
   let sumAfter = 0;
   for (let i = 0; i < totalPixels; i++) {
     const idx = i * 4;
-    sumBefore += 0.299 * beforeRgba[idx] + 0.587 * beforeRgba[idx + 1] + 0.114 * beforeRgba[idx + 2];
+    sumBefore +=
+      0.299 * beforeRgba[idx] + 0.587 * beforeRgba[idx + 1] + 0.114 * beforeRgba[idx + 2];
     sumAfter += 0.299 * afterRgba[idx] + 0.587 * afterRgba[idx + 1] + 0.114 * afterRgba[idx + 2];
   }
   const meanBefore = totalPixels > 0 ? sumBefore / totalPixels : 1;
@@ -174,19 +175,24 @@ export function detectChangeRegionsFromBuffers(
           if (px + 1 < width && sx + 1 < width) {
             const bNext = (sy * width + sx + 1) * 4;
             const aNext = (py * width + px + 1) * 4;
-            const bLum = 0.3 * beforeRgba[bIdx] + 0.59 * beforeRgba[bIdx + 1] + 0.11 * beforeRgba[bIdx + 2];
+            const bLum =
+              0.3 * beforeRgba[bIdx] + 0.59 * beforeRgba[bIdx + 1] + 0.11 * beforeRgba[bIdx + 2];
             const bLumN =
               0.3 * beforeRgba[bNext] + 0.59 * beforeRgba[bNext + 1] + 0.11 * beforeRgba[bNext + 2];
-            const aLum = (0.3 * afterRgba[aIdx] + 0.59 * afterRgba[aIdx + 1] + 0.11 * afterRgba[aIdx + 2]) * gainAfter;
+            const aLum =
+              (0.3 * afterRgba[aIdx] + 0.59 * afterRgba[aIdx + 1] + 0.11 * afterRgba[aIdx + 2]) *
+              gainAfter;
             const aLumN =
-              (0.3 * afterRgba[aNext] + 0.59 * afterRgba[aNext + 1] + 0.11 * afterRgba[aNext + 2]) * gainAfter;
+              (0.3 * afterRgba[aNext] + 0.59 * afterRgba[aNext + 1] + 0.11 * afterRgba[aNext + 2]) *
+              gainAfter;
             structDiffSum += Math.abs(Math.abs(bLumN - bLum) - Math.abs(aLumN - aLum));
           }
           sampleCount += 1;
         }
       }
 
-      const avgDiff = sampleCount > 0 ? (0.7 * colorDiffSum + 0.3 * structDiffSum) / sampleCount : 0;
+      const avgDiff =
+        sampleCount > 0 ? (0.7 * colorDiffSum + 0.3 * structDiffSum) / sampleCount : 0;
       const tIdx = r * cols + c;
       heatmapValues[tIdx] = Math.min(1, avgDiff / 90);
       rawActive[tIdx] = avgDiff >= threshold;

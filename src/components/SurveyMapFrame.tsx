@@ -1,5 +1,5 @@
-import {useMemo, useState} from 'react';
-import {Pause, Play, RotateCcw} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Pause, Play, RotateCcw } from 'lucide-react';
 import type {
   AllocationRecommendation,
   ChangeRegion,
@@ -10,7 +10,7 @@ import type {
   RoadNode,
   ZoneInfo,
 } from '../../shared/types.ts';
-import type {MapPopupSelection} from './LeafletBhuvanMap.tsx';
+import type { MapPopupSelection } from './LeafletBhuvanMap.tsx';
 
 export interface SurveyMapLayers {
   detections: boolean;
@@ -73,7 +73,7 @@ const PLOT_H = VIEW_H - MARGIN_T - MARGIN_B;
  * Converts a zone polygon's coordinates into a smooth, organic closed SVG spline path
  * without modifying the underlying ZoneInfo polygon vertices or scoring data.
  */
-function buildOrganicZonePath(pts: Array<{x: number; y: number}>, expandPx = 10): string {
+function buildOrganicZonePath(pts: Array<{ x: number; y: number }>, expandPx = 10): string {
   if (pts.length < 3) return '';
   const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
   const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
@@ -91,7 +91,7 @@ function buildOrganicZonePath(pts: Array<{x: number; y: number}>, expandPx = 10)
   const n = expanded.length;
   const mids = expanded.map((p, i) => {
     const next = expanded[(i + 1) % n];
-    return {x: (p.x + next.x) / 2, y: (p.y + next.y) / 2};
+    return { x: (p.x + next.x) / 2, y: (p.y + next.y) / 2 };
   });
 
   let d = `M ${mids[n - 1].x.toFixed(1)} ${mids[n - 1].y.toFixed(1)}`;
@@ -103,20 +103,20 @@ function buildOrganicZonePath(pts: Array<{x: number; y: number}>, expandPx = 10)
   return `${d} Z`;
 }
 
-function getFacilityCalloutOffset(type: Facility['type']): {dx: number; dy: number} {
+function getFacilityCalloutOffset(type: Facility['type']): { dx: number; dy: number } {
   switch (type) {
     case 'hospital':
-      return {dx: -84, dy: -28};
+      return { dx: -84, dy: -28 };
     case 'depot':
-      return {dx: 18, dy: -26};
+      return { dx: 18, dy: -26 };
     case 'bridge':
-      return {dx: 24, dy: -22};
+      return { dx: 24, dy: -22 };
     case 'shelter':
-      return {dx: -18, dy: -34};
+      return { dx: -18, dy: -34 };
     case 'school':
-      return {dx: 20, dy: 24};
+      return { dx: 20, dy: 24 };
     default:
-      return {dx: 16, dy: -22};
+      return { dx: 16, dy: -22 };
   }
 }
 
@@ -150,19 +150,22 @@ export function SurveyMapFrame({
     meta?: string;
   } | null>(null);
 
-  const layers = {...DEFAULT_LAYERS, ...layerOverrides};
+  const layers = { ...DEFAULT_LAYERS, ...layerOverrides };
 
   const bounds = useMemo(() => {
-    const pts: Array<{lat: number; lng: number}> = [
-      ...nodes.map((n) => ({lat: n.lat, lng: n.lng})),
-      ...facilities.map((f) => ({lat: f.lat, lng: f.lng})),
+    const pts: Array<{ lat: number; lng: number }> = [
+      ...nodes.map((n) => ({ lat: n.lat, lng: n.lng })),
+      ...facilities.map((f) => ({ lat: f.lat, lng: f.lng })),
       ...zones.flatMap((z) => z.polygon),
       ...detections
-        .filter((d): d is DetectionRecord & {lat: number; lon: number} => d.lat !== null && d.lon !== null)
-        .map((d) => ({lat: d.lat, lng: d.lon})),
+        .filter(
+          (d): d is DetectionRecord & { lat: number; lon: number } =>
+            d.lat !== null && d.lon !== null,
+        )
+        .map((d) => ({ lat: d.lat, lng: d.lon })),
     ];
     if (pts.length === 0) {
-      return {minLat: 13.008, maxLat: 13.024, minLng: 80.221, maxLng: 80.246};
+      return { minLat: 13.008, maxLat: 13.024, minLng: 80.221, maxLng: 80.246 };
     }
     const lats = pts.map((p) => p.lat);
     const lngs = pts.map((p) => p.lng);
@@ -177,15 +180,14 @@ export function SurveyMapFrame({
   }, [nodes, facilities, zones, detections]);
 
   const projectToSvg = useMemo(() => {
-    return (lat: number, lng: number): {x: number; y: number} => {
+    return (lat: number, lng: number): { x: number; y: number } => {
       const x =
-        MARGIN_L +
-        ((lng - bounds.minLng) / Math.max(1e-6, bounds.maxLng - bounds.minLng)) * PLOT_W;
+        MARGIN_L + ((lng - bounds.minLng) / Math.max(1e-6, bounds.maxLng - bounds.minLng)) * PLOT_W;
       const y =
         MARGIN_T +
         PLOT_H -
         ((lat - bounds.minLat) / Math.max(1e-6, bounds.maxLat - bounds.minLat)) * PLOT_H;
-      return {x, y};
+      return { x, y };
     };
   }, [bounds]);
 
@@ -215,14 +217,14 @@ export function SurveyMapFrame({
   const graticuleTicks = useMemo(() => {
     const cols = 4;
     const rows = 4;
-    const lngTicks = Array.from({length: cols + 1}, (_, i) => {
+    const lngTicks = Array.from({ length: cols + 1 }, (_, i) => {
       const ratio = i / cols;
       return {
         x: MARGIN_L + ratio * PLOT_W,
         label: `${(bounds.minLng + ratio * (bounds.maxLng - bounds.minLng)).toFixed(4)}°E`,
       };
     });
-    const latTicks = Array.from({length: rows + 1}, (_, i) => {
+    const latTicks = Array.from({ length: rows + 1 }, (_, i) => {
       const ratio = i / rows;
       return {
         y: MARGIN_T + PLOT_H - ratio * PLOT_H,
@@ -236,7 +238,7 @@ export function SurveyMapFrame({
     const scaleMeters = spanMeters > 2200 ? 500 : 250;
     const scalePx = Math.max(40, Math.min(180, (scaleMeters / Math.max(100, spanMeters)) * PLOT_W));
 
-    return {lngTicks, latTicks, scaleMeters, scalePx};
+    return { lngTicks, latTicks, scaleMeters, scalePx };
   }, [bounds]);
 
   // Illustrated demo terrain geometry strictly computed from demo coordinate anchors
@@ -331,7 +333,9 @@ export function SurveyMapFrame({
   );
 
   // Subtle highlight dimming when Timeline scrubber emphasizes specific layers
-  const hasLayerHighlight = Boolean(highlightLayers && Object.values(highlightLayers).some(Boolean));
+  const hasLayerHighlight = Boolean(
+    highlightLayers && Object.values(highlightLayers).some(Boolean),
+  );
   const layerOpacity = (key: keyof SurveyMapLayers): number => {
     if (!hasLayerHighlight) return 1;
     return highlightLayers?.[key] ? 1 : 0.34;
@@ -410,7 +414,9 @@ export function SurveyMapFrame({
           <p className="font-bold text-[var(--atlas-ink)]">{hoveredDetail.title}</p>
           <p className="text-[var(--atlas-muted)]">{hoveredDetail.subtitle}</p>
           {hoveredDetail.meta && (
-            <p className="font-mono text-[10px] text-[var(--atlas-teal)] mt-0.5">{hoveredDetail.meta}</p>
+            <p className="font-mono text-[10px] text-[var(--atlas-teal)] mt-0.5">
+              {hoveredDetail.meta}
+            </p>
           )}
         </div>
       )}
@@ -419,7 +425,7 @@ export function SurveyMapFrame({
       <div className="relative overflow-hidden">
         <div
           className="transition-transform duration-300 ease-out origin-center relative"
-          style={{transform: cameraTransform}}
+          style={{ transform: cameraTransform }}
         >
           <svg
             viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -587,7 +593,7 @@ export function SurveyMapFrame({
                       strokeWidth="1.6"
                       strokeLinecap="round"
                       className="atlas-water-ripple"
-                      style={{animationDelay: `${idx * 0.9}s`}}
+                      style={{ animationDelay: `${idx * 0.9}s` }}
                     />
                   ))}
 
@@ -654,7 +660,9 @@ export function SurveyMapFrame({
                           setHoveredDetail({
                             title: z.name,
                             subtitle: `Priority ${z.priorityScore.toFixed(1)}/100 · Pop ${z.population.toLocaleString()}`,
-                            meta: z.floodedAccessOnly ? 'Flooded access · Boats/NDRF' : 'Road passable',
+                            meta: z.floodedAccessOnly
+                              ? 'Flooded access · Boats/NDRF'
+                              : 'Road passable',
                           })
                         }
                         onMouseLeave={() => setHoveredDetail(null)}
@@ -668,7 +676,11 @@ export function SurveyMapFrame({
                           strokeDasharray={dash}
                         />
                         {z.priorityScore >= 70 && (
-                          <path d={organicPath} fill="url(#atlas-hatch-zone)" pointerEvents="none" />
+                          <path
+                            d={organicPath}
+                            fill="url(#atlas-hatch-zone)"
+                            pointerEvents="none"
+                          />
                         )}
 
                         {/* Compact Zone Callout Plate (zoom-gated secondary details) */}
@@ -745,7 +757,9 @@ export function SurveyMapFrame({
                           setHoveredDetail({
                             title: `${e.id}: ${e.name}`,
                             subtitle: `Status: ${e.status.toUpperCase()} · ${e.distanceKm.toFixed(2)} km`,
-                            meta: whatIfMode ? 'Click road to toggle Open / Flooded / Blocked' : undefined,
+                            meta: whatIfMode
+                              ? 'Click road to toggle Open / Flooded / Blocked'
+                              : undefined,
                           })
                         }
                         onMouseLeave={() => setHoveredDetail(null)}
@@ -1055,7 +1069,9 @@ export function SurveyMapFrame({
                         )}
                         {f.type === 'school' && (
                           <g fill="var(--atlas-on-accent)">
-                            <polygon points={`${p.x},${p.y - 5} ${p.x + 6},${p.y - 1} ${p.x - 6},${p.y - 1}`} />
+                            <polygon
+                              points={`${p.x},${p.y - 5} ${p.x + 6},${p.y - 1} ${p.x - 6},${p.y - 1}`}
+                            />
                             <rect x={p.x - 4.5} y={p.y} width={9} height={5} />
                           </g>
                         )}
@@ -1198,7 +1214,9 @@ export function SurveyMapFrame({
                           setHoveredDetail({
                             title: `${d.id} · ${d.className}`,
                             subtitle: `Confidence ${(d.confidence * 100).toFixed(0)}% · T+${d.timestampSec.toFixed(1)}s`,
-                            meta: d.uncertaintyM ? `±${d.uncertaintyM.toFixed(1)} m uncertainty` : undefined,
+                            meta: d.uncertaintyM
+                              ? `±${d.uncertaintyM.toFixed(1)} m uncertainty`
+                              : undefined,
                           })
                         }
                         onMouseLeave={() => setHoveredDetail(null)}
@@ -1273,7 +1291,14 @@ export function SurveyMapFrame({
                   stroke="var(--atlas-rule)"
                   strokeWidth="0.8"
                 />
-                <line x1="0" y1="0" x2={graticuleTicks.scalePx} y2="0" stroke="var(--atlas-ink)" strokeWidth="2" />
+                <line
+                  x1="0"
+                  y1="0"
+                  x2={graticuleTicks.scalePx}
+                  y2="0"
+                  stroke="var(--atlas-ink)"
+                  strokeWidth="2"
+                />
                 <line x1="0" y1="-5" x2="0" y2="3" stroke="var(--atlas-ink)" strokeWidth="1.5" />
                 <line
                   x1={graticuleTicks.scalePx}
@@ -1323,7 +1348,7 @@ export function SurveyMapFrame({
                         })
                       }
                       onBlur={() => setHoveredDetail(null)}
-                      style={{left: `${leftPct}%`, top: `${topPct}%`}}
+                      style={{ left: `${leftPct}%`, top: `${topPct}%` }}
                       aria-label={`Inspect ${z.name} dossier, priority ${z.priorityScore.toFixed(1)}`}
                       className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 w-24 h-8 rounded-[4px] opacity-0 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-[var(--atlas-teal)] bg-transparent cursor-pointer"
                     />

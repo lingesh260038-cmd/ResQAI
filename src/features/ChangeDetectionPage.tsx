@@ -1,7 +1,7 @@
-import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {AlertTriangle, Crosshair, GitCompare, RotateCcw, Sparkles} from 'lucide-react';
-import {SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Crosshair, GitCompare, RotateCcw, Sparkles } from 'lucide-react';
+import { SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
 import {
   IDENTITY_AFFINE,
   solveAffineFromThreePoints,
@@ -9,13 +9,13 @@ import {
   type ChangeTileGridResult,
   type Point2D,
 } from '../lib/changeDetection.ts';
-import type {ChangeRegion} from '../../shared/types.ts';
+import type { ChangeRegion } from '../../shared/types.ts';
 
 async function loadImageToCanvasBuffer(
   url: string,
   targetW = 480,
   targetH = 312,
-): Promise<{canvas: HTMLCanvasElement; buffer: ArrayBuffer}> {
+): Promise<{ canvas: HTMLCanvasElement; buffer: ArrayBuffer }> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
@@ -30,7 +30,7 @@ async function loadImageToCanvasBuffer(
       }
       ctx.drawImage(img, 0, 0, targetW, targetH);
       const imageData = ctx.getImageData(0, 0, targetW, targetH);
-      resolve({canvas, buffer: imageData.data.buffer.slice(0)});
+      resolve({ canvas, buffer: imageData.data.buffer.slice(0) });
     };
     img.onerror = () => reject(new Error('Failed to render image into canvas'));
     img.src = url;
@@ -99,7 +99,7 @@ export default function ChangeDetectionPage() {
     if (typeof Worker === 'undefined') return;
     workerRef.current = new Worker(
       new URL('../workers/changeDetection.worker.ts', import.meta.url),
-      {type: 'module'},
+      { type: 'module' },
     );
     return () => {
       workerRef.current?.terminate();
@@ -200,11 +200,7 @@ export default function ChangeDetectionPage() {
   }, [beforeImageUrl, afterImageUrl, runChangeWorker]);
 
   const handleClassifyTopCrops = async () => {
-    if (
-      changeRegions.length === 0 ||
-      !beforeCanvasRef.current ||
-      !afterCanvasRef.current
-    ) {
+    if (changeRegions.length === 0 || !beforeCanvasRef.current || !afterCanvasRef.current) {
       return;
     }
 
@@ -222,8 +218,8 @@ export default function ChangeDetectionPage() {
 
       const resp = await fetch('/api/change/classify', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({crops: topCrops, lowConnectivity}),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ crops: topCrops, lowConnectivity }),
       });
       const body = (await resp.json()) as {
         classifications?: Array<{
@@ -267,15 +263,15 @@ export default function ChangeDetectionPage() {
     const x = ((ev.clientX - rect.left) / rect.width) * 480;
     const y = ((ev.clientY - rect.top) / rect.height) * 312;
     if (target === 'before' && beforePts.length < 3) {
-      setBeforePts((prev) => [...prev, {x, y}]);
+      setBeforePts((prev) => [...prev, { x, y }]);
     } else if (target === 'after' && afterPts.length < 3) {
-      setAfterPts((prev) => [...prev, {x, y}]);
+      setAfterPts((prev) => [...prev, { x, y }]);
     }
   };
 
   const heatmapRects = useMemo(() => {
     if (!gridResult || !showHeatmap) return [];
-    const rects: Array<{x: number; y: number; w: number; h: number; opacity: number}> = [];
+    const rects: Array<{ x: number; y: number; w: number; h: number; opacity: number }> = [];
     const wPct = (gridResult.tileSize / gridResult.width) * 1000;
     const hPct = (gridResult.tileSize / gridResult.height) * 1000;
     for (let r = 0; r < gridResult.rows; r++) {
@@ -306,7 +302,8 @@ export default function ChangeDetectionPage() {
             Compare Before &amp; After Flood Imagery
           </h1>
           <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
-            Slide between pre-event baseline and post-flood imagery to spotlight submerged blocks, collapsed spans, and clustered change regions.
+            Slide between pre-event baseline and post-flood imagery to spotlight submerged blocks,
+            collapsed spans, and clustered change regions.
           </p>
         </div>
 
@@ -355,9 +352,14 @@ export default function ChangeDetectionPage() {
         role="note"
         className="rounded-[3px] border border-[var(--atlas-high)] bg-[var(--atlas-high-wash)] px-4 py-3 text-xs text-[var(--atlas-ink)] flex items-start gap-2"
       >
-        <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[var(--atlas-high)]" aria-hidden="true" />
+        <AlertTriangle
+          className="h-4 w-4 shrink-0 mt-0.5 text-[var(--atlas-high)]"
+          aria-hidden="true"
+        />
         <span>
-          Limitation: Changes smaller than a few pixels, or caused by image misalignment, cloud/building shadows, or seasonal vegetation shifts, cannot be reliably judged from automated tile differences alone.
+          Limitation: Changes smaller than a few pixels, or caused by image misalignment,
+          cloud/building shadows, or seasonal vegetation shifts, cannot be reliably judged from
+          automated tile differences alone.
         </span>
       </div>
 
@@ -374,7 +376,8 @@ export default function ChangeDetectionPage() {
         <div className="atlas-panel p-10 text-center space-y-3">
           <GitCompare className="h-8 w-8 mx-auto text-[var(--atlas-muted)]" aria-hidden="true" />
           <p className="text-sm text-[var(--atlas-muted)]">
-            Load the demo flood scenario or upload Before and After images in 01 Intake to run change detection.
+            Load the demo flood scenario or upload Before and After images in 01 Intake to run
+            change detection.
           </p>
           <button
             type="button"
@@ -391,18 +394,23 @@ export default function ChangeDetectionPage() {
             {alignMode ? (
               <div className="space-y-2">
                 <p className="text-xs font-medium text-[var(--atlas-teal)]">
-                  Click 3 matching landmarks on Before ({beforePts.length}/3) and After ({afterPts.length}/3) to compute the affine registration transform.
+                  Click 3 matching landmarks on Before ({beforePts.length}/3) and After (
+                  {afterPts.length}/3) to compute the affine registration transform.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div
                     className="relative cursor-crosshair border border-[var(--atlas-rule-strong)] rounded-[2px] overflow-hidden"
                     onClick={(e) => handlePointClick('before', e)}
                   >
-                    <img src={beforeImageUrl} alt="Before landmark picker" className="w-full h-auto block" />
+                    <img
+                      src={beforeImageUrl}
+                      alt="Before landmark picker"
+                      className="w-full h-auto block"
+                    />
                     {beforePts.map((pt, idx) => (
                       <span
                         key={idx}
-                        style={{left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%`}}
+                        style={{ left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%` }}
                         className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-[2px] bg-[var(--atlas-safe)] text-[var(--atlas-on-accent)] text-[10px] font-mono font-bold flex items-center justify-center border border-[var(--atlas-surface)]"
                       >
                         {idx + 1}
@@ -413,11 +421,15 @@ export default function ChangeDetectionPage() {
                     className="relative cursor-crosshair border border-[var(--atlas-rule-strong)] rounded-[2px] overflow-hidden"
                     onClick={(e) => handlePointClick('after', e)}
                   >
-                    <img src={afterImageUrl} alt="After landmark picker" className="w-full h-auto block" />
+                    <img
+                      src={afterImageUrl}
+                      alt="After landmark picker"
+                      className="w-full h-auto block"
+                    />
                     {afterPts.map((pt, idx) => (
                       <span
                         key={idx}
-                        style={{left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%`}}
+                        style={{ left: `${(pt.x / 480) * 100}%`, top: `${(pt.y / 312) * 100}%` }}
                         className="absolute -translate-x-1/2 -translate-y-1/2 w-5 h-5 rounded-[2px] bg-[var(--atlas-high)] text-[var(--atlas-on-accent)] text-[10px] font-mono font-bold flex items-center justify-center border border-[var(--atlas-surface)]"
                       >
                         {idx + 1}
@@ -430,14 +442,22 @@ export default function ChangeDetectionPage() {
               <div className="overflow-auto rounded-[6px] border border-[var(--atlas-rule-strong)] shadow-[var(--atlas-shadow-md)]">
                 <div
                   className="relative w-full origin-top-left transition-transform"
-                  style={{transform: `scale(${zoomLevel})`, width: '100%'}}
+                  style={{ transform: `scale(${zoomLevel})`, width: '100%' }}
                 >
-                  <img src={afterImageUrl} alt="After-disaster imagery" className="w-full h-auto block" />
+                  <img
+                    src={afterImageUrl}
+                    alt="After-disaster imagery"
+                    className="w-full h-auto block"
+                  />
                   <div
                     className="absolute inset-0 overflow-hidden"
-                    style={{clipPath: `inset(0 ${100 - swipePct}% 0 0)`}}
+                    style={{ clipPath: `inset(0 ${100 - swipePct}% 0 0)` }}
                   >
-                    <img src={beforeImageUrl} alt="Before-disaster baseline imagery" className="w-full h-auto block" />
+                    <img
+                      src={beforeImageUrl}
+                      alt="Before-disaster baseline imagery"
+                      className="w-full h-auto block"
+                    />
                   </div>
 
                   {/* BEFORE / AFTER Corner Stamps */}
@@ -511,7 +531,7 @@ export default function ChangeDetectionPage() {
                   {/* Swipe Divider Line + Handle */}
                   <div
                     className="absolute top-0 bottom-0 w-0.5 bg-[var(--atlas-surface)] shadow-[var(--atlas-shadow-sm)]"
-                    style={{left: `${swipePct}%`}}
+                    style={{ left: `${swipePct}%` }}
                     aria-hidden="true"
                   >
                     <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-2 rounded-full bg-[var(--atlas-surface)] border border-[var(--atlas-rule-strong)] text-[10px] font-mono font-bold text-[var(--atlas-teal)] shadow-[var(--atlas-shadow-md)]">
@@ -523,9 +543,14 @@ export default function ChangeDetectionPage() {
             )}
 
             <div className="space-y-1">
-              <label htmlFor="change-swipe-slider" className="flex justify-between text-xs font-medium">
+              <label
+                htmlFor="change-swipe-slider"
+                className="flex justify-between text-xs font-medium"
+              >
                 <span>Before / After Swipe Comparison</span>
-                <span className="font-mono tabular-nums">{swipePct}% Before / {100 - swipePct}% After</span>
+                <span className="font-mono tabular-nums">
+                  {swipePct}% Before / {100 - swipePct}% After
+                </span>
               </label>
               <input
                 id="change-swipe-slider"
@@ -541,7 +566,9 @@ export default function ChangeDetectionPage() {
 
           {/* Controls */}
           <section className="atlas-panel p-5 space-y-5">
-            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Worker &amp; Filter Controls</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              Worker &amp; Filter Controls
+            </h2>
 
             <div className="space-y-1.5">
               <label htmlFor="chg-sens" className="flex justify-between text-xs font-medium">
@@ -604,8 +631,13 @@ export default function ChangeDetectionPage() {
             </label>
 
             <div className="pt-3 border-t border-[var(--atlas-rule)] text-xs font-mono text-[var(--atlas-muted)] space-y-1">
-              <p>GSD: {gsdMetersPerPixel ? `${gsdMetersPerPixel} m/px` : 'Unknown (m² disabled)'}</p>
-              <p>Status: {computing ? 'Worker processing...' : `${changeRegions.length} regions clustered`}</p>
+              <p>
+                GSD: {gsdMetersPerPixel ? `${gsdMetersPerPixel} m/px` : 'Unknown (m² disabled)'}
+              </p>
+              <p>
+                Status:{' '}
+                {computing ? 'Worker processing...' : `${changeRegions.length} regions clustered`}
+              </p>
             </div>
           </section>
         </div>
@@ -637,7 +669,9 @@ export default function ChangeDetectionPage() {
                   <td className="py-2.5 px-4 font-mono">{reg.id}</td>
                   <td className="py-2.5 px-4 font-medium">{reg.classification}</td>
                   <td className="py-2.5 px-4 font-mono font-semibold uppercase">{reg.severity}</td>
-                  <td className="py-2.5 px-4 text-right font-mono tabular-nums">{reg.pixelCount}</td>
+                  <td className="py-2.5 px-4 text-right font-mono tabular-nums">
+                    {reg.pixelCount}
+                  </td>
                   <td className="py-2.5 px-4 text-right font-mono tabular-nums">
                     {reg.areaSqM !== null ? reg.areaSqM.toFixed(1) : 'Unknown GSD'}
                   </td>

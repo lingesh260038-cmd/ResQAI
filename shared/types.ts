@@ -12,13 +12,7 @@ export type RoadStatus = 'open' | 'flooded' | 'blocked';
 export type FacilityType = 'hospital' | 'shelter' | 'school' | 'bridge' | 'depot';
 
 export type ResourceType =
-  | 'rescue_boat'
-  | 'ambulance'
-  | 'ndrf_team'
-  | 'drone'
-  | 'food_pack'
-  | 'water_unit'
-  | 'medical_kit';
+  'rescue_boat' | 'ambulance' | 'ndrf_team' | 'drone' | 'food_pack' | 'water_unit' | 'medical_kit';
 
 export type DecisionStatus = 'pending' | 'approved' | 'edited' | 'rejected';
 
@@ -51,9 +45,7 @@ export interface CameraIntrinsics {
 }
 
 export type NavicVerificationLabel =
-  | 'NavIC only'
-  | 'Mixed GNSS including NavIC'
-  | 'NavIC use not verified';
+  'NavIC only' | 'Mixed GNSS including NavIC' | 'NavIC use not verified';
 
 export interface NmeaFixRecord {
   index: number;
@@ -153,8 +145,8 @@ export interface PriorityWeights {
 export interface ZoneInfo {
   id: string;
   name: string;
-  polygon: Array<{lat: number; lng: number}>;
-  centroid: {lat: number; lng: number};
+  polygon: Array<{ lat: number; lng: number }>;
+  centroid: { lat: number; lng: number };
   population: number;
   damageScoreRaw: number; // 0..1
   peopleDetectedCount: number;
@@ -216,7 +208,7 @@ export interface AllocationRecommendation {
   zoneId: string;
   zoneName: string;
   routeNodes: string[];
-  routeCoords: Array<{lat: number; lng: number}>;
+  routeCoords: Array<{ lat: number; lng: number }>;
   distanceKm: number | null;
   etaMinutes: number | null;
   speedAssumptionKmh: number;

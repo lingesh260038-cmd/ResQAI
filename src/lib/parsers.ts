@@ -8,7 +8,7 @@ import type {
   TelemetrySample,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {SIMULATED_NAVIC_NMEA_LOG} from './nmea.ts';
+import { SIMULATED_NAVIC_NMEA_LOG } from './nmea.ts';
 
 function splitCsvLine(line: string): string[] {
   const result: string[] = [];
@@ -33,9 +33,9 @@ function splitCsvLine(line: string): string[] {
 /**
  * Parses telemetry CSV or JSON into validated TelemetrySample records.
  */
-export function parseTelemetryText(raw: string): {samples: TelemetrySample[]; error?: string} {
+export function parseTelemetryText(raw: string): { samples: TelemetrySample[]; error?: string } {
   const trimmed = raw.trim();
-  if (!trimmed) return {samples: [], error: 'Telemetry input is empty.'};
+  if (!trimmed) return { samples: [], error: 'Telemetry input is empty.' };
 
   if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
     try {
@@ -53,7 +53,10 @@ export function parseTelemetryText(raw: string): {samples: TelemetrySample[]; er
         const pitchDeg = Number(rec.pitchDeg ?? rec.pitch ?? -90);
         const rollDeg = Number(rec.rollDeg ?? rec.roll ?? 0);
         if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(heightM)) {
-          return {samples: [], error: 'Invalid numeric coordinate or altitude in telemetry JSON.'};
+          return {
+            samples: [],
+            error: 'Invalid numeric coordinate or altitude in telemetry JSON.',
+          };
         }
         samples.push({
           timestampSec,
@@ -63,18 +66,24 @@ export function parseTelemetryText(raw: string): {samples: TelemetrySample[]; er
           yawDeg,
           pitchDeg,
           rollDeg,
-          groundElevationM: rec.groundElevationM !== undefined ? Number(rec.groundElevationM) : undefined,
+          groundElevationM:
+            rec.groundElevationM !== undefined ? Number(rec.groundElevationM) : undefined,
         });
       }
-      return samples.length > 0 ? {samples} : {samples: [], error: 'No valid telemetry entries found.'};
+      return samples.length > 0
+        ? { samples }
+        : { samples: [], error: 'No valid telemetry entries found.' };
     } catch {
-      return {samples: [], error: 'Malformed JSON in telemetry file.'};
+      return { samples: [], error: 'Malformed JSON in telemetry file.' };
     }
   }
 
   const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length < 2) {
-    return {samples: [], error: 'Telemetry CSV must contain a header row and at least one data row.'};
+    return {
+      samples: [],
+      error: 'Telemetry CSV must contain a header row and at least one data row.',
+    };
   }
   const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
   const idx = (names: string[]) => headers.findIndex((h) => names.includes(h));
@@ -102,7 +111,7 @@ export function parseTelemetryText(raw: string): {samples: TelemetrySample[]; er
     const lon = Number(cols[lonIdx]);
     const heightM = Number(cols[hIdx]);
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || !Number.isFinite(heightM)) {
-      return {samples: [], error: `Invalid numeric value on CSV row ${r + 1}.`};
+      return { samples: [], error: `Invalid numeric value on CSV row ${r + 1}.` };
     }
     samples.push({
       timestampSec: tIdx >= 0 ? Number(cols[tIdx]) || 0 : r - 1,
@@ -115,13 +124,16 @@ export function parseTelemetryText(raw: string): {samples: TelemetrySample[]; er
       groundElevationM: elevIdx >= 0 && cols[elevIdx] !== '' ? Number(cols[elevIdx]) : undefined,
     });
   }
-  return {samples};
+  return { samples };
 }
 
 /**
  * Parses camera intrinsics JSON.
  */
-export function parseIntrinsicsJson(raw: string): {intrinsics?: CameraIntrinsics; error?: string} {
+export function parseIntrinsicsJson(raw: string): {
+  intrinsics?: CameraIntrinsics;
+  error?: string;
+} {
   try {
     const obj = JSON.parse(raw) as Record<string, unknown>;
     const fx = Number(obj.fx);
@@ -142,7 +154,10 @@ export function parseIntrinsicsJson(raw: string): {intrinsics?: CameraIntrinsics
       calibrationWidth <= 0 ||
       calibrationHeight <= 0
     ) {
-      return {error: 'Intrinsics must specify positive fx, fy, cx, cy, calibrationWidth, calibrationHeight.'};
+      return {
+        error:
+          'Intrinsics must specify positive fx, fy, cx, cy, calibrationWidth, calibrationHeight.',
+      };
     }
     return {
       intrinsics: {
@@ -159,17 +174,23 @@ export function parseIntrinsicsJson(raw: string): {intrinsics?: CameraIntrinsics
       },
     };
   } catch {
-    return {error: 'Invalid JSON syntax in camera intrinsics.'};
+    return { error: 'Invalid JSON syntax in camera intrinsics.' };
   }
 }
 
 /**
  * Parses Ground Truth CSV (`id,true_lat,true_lon`).
  */
-export function parseGroundTruthCsv(raw: string): {points: GroundTruthPoint[]; error?: string} {
-  const lines = raw.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
+export function parseGroundTruthCsv(raw: string): { points: GroundTruthPoint[]; error?: string } {
+  const lines = raw
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim().length > 0);
   if (lines.length < 2) {
-    return {points: [], error: 'Ground truth CSV must have a header (id,true_lat,true_lon) and rows.'};
+    return {
+      points: [],
+      error: 'Ground truth CSV must have a header (id,true_lat,true_lon) and rows.',
+    };
   }
   const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
   const idIdx = headers.indexOf('id');
@@ -177,7 +198,7 @@ export function parseGroundTruthCsv(raw: string): {points: GroundTruthPoint[]; e
   const lonIdx = headers.findIndex((h) => h === 'true_lon' || h === 'lon' || h === 'lng');
 
   if (idIdx === -1 || latIdx === -1 || lonIdx === -1) {
-    return {points: [], error: 'Ground truth CSV must include columns: id, true_lat, true_lon.'};
+    return { points: [], error: 'Ground truth CSV must include columns: id, true_lat, true_lon.' };
   }
 
   const points: GroundTruthPoint[] = [];
@@ -187,11 +208,11 @@ export function parseGroundTruthCsv(raw: string): {points: GroundTruthPoint[]; e
     const trueLat = Number(cols[latIdx]);
     const trueLon = Number(cols[lonIdx]);
     if (!id || !Number.isFinite(trueLat) || !Number.isFinite(trueLon)) {
-      return {points: [], error: `Invalid ground truth row at line ${i + 1}.`};
+      return { points: [], error: `Invalid ground truth row at line ${i + 1}.` };
     }
-    points.push({id, trueLat, trueLon});
+    points.push({ id, trueLat, trueLon });
   }
-  return {points};
+  return { points };
 }
 
 /**
@@ -207,12 +228,17 @@ export function parseNetworkGeoJson(raw: string): {
     const parsed = JSON.parse(raw) as {
       type?: string;
       features?: Array<{
-        geometry?: {type?: string; coordinates?: unknown};
+        geometry?: { type?: string; coordinates?: unknown };
         properties?: Record<string, unknown>;
       }>;
     };
     if (parsed.type !== 'FeatureCollection' || !Array.isArray(parsed.features)) {
-      return {facilities: [], nodes: [], edges: [], error: 'GeoJSON must be a FeatureCollection.'};
+      return {
+        facilities: [],
+        nodes: [],
+        edges: [],
+        error: 'GeoJSON must be a FeatureCollection.',
+      };
     }
 
     const facilities: Facility[] = [];
@@ -224,12 +250,16 @@ export function parseNetworkGeoJson(raw: string): {
       const geom = feat.geometry;
       if (!geom) continue;
 
-      if (geom.type === 'Point' && Array.isArray(geom.coordinates) && geom.coordinates.length >= 2) {
+      if (
+        geom.type === 'Point' &&
+        Array.isArray(geom.coordinates) &&
+        geom.coordinates.length >= 2
+      ) {
         const lng = Number(geom.coordinates[0]);
         const lat = Number(geom.coordinates[1]);
         const id = String(props.id ?? `FAC-${facilities.length + 1}`);
         const nodeId = String(props.nodeId ?? `N-${id}`);
-        nodesMap.set(nodeId, {id: nodeId, name: String(props.name ?? id), lat, lng});
+        nodesMap.set(nodeId, { id: nodeId, name: String(props.name ?? id), lat, lng });
         facilities.push({
           id,
           name: String(props.name ?? 'Facility'),
@@ -251,10 +281,15 @@ export function parseNetworkGeoJson(raw: string): {
         const startCoord = coords[0];
         const endCoord = coords[coords.length - 1];
         if (!nodesMap.has(fromId)) {
-          nodesMap.set(fromId, {id: fromId, name: fromId, lat: startCoord[1], lng: startCoord[0]});
+          nodesMap.set(fromId, {
+            id: fromId,
+            name: fromId,
+            lat: startCoord[1],
+            lng: startCoord[0],
+          });
         }
         if (!nodesMap.has(toId)) {
-          nodesMap.set(toId, {id: toId, name: toId, lat: endCoord[1], lng: endCoord[0]});
+          nodesMap.set(toId, { id: toId, name: toId, lat: endCoord[1], lng: endCoord[0] });
         }
         edges.push({
           id: String(props.id ?? `EDGE-${edges.length + 1}`),
@@ -273,7 +308,7 @@ export function parseNetworkGeoJson(raw: string): {
       edges,
     };
   } catch {
-    return {facilities: [], nodes: [], edges: [], error: 'Malformed GeoJSON file.'};
+    return { facilities: [], nodes: [], edges: [], error: 'Malformed GeoJSON file.' };
   }
 }
 
@@ -282,12 +317,19 @@ export function parseNetworkGeoJson(raw: string): {
  */
 export function parseResourcesAndZonesCsv(raw: string): {
   resources: ResourceStock[];
-  zonePopulations: Array<{zoneId: string; population: number}>;
+  zonePopulations: Array<{ zoneId: string; population: number }>;
   error?: string;
 } {
-  const lines = raw.trim().split(/\r?\n/).filter((l) => l.trim().length > 0);
+  const lines = raw
+    .trim()
+    .split(/\r?\n/)
+    .filter((l) => l.trim().length > 0);
   if (lines.length < 2) {
-    return {resources: [], zonePopulations: [], error: 'CSV requires a header row and data rows.'};
+    return {
+      resources: [],
+      zonePopulations: [],
+      error: 'CSV requires a header row and data rows.',
+    };
   }
   const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
   const kindIdx = headers.indexOf('kind');
@@ -297,11 +339,15 @@ export function parseResourcesAndZonesCsv(raw: string): {
   const qtyIdx = headers.indexOf('quantity');
 
   if (kindIdx === -1 || idIdx === -1 || qtyIdx === -1) {
-    return {resources: [], zonePopulations: [], error: 'CSV requires columns: kind, id, name, type, quantity.'};
+    return {
+      resources: [],
+      zonePopulations: [],
+      error: 'CSV requires columns: kind, id, name, type, quantity.',
+    };
   }
 
   const resources: ResourceStock[] = [];
-  const zonePopulations: Array<{zoneId: string; population: number}> = [];
+  const zonePopulations: Array<{ zoneId: string; population: number }> = [];
 
   for (let i = 1; i < lines.length; i++) {
     const cols = splitCsvLine(lines[i]);
@@ -309,10 +355,10 @@ export function parseResourcesAndZonesCsv(raw: string): {
     const id = cols[idIdx] ?? '';
     const qty = Number(cols[qtyIdx]);
     if (!id || !Number.isFinite(qty) || qty < 0) {
-      return {resources: [], zonePopulations: [], error: `Invalid quantity on row ${i + 1}.`};
+      return { resources: [], zonePopulations: [], error: `Invalid quantity on row ${i + 1}.` };
     }
     if (kind === 'zone_population') {
-      zonePopulations.push({zoneId: id, population: qty});
+      zonePopulations.push({ zoneId: id, population: qty });
     } else if (kind === 'resource') {
       const rType = (cols[typeIdx] ?? 'ndrf_team') as ResourceStock['type'];
       const isAmbulance = rType === 'ambulance';
@@ -329,7 +375,7 @@ export function parseResourcesAndZonesCsv(raw: string): {
       });
     }
   }
-  return {resources, zonePopulations};
+  return { resources, zonePopulations };
 }
 
 /**
@@ -364,7 +410,7 @@ export const SAMPLE_TEMPLATES = {
       features: [
         {
           type: 'Feature',
-          geometry: {type: 'Point', coordinates: [80.2295, 13.0191]},
+          geometry: { type: 'Point', coordinates: [80.2295, 13.0191] },
           properties: {
             id: 'FAC-HOSP-1',
             name: 'Kaveri Trauma Hospital',
@@ -416,8 +462,8 @@ export const SAMPLE_TEMPLATES = {
 
 export function applyZonePopulations(
   zones: ZoneInfo[],
-  updates: Array<{zoneId: string; population: number}>,
+  updates: Array<{ zoneId: string; population: number }>,
 ): ZoneInfo[] {
   const map = new Map(updates.map((u) => [u.zoneId, u.population]));
-  return zones.map((z) => (map.has(z.id) ? {...z, population: map.get(z.id)!} : z));
+  return zones.map((z) => (map.has(z.id) ? { ...z, population: map.get(z.id)! } : z));
 }

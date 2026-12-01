@@ -1,4 +1,4 @@
-import type {RoadEdge, RoadNode} from '../../shared/types.ts';
+import type { RoadEdge, RoadNode } from '../../shared/types.ts';
 
 export interface RouteOptions {
   allowFlooded: boolean;
@@ -8,7 +8,7 @@ export interface RouteOptions {
 export interface RouteResult {
   reachable: boolean;
   routeNodes: string[];
-  routeCoords: Array<{lat: number; lng: number}>;
+  routeCoords: Array<{ lat: number; lng: number }>;
   distanceKm: number | null;
   etaMinutes: number | null;
   speedAssumptionKmh: number;
@@ -52,7 +52,7 @@ export function computeShortestRoute(
     return {
       reachable: true,
       routeNodes: [startNodeId],
-      routeCoords: [{lat: startNode.lat, lng: startNode.lng}],
+      routeCoords: [{ lat: startNode.lat, lng: startNode.lng }],
       distanceKm: 0,
       etaMinutes: 0,
       speedAssumptionKmh: options.speedKmh,
@@ -61,7 +61,7 @@ export function computeShortestRoute(
     };
   }
 
-  const adj = new Map<string, Array<{to: string; weight: number; edge: RoadEdge}>>();
+  const adj = new Map<string, Array<{ to: string; weight: number; edge: RoadEdge }>>();
   for (const n of nodes) {
     adj.set(n.id, []);
   }
@@ -71,13 +71,13 @@ export function computeShortestRoute(
     if (edge.status === 'flooded' && !options.allowFlooded) continue;
     // Slightly penalize flooded edges for watercraft/boats vs dry roads so dry paths are preferred when equal
     const effectiveWeight = edge.status === 'flooded' ? edge.distanceKm * 1.15 : edge.distanceKm;
-    adj.get(edge.from)?.push({to: edge.to, weight: effectiveWeight, edge});
-    adj.get(edge.to)?.push({to: edge.from, weight: effectiveWeight, edge});
+    adj.get(edge.from)?.push({ to: edge.to, weight: effectiveWeight, edge });
+    adj.get(edge.to)?.push({ to: edge.from, weight: effectiveWeight, edge });
   }
 
   const dist = new Map<string, number>();
   const actualDist = new Map<string, number>();
-  const prev = new Map<string, {nodeId: string; edge: RoadEdge} | null>();
+  const prev = new Map<string, { nodeId: string; edge: RoadEdge } | null>();
   const visited = new Set<string>();
 
   for (const n of nodes) {
@@ -116,11 +116,8 @@ export function computeShortestRoute(
       const alt = bestDist + neighbor.weight;
       if (alt < (dist.get(neighbor.to) ?? Number.POSITIVE_INFINITY)) {
         dist.set(neighbor.to, alt);
-        actualDist.set(
-          neighbor.to,
-          (actualDist.get(currentId) ?? 0) + neighbor.edge.distanceKm,
-        );
-        prev.set(neighbor.to, {nodeId: currentId, edge: neighbor.edge});
+        actualDist.set(neighbor.to, (actualDist.get(currentId) ?? 0) + neighbor.edge.distanceKm);
+        prev.set(neighbor.to, { nodeId: currentId, edge: neighbor.edge });
       }
     }
   }
@@ -146,7 +143,7 @@ export function computeShortestRoute(
   let curr: string | null = endNodeId;
   while (curr !== null) {
     routeNodes.unshift(curr);
-    const prevEntry: {nodeId: string; edge: RoadEdge} | null = prev.get(curr) ?? null;
+    const prevEntry: { nodeId: string; edge: RoadEdge } | null = prev.get(curr) ?? null;
     if (prevEntry?.edge.status === 'flooded') {
       usedFloodedEdge = true;
     }
@@ -156,7 +153,7 @@ export function computeShortestRoute(
   const routeCoords = routeNodes
     .map((id) => nodeMap.get(id))
     .filter((n): n is RoadNode => n !== undefined)
-    .map((n) => ({lat: n.lat, lng: n.lng}));
+    .map((n) => ({ lat: n.lat, lng: n.lng }));
 
   const safeSpeed = options.speedKmh > 0 ? options.speedKmh : 20;
   const effectiveSpeed = usedFloodedEdge ? safeSpeed * 0.75 : safeSpeed;

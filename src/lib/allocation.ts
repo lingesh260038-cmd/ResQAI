@@ -6,7 +6,7 @@ import type {
   UnmetNeed,
   ZoneInfo,
 } from '../../shared/types.ts';
-import {computeShortestRoute} from './routing.ts';
+import { computeShortestRoute } from './routing.ts';
 
 export interface AllocationPlanResult {
   recommendations: AllocationRecommendation[];
@@ -107,7 +107,8 @@ export function allocateResources(
 
       // Supplies without flood capability can still ride with boats if a flood-capable rescue unit reached the zone
       const canDeliver =
-        route.reachable && (!supply.requiresPassableRoad || !route.usedFloodedEdge || zoneServedCount > 0);
+        route.reachable &&
+        (!supply.requiresPassableRoad || !route.usedFloodedEdge || zoneServedCount > 0);
 
       if (!canDeliver) continue;
 
@@ -141,21 +142,22 @@ export function allocateResources(
         edges,
         resources[0]?.homeNodeId ?? zone.nearestNodeId,
         zone.nearestNodeId,
-        {allowFlooded: false, speedKmh: 30},
+        { allowFlooded: false, speedKmh: 30 },
       );
       const boatRouteCheck = computeShortestRoute(
         nodes,
         edges,
         resources[0]?.homeNodeId ?? zone.nearestNodeId,
         zone.nearestNodeId,
-        {allowFlooded: true, speedKmh: 18},
+        { allowFlooded: true, speedKmh: 18 },
       );
 
       let unmetReason = 'No compatible rescue inventory remaining after higher-priority zones.';
       if (!boatRouteCheck.reachable) {
         unmetReason = 'No route exists: all connecting road corridors are blocked.';
       } else if (zone.floodedAccessOnly && !dryRouteCheck.reachable) {
-        unmetReason = 'Flooded access only and rescue boat inventory is exhausted; ambulances cannot cross flooded roads.';
+        unmetReason =
+          'Flooded access only and rescue boat inventory is exhausted; ambulances cannot cross flooded roads.';
       }
 
       unmetNeeds.push({

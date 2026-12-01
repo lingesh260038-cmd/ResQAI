@@ -8,12 +8,12 @@ import {
   Waves,
   XCircle,
 } from 'lucide-react';
-import type {DamageLevel, DataSourceLabel, RoadStatus} from '../../shared/types.ts';
+import type { DamageLevel, DataSourceLabel, RoadStatus } from '../../shared/types.ts';
 
 /**
  * Displays data provenance cleanly as unboxed typographic metadata (no pill capsules).
  */
-export function SourceTag({source}: {source: DataSourceLabel}) {
+export function SourceTag({ source }: { source: DataSourceLabel }) {
   const toneClass =
     source === 'LIVE AI'
       ? 'text-[var(--atlas-teal)]'
@@ -33,7 +33,7 @@ export function SourceTag({source}: {source: DataSourceLabel}) {
 /**
  * Displays damage severity using color + icon + explicit text label (WCAG non-color cue).
  */
-export function DamageSeverityIndicator({level}: {level: DamageLevel}) {
+export function DamageSeverityIndicator({ level }: { level: DamageLevel }) {
   switch (level) {
     case 'destroyed':
       return (
@@ -76,7 +76,7 @@ export function DamageSeverityIndicator({level}: {level: DamageLevel}) {
 /**
  * Displays road corridor status using color + icon + text label.
  */
-export function RoadStatusIndicator({status}: {status: RoadStatus}) {
+export function RoadStatusIndicator({ status }: { status: RoadStatus }) {
   if (status === 'open') {
     return (
       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--atlas-safe)]">

@@ -1,7 +1,7 @@
-import type {NextFunction, Request, Response} from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
-import {getServerConfig} from '../config.ts';
+import { getServerConfig } from '../config.ts';
 
 /**
  * Builds strict Content Security Policy directives.
@@ -10,11 +10,7 @@ import {getServerConfig} from '../config.ts';
  */
 export function buildCspDirectives(bhuvanWmsOrigin: string | null): Record<string, string[]> {
   const imgSrc = ["'self'", 'data:', 'blob:'];
-  const connectSrc = [
-    "'self'",
-    'https://storage.googleapis.com',
-    'blob:',
-  ];
+  const connectSrc = ["'self'", 'https://storage.googleapis.com', 'blob:'];
 
   if (bhuvanWmsOrigin) {
     imgSrc.push(bhuvanWmsOrigin);
@@ -50,7 +46,7 @@ export function buildSecurityHeadersMiddleware() {
       directives: buildCspDirectives(cfg.bhuvanWmsOrigin),
     },
     crossOriginEmbedderPolicy: false,
-    crossOriginResourcePolicy: {policy: 'same-origin'},
+    crossOriginResourcePolicy: { policy: 'same-origin' },
   });
 }
 
@@ -82,7 +78,7 @@ export function enforceSameOrigin(req: Request, res: Response, next: NextFunctio
   }
 
   if (allowedHosts.size === 0) {
-    res.status(403).json({error: 'Cross-origin request rejected.'});
+    res.status(403).json({ error: 'Cross-origin request rejected.' });
     return;
   }
 
@@ -95,7 +91,7 @@ export function enforceSameOrigin(req: Request, res: Response, next: NextFunctio
   } catch {
     // Reject malformed origin header below
   }
-  res.status(403).json({error: 'Cross-origin request rejected.'});
+  res.status(403).json({ error: 'Cross-origin request rejected.' });
 }
 
 /**
@@ -104,35 +100,34 @@ export function enforceSameOrigin(req: Request, res: Response, next: NextFunctio
 export function validateBase64ImagePayload(
   base64Input: string,
   expectedMime: 'image/jpeg' | 'image/png' | 'image/webp',
-): {ok: true; bytes: Buffer; cleanBase64: string} | {ok: false; reason: string} {
+): { ok: true; bytes: Buffer; cleanBase64: string } | { ok: false; reason: string } {
   const cleanBase64 = base64Input.replace(/^data:[^;]+;base64,/, '').trim();
   const bytes = Buffer.from(cleanBase64, 'base64');
 
   if (bytes.length < 16) {
-    return {ok: false, reason: 'Image payload is too small or corrupted.'};
+    return { ok: false, reason: 'Image payload is too small or corrupted.' };
   }
   if (bytes.length > 6 * 1024 * 1024) {
-    return {ok: false, reason: 'Image exceeds the 6 MB memory upload limit.'};
+    return { ok: false, reason: 'Image exceeds the 6 MB memory upload limit.' };
   }
 
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const isPng =
-    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   const isWebp =
     bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
     bytes.subarray(8, 12).toString('ascii') === 'WEBP';
 
   if (expectedMime === 'image/jpeg' && !isJpeg) {
-    return {ok: false, reason: 'File signature does not match JPEG.'};
+    return { ok: false, reason: 'File signature does not match JPEG.' };
   }
   if (expectedMime === 'image/png' && !isPng) {
-    return {ok: false, reason: 'File signature does not match PNG.'};
+    return { ok: false, reason: 'File signature does not match PNG.' };
   }
   if (expectedMime === 'image/webp' && !isWebp) {
-    return {ok: false, reason: 'File signature does not match WebP.'};
+    return { ok: false, reason: 'File signature does not match WebP.' };
   }
 
-  return {ok: true, bytes, cleanBase64};
+  return { ok: true, bytes, cleanBase64 };
 }
 
 /**
@@ -144,7 +139,7 @@ export function createGeneralApiLimiter() {
     max: 120,
     standardHeaders: true,
     legacyHeaders: false,
-    message: {error: 'Too many requests. Please slow down.'},
+    message: { error: 'Too many requests. Please slow down.' },
   });
 }
 
@@ -157,7 +152,7 @@ export function createAiRouteLimiter() {
     max: 25,
     standardHeaders: true,
     legacyHeaders: false,
-    message: {error: 'AI analysis rate limit reached. Please wait a moment and retry.'},
+    message: { error: 'AI analysis rate limit reached. Please wait a moment and retry.' },
   });
 }
 
@@ -170,6 +165,6 @@ export function createAgentRunLimiter() {
     max: 6,
     standardHeaders: true,
     legacyHeaders: false,
-    message: {error: 'Agent pipeline rate limit reached. Please wait before re-running agents.'},
+    message: { error: 'Agent pipeline rate limit reached. Please wait before re-running agents.' },
   });
 }

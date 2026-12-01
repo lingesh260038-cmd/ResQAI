@@ -1,12 +1,12 @@
-import {describe, expect, it} from 'vitest';
-import type {CameraIntrinsics, TelemetrySample} from '../../shared/types.ts';
+import { describe, expect, it } from 'vitest';
+import type { CameraIntrinsics, TelemetrySample } from '../../shared/types.ts';
 import {
   georeferenceNormalizedRay,
   georeferencePixel,
   getDetectionAnchorPixel,
 } from '../../src/lib/georeference.ts';
-import {haversineDistanceM} from '../../src/lib/haversine.ts';
-import {interpolateAngleDeg, interpolateTelemetry} from '../../src/lib/telemetry.ts';
+import { haversineDistanceM } from '../../src/lib/haversine.ts';
+import { interpolateAngleDeg, interpolateTelemetry } from '../../src/lib/telemetry.ts';
 
 const BASE_INTRINSICS: CameraIntrinsics = {
   fx: 1000,
@@ -32,7 +32,7 @@ function makeTelemetry(overrides: Partial<TelemetrySample> = {}): TelemetrySampl
 
 describe('ENU Georeferencing & Telemetry Interpolation', () => {
   it('nadir, centre pixel returns exact drone position', () => {
-    const t = makeTelemetry({pitchDeg: -90, yawDeg: 0, rollDeg: 0, heightM: 100});
+    const t = makeTelemetry({ pitchDeg: -90, yawDeg: 0, rollDeg: 0, heightM: 100 });
     const res = georeferencePixel({
       pixelX: 500,
       pixelY: 500,
@@ -49,7 +49,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('h=100, pitch=-45, yaw=0, centre pixel projects 100 m north', () => {
-    const t = makeTelemetry({heightM: 100, pitchDeg: -45, yawDeg: 0, rollDeg: 0});
+    const t = makeTelemetry({ heightM: 100, pitchDeg: -45, yawDeg: 0, rollDeg: 0 });
     const res = georeferencePixel({
       pixelX: 500,
       pixelY: 500,
@@ -66,7 +66,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('h=100, pitch=-45, yaw=90, centre pixel projects 100 m east', () => {
-    const t = makeTelemetry({heightM: 100, pitchDeg: -45, yawDeg: 90, rollDeg: 0});
+    const t = makeTelemetry({ heightM: 100, pitchDeg: -45, yawDeg: 90, rollDeg: 0 });
     const res = georeferencePixel({
       pixelX: 500,
       pixelY: 500,
@@ -83,7 +83,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('h=100, nadir, xn=0.5, yn=0 projects 50 m east', () => {
-    const t = makeTelemetry({heightM: 100, pitchDeg: -90, yawDeg: 0, rollDeg: 0});
+    const t = makeTelemetry({ heightM: 100, pitchDeg: -90, yawDeg: 0, rollDeg: 0 });
     const res = georeferenceNormalizedRay(0.5, 0, t);
     expect(res.valid).toBe(true);
     expect(res.eastM).toBeCloseTo(50, 3);
@@ -91,7 +91,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('h=100, nadir, xn=0, yn=-0.5 projects 50 m north', () => {
-    const t = makeTelemetry({heightM: 100, pitchDeg: -90, yawDeg: 0, rollDeg: 0});
+    const t = makeTelemetry({ heightM: 100, pitchDeg: -90, yawDeg: 0, rollDeg: 0 });
     const res = georeferenceNormalizedRay(0, -0.5, t);
     expect(res.valid).toBe(true);
     expect(res.eastM).toBeCloseTo(0, 3);
@@ -99,7 +99,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('pitch=0, centre pixel is rejected as horizon ray', () => {
-    const t = makeTelemetry({pitchDeg: 0, yawDeg: 0, rollDeg: 0});
+    const t = makeTelemetry({ pitchDeg: 0, yawDeg: 0, rollDeg: 0 });
     const res = georeferencePixel({
       pixelX: 500,
       pixelY: 500,
@@ -114,7 +114,7 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   });
 
   it('scales intrinsics proportionally when frame size differs from calibration size', () => {
-    const t = makeTelemetry({heightM: 100, pitchDeg: -90});
+    const t = makeTelemetry({ heightM: 100, pitchDeg: -90 });
     // 2000x2000 frame -> scaled cx=1000, fx=2000 -> pixelX=1500 gives xn=0.25 -> 25m east
     const res = georeferencePixel({
       pixelX: 1500,
@@ -142,8 +142,8 @@ describe('ENU Georeferencing & Telemetry Interpolation', () => {
   it('interpolates yaw along shortest angular arc across 0/360 boundary', () => {
     expect(interpolateAngleDeg(350, 10, 0.5)).toBeCloseTo(0, 5);
     const samples: TelemetrySample[] = [
-      makeTelemetry({timestampSec: 0, lat: 13.0, lon: 80.0, yawDeg: 350}),
-      makeTelemetry({timestampSec: 10, lat: 13.1, lon: 80.1, yawDeg: 10}),
+      makeTelemetry({ timestampSec: 0, lat: 13.0, lon: 80.0, yawDeg: 350 }),
+      makeTelemetry({ timestampSec: 10, lat: 13.1, lon: 80.1, yawDeg: 10 }),
     ];
     const mid = interpolateTelemetry(samples, 5)!;
     expect(mid.lat).toBeCloseTo(13.05, 5);

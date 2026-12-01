@@ -1,8 +1,8 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {ChevronLeft, ChevronRight, Pause, Play, RotateCcw} from 'lucide-react';
-import type {PageId} from '../../shared/types.ts';
-import {useMission} from '../context/MissionContext.tsx';
-import type {SurveyMapLayers} from './SurveyMapFrame.tsx';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
+import type { PageId } from '../../shared/types.ts';
+import { useMission } from '../context/MissionContext.tsx';
+import type { SurveyMapLayers } from './SurveyMapFrame.tsx';
 
 interface TimelineStep {
   id: string;
@@ -19,11 +19,13 @@ interface TimelineStep {
 }
 
 interface RescueTimelineProps {
-  onHighlightLayersChange?: (layers: Partial<Record<keyof SurveyMapLayers, boolean>> | null) => void;
+  onHighlightLayersChange?: (
+    layers: Partial<Record<keyof SurveyMapLayers, boolean>> | null,
+  ) => void;
   compact?: boolean;
 }
 
-export function RescueTimeline({onHighlightLayersChange, compact = false}: RescueTimelineProps) {
+export function RescueTimeline({ onHighlightLayersChange, compact = false }: RescueTimelineProps) {
   const {
     scenarioLoaded,
     beforeImageUrl,
@@ -78,7 +80,7 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
           ? `${telemetry.length} telemetry samples · ${nmeaFixes.length} NMEA fixes · ${zones.length} zones`
           : 'Awaiting satellite imagery, telemetry, or NMEA log',
         sourceLabel: nmeaFixes[0]?.source ?? (scenarioLoaded ? 'SIMULATED SAMPLE' : 'COMPUTED'),
-        mapHighlight: {facilities: true, roads: true},
+        mapHighlight: { facilities: true, roads: true },
       },
       {
         id: 'detections',
@@ -97,7 +99,7 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
             ? `${detections.length} tracked object(s) georeferenced in ENU`
             : 'Run MediaPipe detector or load demo stream',
         sourceLabel: detections[0]?.source ?? 'ON-DEVICE',
-        mapHighlight: {detections: true, uncertainty: true},
+        mapHighlight: { detections: true, uncertainty: true },
       },
       {
         id: 'damage',
@@ -113,7 +115,7 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
             ? `${damageItems.length} item(s) inspected (${severeCount} major/destroyed)`
             : 'Awaiting Gemini structural/flood assessment',
         sourceLabel: damageItems[0]?.source ?? 'LIVE AI',
-        mapHighlight: {damage: true, changes: true},
+        mapHighlight: { damage: true, changes: true },
       },
       {
         id: 'priorities',
@@ -123,12 +125,13 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
         page: 'priorities',
         pageLabel: '07 Respond',
         completed: zones.length > 0,
-        timestampDisplay: zones.length > 0 ? 'Step order 04 (timestamp not recorded)' : 'Not ranked',
+        timestampDisplay:
+          zones.length > 0 ? 'Step order 04 (timestamp not recorded)' : 'Not ranked',
         summary: topZone
           ? `Top sector: ${topZone.id} ${topZone.name} (${topZone.priorityScore.toFixed(1)}/100)`
           : 'Awaiting zone scoring',
         sourceLabel: topZone?.source ?? 'COMPUTED',
-        mapHighlight: {zones: true, population: true},
+        mapHighlight: { zones: true, population: true },
       },
       {
         id: 'routes',
@@ -145,7 +148,7 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
             ? `${reachableRoutes.length}/${recommendations.length} shortest-path corridors reachable`
             : 'Awaiting Dijkstra allocation',
         sourceLabel: recommendations[0]?.source ?? 'COMPUTED',
-        mapHighlight: {routes: true, roads: true},
+        mapHighlight: { routes: true, roads: true },
       },
       {
         id: 'approval',
@@ -162,7 +165,7 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
           ? `${decisionLog.length} logged decision(s) — latest ${latestDecision.action.toUpperCase()} (${latestDecision.recommendationId})`
           : 'No Approve / Edit / Reject stamp recorded yet',
         sourceLabel: 'HUMAN-IN-LOOP',
-        mapHighlight: {routes: true, zones: true},
+        mapHighlight: { routes: true, zones: true },
       },
     ];
   }, [
@@ -266,7 +269,11 @@ export function RescueTimeline({onHighlightLayersChange, compact = false}: Rescu
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Timeline playback controls">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Timeline playback controls"
+        >
           <button
             type="button"
             onClick={handleTogglePlay}

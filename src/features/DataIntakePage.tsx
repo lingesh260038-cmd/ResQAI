@@ -1,8 +1,8 @@
-import React, {useState} from 'react';
-import {CheckCircle2, Download, FileWarning, Satellite, Upload} from 'lucide-react';
-import {SourceTag} from '../components/SeverityLabel.tsx';
-import {useMission} from '../context/MissionContext.tsx';
-import {MAX_NMEA_FILE_BYTES, SIMULATED_NAVIC_NMEA_LOG, parseNmeaLog} from '../lib/nmea.ts';
+import React, { useState } from 'react';
+import { CheckCircle2, Download, FileWarning, Satellite, Upload } from 'lucide-react';
+import { SourceTag } from '../components/SeverityLabel.tsx';
+import { useMission } from '../context/MissionContext.tsx';
+import { MAX_NMEA_FILE_BYTES, SIMULATED_NAVIC_NMEA_LOG, parseNmeaLog } from '../lib/nmea.ts';
 import {
   SAMPLE_TEMPLATES,
   applyZonePopulations,
@@ -11,10 +11,10 @@ import {
   parseResourcesAndZonesCsv,
   parseTelemetryText,
 } from '../lib/parsers.ts';
-import {scoreZones} from '../lib/scoring.ts';
+import { scoreZones } from '../lib/scoring.ts';
 
 function triggerDownload(filename: string, content: string, mimeType: string) {
-  const blob = new Blob([content], {type: mimeType});
+  const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -83,7 +83,9 @@ export default function DataIntakePage() {
         setErrorMessage(null);
         setIsSimulatedDemo(false);
         onReady(reader.result);
-        setStatusMessage(`Loaded image ${file.name} (${Math.round(file.size / 1024)} KB) in memory.`);
+        setStatusMessage(
+          `Loaded image ${file.name} (${Math.round(file.size / 1024)} KB) in memory.`,
+        );
       }
     };
     reader.readAsDataURL(file);
@@ -100,7 +102,9 @@ export default function DataIntakePage() {
     setIsSimulatedDemo(false);
     const url = URL.createObjectURL(file);
     setUavVideoUrl(url);
-    setStatusMessage(`Loaded UAV video "${file.name}" locally in browser memory (never uploaded to server).`);
+    setStatusMessage(
+      `Loaded UAV video "${file.name}" locally in browser memory (never uploaded to server).`,
+    );
   };
 
   const handleTelemetryFile = async (ev: React.ChangeEvent<HTMLInputElement>) => {
@@ -130,7 +134,9 @@ export default function DataIntakePage() {
     setErrorMessage(null);
     setIsSimulatedDemo(false);
     setIntrinsics(res.intrinsics);
-    setStatusMessage(`Loaded camera intrinsics (${res.intrinsics.calibrationWidth}x${res.intrinsics.calibrationHeight}).`);
+    setStatusMessage(
+      `Loaded camera intrinsics (${res.intrinsics.calibrationWidth}x${res.intrinsics.calibrationHeight}).`,
+    );
   };
 
   const handleGeoJsonFile = async (ev: React.ChangeEvent<HTMLInputElement>) => {
@@ -173,11 +179,7 @@ export default function DataIntakePage() {
     );
   };
 
-  const applyParsedNmeaText = (
-    rawText: string,
-    isSimulated: boolean,
-    explicitDate?: string,
-  ) => {
+  const applyParsedNmeaText = (rawText: string, isSimulated: boolean, explicitDate?: string) => {
     const result = parseNmeaLog(rawText, {
       fallbackDate: explicitDate || nmeaManualDate || undefined,
       sourceLabel: isSimulated ? 'SIMULATED SAMPLE' : 'COMPUTED',
@@ -202,16 +204,12 @@ export default function DataIntakePage() {
         : '';
     const summary = `Parsed ${result.fixes.length} NMEA position fixes (${labelSummary})${checksumNote}.${result.needsDateInput ? ' Date missing from GGA — enter UTC mission date below.' : ''}`;
     setNmeaStatusSummary(summary);
-    setStatusMessage(
-      `${isSimulated ? '[SIMULATED SAMPLE] ' : ''}${summary}`,
-    );
+    setStatusMessage(`${isSimulated ? '[SIMULATED SAMPLE] ' : ''}${summary}`);
 
     if (telemetry.length > 0) {
       const fusion = fuseNmeaPositionIntoTelemetry(result.fixes, telemetry);
       if (fusion.ok) {
-        setStatusMessage(
-          `${isSimulated ? '[SIMULATED SAMPLE] ' : ''}${summary} ${fusion.message}`,
-        );
+        setStatusMessage(`${isSimulated ? '[SIMULATED SAMPLE] ' : ''}${summary} ${fusion.message}`);
       }
     }
   };
@@ -253,7 +251,8 @@ export default function DataIntakePage() {
           Load Imagery, Sensors &amp; Road Data
         </h1>
         <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
-          Upload satellite imagery, UAV video, NavIC/GNSS logs, camera calibration, road networks, and relief stocks. Everything stays grounded in your actual files.
+          Upload satellite imagery, UAV video, NavIC/GNSS logs, camera calibration, road networks,
+          and relief stocks. Everything stays grounded in your actual files.
         </p>
       </div>
 
@@ -263,7 +262,10 @@ export default function DataIntakePage() {
           aria-live="assertive"
           className="rounded-[3px] border border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] px-4 py-3 text-sm text-[var(--atlas-ink)] flex items-center gap-2"
         >
-          <FileWarning className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]" aria-hidden="true" />
+          <FileWarning
+            className="h-4 w-4 shrink-0 text-[var(--atlas-critical)]"
+            aria-hidden="true"
+          />
           <span>{errorMessage}</span>
         </div>
       )}
@@ -281,7 +283,9 @@ export default function DataIntakePage() {
       {/* Imagery Uploads */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="atlas-panel p-5 space-y-3">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Satellite Before-Event Image</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Satellite Before-Event Image
+          </h2>
           <p className="text-xs text-[var(--atlas-muted)]">
             Accepts JPEG, PNG, or WebP up to 6 MB. Used as multi-temporal baseline.
           </p>
@@ -308,7 +312,9 @@ export default function DataIntakePage() {
         </div>
 
         <div className="atlas-panel p-5 space-y-3">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Satellite / UAV After-Event Image</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Satellite / UAV After-Event Image
+          </h2>
           <p className="text-xs text-[var(--atlas-muted)]">
             Accepts JPEG, PNG, or WebP up to 6 MB. Used for Gemini Damage &amp; Change Detection.
           </p>
@@ -335,9 +341,12 @@ export default function DataIntakePage() {
         </div>
 
         <div className="atlas-panel p-5 space-y-3">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">SAR &amp; Hyperspectral Pre-Rendered Preview</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            SAR &amp; Hyperspectral Pre-Rendered Preview
+          </h2>
           <p className="text-xs text-[var(--atlas-muted)]">
-            SAR and hyperspectral imagery are accepted only as pre-rendered preview images (JPEG/PNG/WebP), not raw Level-1 SLC/ENVI cubes.
+            SAR and hyperspectral imagery are accepted only as pre-rendered preview images
+            (JPEG/PNG/WebP), not raw Level-1 SLC/ENVI cubes.
           </p>
           <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
             <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
@@ -366,13 +375,16 @@ export default function DataIntakePage() {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[var(--atlas-ink)]">UAV Video &amp; Ground Resolution</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              UAV Video &amp; Ground Resolution
+            </h2>
             <span className="text-xs font-mono text-[var(--atlas-muted)]">
               {uavVideoUrl ? 'Video Ready (Browser-Local)' : 'No Video'}
             </span>
           </div>
           <p className="text-xs text-[var(--atlas-muted)]">
-            Videos stay strictly inside your browser for on-device MediaPipe detection and are never uploaded to the server.
+            Videos stay strictly inside your browser for on-device MediaPipe detection and are never
+            uploaded to the server.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
@@ -395,7 +407,9 @@ export default function DataIntakePage() {
                 value={gsdMetersPerPixel ?? ''}
                 onChange={(e) => {
                   const val = e.target.value === '' ? null : Number(e.target.value);
-                  setGsdMetersPerPixel(val !== null && Number.isFinite(val) && val > 0 ? val : null);
+                  setGsdMetersPerPixel(
+                    val !== null && Number.isFinite(val) && val > 0 ? val : null,
+                  );
                 }}
                 className="w-24 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-2 py-1.5 font-mono text-xs"
               />
@@ -409,7 +423,11 @@ export default function DataIntakePage() {
             <button
               type="button"
               onClick={() =>
-                triggerDownload('camera_intrinsics_template.json', SAMPLE_TEMPLATES.intrinsicsJson, 'application/json')
+                triggerDownload(
+                  'camera_intrinsics_template.json',
+                  SAMPLE_TEMPLATES.intrinsicsJson,
+                  'application/json',
+                )
               }
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
             >
@@ -421,11 +439,17 @@ export default function DataIntakePage() {
             <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
               <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload Intrinsics JSON</span>
-              <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void handleIntrinsicsFile(e)} />
+              <input
+                type="file"
+                accept=".json,application/json"
+                className="sr-only"
+                onChange={(e) => void handleIntrinsicsFile(e)}
+              />
             </label>
             {intrinsics && (
               <span className="text-xs font-mono text-[var(--atlas-muted)]">
-                fx={intrinsics.fx}, fy={intrinsics.fy}, {intrinsics.calibrationWidth}x{intrinsics.calibrationHeight}
+                fx={intrinsics.fx}, fy={intrinsics.fy}, {intrinsics.calibrationWidth}x
+                {intrinsics.calibrationHeight}
               </span>
             )}
           </div>
@@ -433,10 +457,18 @@ export default function DataIntakePage() {
 
         <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[var(--atlas-ink)]">UAV Telemetry (CSV or JSON)</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              UAV Telemetry (CSV or JSON)
+            </h2>
             <button
               type="button"
-              onClick={() => triggerDownload('uav_telemetry_template.csv', SAMPLE_TEMPLATES.telemetryCsv, 'text/csv')}
+              onClick={() =>
+                triggerDownload(
+                  'uav_telemetry_template.csv',
+                  SAMPLE_TEMPLATES.telemetryCsv,
+                  'text/csv',
+                )
+              }
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
             >
               <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -446,18 +478,29 @@ export default function DataIntakePage() {
           <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
             <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <span>Upload Telemetry CSV/JSON</span>
-            <input type="file" accept=".csv,.json" className="sr-only" onChange={(e) => void handleTelemetryFile(e)} />
+            <input
+              type="file"
+              accept=".csv,.json"
+              className="sr-only"
+              onChange={(e) => void handleTelemetryFile(e)}
+            />
           </label>
         </div>
 
         <div className="atlas-panel p-5 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Roads &amp; Facilities GeoJSON + Resources CSV</h2>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+              Roads &amp; Facilities GeoJSON + Resources CSV
+            </h2>
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() =>
-                  triggerDownload('network_template.geojson', SAMPLE_TEMPLATES.networkGeoJson, 'application/geo+json')
+                  triggerDownload(
+                    'network_template.geojson',
+                    SAMPLE_TEMPLATES.networkGeoJson,
+                    'application/geo+json',
+                  )
                 }
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
               >
@@ -466,7 +509,13 @@ export default function DataIntakePage() {
               </button>
               <button
                 type="button"
-                onClick={() => triggerDownload('resources_template.csv', SAMPLE_TEMPLATES.resourcesCsv, 'text/csv')}
+                onClick={() =>
+                  triggerDownload(
+                    'resources_template.csv',
+                    SAMPLE_TEMPLATES.resourcesCsv,
+                    'text/csv',
+                  )
+                }
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--atlas-teal)] hover:underline min-h-[36px]"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -478,16 +527,27 @@ export default function DataIntakePage() {
             <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
               <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload GeoJSON</span>
-              <input type="file" accept=".geojson,.json" className="sr-only" onChange={(e) => void handleGeoJsonFile(e)} />
+              <input
+                type="file"
+                accept=".geojson,.json"
+                className="sr-only"
+                onChange={(e) => void handleGeoJsonFile(e)}
+              />
             </label>
             <label className="atlas-btn-secondary inline-flex items-center gap-2 px-3 py-2 text-xs font-semibold cursor-pointer min-h-[40px]">
               <Upload className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <span>Upload Resources/Pop CSV</span>
-              <input type="file" accept=".csv" className="sr-only" onChange={(e) => void handleResourcesCsv(e)} />
+              <input
+                type="file"
+                accept=".csv"
+                className="sr-only"
+                onChange={(e) => void handleResourcesCsv(e)}
+              />
             </label>
           </div>
           <p className="text-xs font-mono text-[var(--atlas-muted)]">
-            Active graph: {nodes.length} nodes · {edges.length} edges · {facilities.length} facilities · {resources.length} resource pools
+            Active graph: {nodes.length} nodes · {edges.length} edges · {facilities.length}{' '}
+            facilities · {resources.length} resource pools
           </p>
         </div>
 
@@ -525,7 +585,13 @@ export default function DataIntakePage() {
           </div>
 
           <p className="text-xs text-[var(--atlas-muted)] leading-relaxed">
-            Supports <strong className="text-[var(--atlas-ink)]">NMEA receiver log processing</strong> for GGA, RMC, GSA, and GSV with strict XOR checksum validation, 1 MB / 5,000-line limits, and standard degrees-minutes conversion. A GI satellite-in-view (GSV) message shows visibility only, not fix usage; GN talkers alone are not proof of NavIC. NMEA supplies drone position only — pitch, roll, yaw, and height above ground must come from separate attitude telemetry and are never invented. No live NavIC hardware testing is claimed.
+            Supports{' '}
+            <strong className="text-[var(--atlas-ink)]">NMEA receiver log processing</strong> for
+            GGA, RMC, GSA, and GSV with strict XOR checksum validation, 1 MB / 5,000-line limits,
+            and standard degrees-minutes conversion. A GI satellite-in-view (GSV) message shows
+            visibility only, not fix usage; GN talkers alone are not proof of NavIC. NMEA supplies
+            drone position only — pitch, roll, yaw, and height above ground must come from separate
+            attitude telemetry and are never invented. No live NavIC hardware testing is claimed.
           </p>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -602,9 +668,7 @@ export default function DataIntakePage() {
                 <tbody className="divide-y divide-[var(--atlas-rule)] font-mono tabular-nums">
                   {nmeaFixes.map((fix) => (
                     <tr key={`${fix.index}-${fix.utcTime}`}>
-                      <td className="py-2 px-3">
-                        {fix.utcIso ?? `${fix.utcTime} (date missing)`}
-                      </td>
+                      <td className="py-2 px-3">{fix.utcIso ?? `${fix.utcTime} (date missing)`}</td>
                       <td className="py-2 px-3 text-right">
                         {fix.lat.toFixed(6)}, {fix.lon.toFixed(6)}
                       </td>
@@ -640,11 +704,14 @@ export default function DataIntakePage() {
       {/* Timestamped Telemetry Preview Table */}
       <section className="atlas-panel overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--atlas-rule)]">
-          <h2 className="text-base font-bold text-[var(--atlas-ink)]">Telemetry Preview with Timestamps</h2>
+          <h2 className="text-base font-bold text-[var(--atlas-ink)]">
+            Telemetry Preview with Timestamps
+          </h2>
         </div>
         {telemetry.length === 0 ? (
           <p className="p-5 text-sm text-[var(--atlas-muted)]">
-            No telemetry rows loaded yet. Load the demo scenario or upload a telemetry CSV/JSON file.
+            No telemetry rows loaded yet. Load the demo scenario or upload a telemetry CSV/JSON
+            file.
           </p>
         ) : (
           <div className="overflow-x-auto">

@@ -1,20 +1,20 @@
-import {describe, expect, it} from 'vitest';
-import type {DetectionRecord, RoadEdge, RoadNode} from '../../shared/types.ts';
-import {allocateResources} from '../../src/lib/allocation.ts';
+import { describe, expect, it } from 'vitest';
+import type { DetectionRecord, RoadEdge, RoadNode } from '../../shared/types.ts';
+import { allocateResources } from '../../src/lib/allocation.ts';
 import {
   detectChangeRegionsFromBuffers,
   solveAffineFromThreePoints,
 } from '../../src/lib/changeDetection.ts';
-import {createDemoFloodScenario} from '../../src/lib/demoGenerator.ts';
+import { createDemoFloodScenario } from '../../src/lib/demoGenerator.ts';
 import {
   buildDetectionsCsv,
   buildDetectionsGeoJson,
   sanitizeCsvTextCell,
 } from '../../src/lib/exports.ts';
-import {evaluateAccuracy, haversineDistanceM} from '../../src/lib/haversine.ts';
-import {IoUTracker} from '../../src/lib/iouTracker.ts';
-import {computeShortestRoute} from '../../src/lib/routing.ts';
-import {scoreZones} from '../../src/lib/scoring.ts';
+import { evaluateAccuracy, haversineDistanceM } from '../../src/lib/haversine.ts';
+import { IoUTracker } from '../../src/lib/iouTracker.ts';
+import { computeShortestRoute } from '../../src/lib/routing.ts';
+import { scoreZones } from '../../src/lib/scoring.ts';
 
 describe('Haversine & Accuracy Metrics', () => {
   it('computes mean, median, RMSE, p95 and PASS against 10m threshold', () => {
@@ -49,8 +49,8 @@ describe('Haversine & Accuracy Metrics', () => {
       },
     ];
     const gt = [
-      {id: 'D1', trueLat: 13.0 + 4 / 111132, trueLon: 80.0},
-      {id: 'D2', trueLat: 13.001 + 6 / 111132, trueLon: 80.001},
+      { id: 'D1', trueLat: 13.0 + 4 / 111132, trueLon: 80.0 },
+      { id: 'D2', trueLat: 13.001 + 6 / 111132, trueLon: 80.001 },
     ];
     const res = evaluateAccuracy(preds, gt, 10);
     expect(res.matchedCount).toBe(2);
@@ -72,7 +72,10 @@ describe('Zone Scoring, Dijkstra Routing & Resource Allocation', () => {
     const plan = allocateResources(scored, demo.resources, demo.nodes, demo.edges);
     const assignedByRes = new Map<string, number>();
     for (const rec of plan.recommendations) {
-      assignedByRes.set(rec.resourceId, (assignedByRes.get(rec.resourceId) ?? 0) + rec.unitsAssigned);
+      assignedByRes.set(
+        rec.resourceId,
+        (assignedByRes.get(rec.resourceId) ?? 0) + rec.unitsAssigned,
+      );
       // Ambulances must never use flooded edges
       if (rec.resourceType === 'ambulance') {
         expect(rec.reason).not.toContain('Flood-capable');
@@ -85,13 +88,13 @@ describe('Zone Scoring, Dijkstra Routing & Resource Allocation', () => {
 
   it('excludes blocked edges in Dijkstra routing and detects unreachable nodes', () => {
     const nodes: RoadNode[] = [
-      {id: 'A', name: 'A', lat: 13.0, lng: 80.0},
-      {id: 'B', name: 'B', lat: 13.01, lng: 80.0},
-      {id: 'C', name: 'C', lat: 13.02, lng: 80.0},
+      { id: 'A', name: 'A', lat: 13.0, lng: 80.0 },
+      { id: 'B', name: 'B', lat: 13.01, lng: 80.0 },
+      { id: 'C', name: 'C', lat: 13.02, lng: 80.0 },
     ];
     const edges: RoadEdge[] = [
-      {id: 'E1', name: 'A-B', from: 'A', to: 'B', distanceKm: 1.0, status: 'blocked'},
-      {id: 'E2', name: 'B-C', from: 'B', to: 'C', distanceKm: 1.0, status: 'flooded'},
+      { id: 'E1', name: 'A-B', from: 'A', to: 'B', distanceKm: 1.0, status: 'blocked' },
+      { id: 'E2', name: 'B-C', from: 'B', to: 'C', distanceKm: 1.0, status: 'flooded' },
     ];
     const blocked = computeShortestRoute(nodes, edges, 'A', 'B', {
       allowFlooded: true,
@@ -118,14 +121,14 @@ describe('Change Detection, IoU Tracking & Safe Exports', () => {
   it('solves 3-point affine transform and detects connected change blocks', () => {
     const affine = solveAffineFromThreePoints(
       [
-        {x: 10, y: 10},
-        {x: 100, y: 10},
-        {x: 10, y: 100},
+        { x: 10, y: 10 },
+        { x: 100, y: 10 },
+        { x: 10, y: 100 },
       ],
       [
-        {x: 15, y: 12},
-        {x: 105, y: 12},
-        {x: 15, y: 102},
+        { x: 15, y: 12 },
+        { x: 105, y: 12 },
+        { x: 15, y: 102 },
       ],
     );
     expect(affine.c).toBeCloseTo(-5, 3);
@@ -158,12 +161,12 @@ describe('Change Detection, IoU Tracking & Safe Exports', () => {
   it('tracks overlapping boxes across frames with one trackId', () => {
     const tracker = new IoUTracker(0.3, 10);
     const f1 = tracker.update(
-      [{className: 'person', confidence: 0.9, bbox: [100, 100, 200, 200]}],
+      [{ className: 'person', confidence: 0.9, bbox: [100, 100, 200, 200] }],
       1,
       0.1,
     );
     const f2 = tracker.update(
-      [{className: 'person', confidence: 0.88, bbox: [105, 108, 205, 208]}],
+      [{ className: 'person', confidence: 0.88, bbox: [105, 108, 205, 208] }],
       2,
       0.2,
     );

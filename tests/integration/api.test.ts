@@ -1,19 +1,22 @@
-import {execFileSync, spawn} from 'child_process';
+import { execFileSync, spawn } from 'child_process';
 import fs from 'fs';
 import net from 'net';
 import path from 'path';
 import request from 'supertest';
-import {afterEach, describe, expect, it, vi} from 'vitest';
-import {MAX_GEMINI_CALLS_PER_AGENT_RUN, runAgentPipeline} from '../../server/agents/orchestrator.ts';
-import {createApp} from '../../server/app.ts';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  MAX_GEMINI_CALLS_PER_AGENT_RUN,
+  runAgentPipeline,
+} from '../../server/agents/orchestrator.ts';
+import { createApp } from '../../server/app.ts';
 import {
   DEFAULT_GEMINI_MODEL,
   getServerConfig,
   validateBhuvanWmsConfig,
 } from '../../server/config.ts';
-import {CACHE_TTL_MS, geminiService} from '../../server/geminiClient.ts';
-import {buildCspDirectives} from '../../server/middleware/security.ts';
-import {createDemoFloodScenario} from '../../src/lib/demoGenerator.ts';
+import { CACHE_TTL_MS, geminiService } from '../../server/geminiClient.ts';
+import { buildCspDirectives } from '../../server/middleware/security.ts';
+import { createDemoFloodScenario } from '../../src/lib/demoGenerator.ts';
 
 function createValid1x1PngBase64(extraTrailerByte?: number): string {
   // Minimal valid 1x1 transparent PNG signature + chunks + optional trailing comment padding
@@ -40,7 +43,7 @@ async function getFreePort(): Promise<number> {
         reject(new Error('Could not bind ephemeral port'));
         return;
       }
-      const {port} = addr;
+      const { port } = addr;
       srv.close(() => resolve(port));
     });
     srv.on('error', reject);
@@ -72,9 +75,9 @@ describe('Express API Integration Tests', () => {
     expect(
       validateBhuvanWmsConfig('http://bhuvan-vec1.nrsc.gov.in/bhuvan/wms', 'india3').configured,
     ).toBe(false);
-    expect(
-      validateBhuvanWmsConfig('https://evil.example.com/wms', 'layer1').configured,
-    ).toBe(false);
+    expect(validateBhuvanWmsConfig('https://evil.example.com/wms', 'layer1').configured).toBe(
+      false,
+    );
 
     // Accept official HTTPS NRSC/ISRO Bhuvan URL + layer
     process.env.BHUVAN_WMS_URL = 'https://bhuvan-vec1.nrsc.gov.in/bhuvan/wms';
@@ -98,17 +101,19 @@ describe('Express API Integration Tests', () => {
 
   it('POST /api/damage/assess rejects invalid schema and bad image magic bytes', async () => {
     const app = createApp();
-    const badSchema = await request(app).post('/api/damage/assess').send({foo: 'bar'});
+    const badSchema = await request(app).post('/api/damage/assess').send({ foo: 'bar' });
     expect(badSchema.status).toBe(400);
 
     // SVG text pretending to be PNG
     const fakePngBase64 = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>').toString(
       'base64',
     );
-    const badSig = await request(app).post('/api/damage/assess').send({
-      imageBase64: `data:image/png;base64,${fakePngBase64}`,
-      mimeType: 'image/png',
-    });
+    const badSig = await request(app)
+      .post('/api/damage/assess')
+      .send({
+        imageBase64: `data:image/png;base64,${fakePngBase64}`,
+        mimeType: 'image/png',
+      });
     expect(badSig.status).toBe(400);
     expect(badSig.body.error).toContain('signature');
   });
@@ -129,7 +134,7 @@ describe('Express API Integration Tests', () => {
       }),
     });
     vi.spyOn(geminiService, 'getClient').mockReturnValue({
-      models: {generateContent: mockGenerateContent},
+      models: { generateContent: mockGenerateContent },
     } as never);
 
     const app = createApp();
@@ -211,14 +216,20 @@ describe('Express API Integration Tests', () => {
       // Agent 1 Round 1: calls scoreZones tool
       .mockResolvedValueOnce({
         text: '',
-        functionCalls: [{id: 'call-1', name: 'scoreZones', args: {}}],
-        candidates: [{content: {role: 'model', parts: [{text: 'calling scoreZones'}]}}],
+        functionCalls: [{ id: 'call-1', name: 'scoreZones', args: {} }],
+        candidates: [{ content: { role: 'model', parts: [{ text: 'calling scoreZones' }] } }],
       })
       // Agent 1 Round 2: schema-valid JSON output
-      .mockResolvedValueOnce(agentOk('Catalogued UAV detections near Zone A.', ['DET-001', 'ZONE-A']))
+      .mockResolvedValueOnce(
+        agentOk('Catalogued UAV detections near Zone A.', ['DET-001', 'ZONE-A']),
+      )
       // Agent 2-5 JSON outputs
-      .mockResolvedValueOnce(agentOk('Bridge deck destroyed on River Crossing.', ['DMG-001', 'ZONE-A']))
-      .mockResolvedValueOnce(agentOk('Corridor E-4 flooded; hospital access assessed.', ['FAC-001', 'E-4']))
+      .mockResolvedValueOnce(
+        agentOk('Bridge deck destroyed on River Crossing.', ['DMG-001', 'ZONE-A']),
+      )
+      .mockResolvedValueOnce(
+        agentOk('Corridor E-4 flooded; hospital access assessed.', ['FAC-001', 'E-4']),
+      )
       .mockResolvedValueOnce(agentOk('Zone A ranked #1 priority.', ['ZONE-A']))
       .mockResolvedValueOnce(agentOk('Rescue boats dispatched to Zone A.', ['RES-BOAT', 'ZONE-A']))
       // Agent 6 Verification Critic JSON output
@@ -232,7 +243,7 @@ describe('Express API Integration Tests', () => {
       });
 
     vi.spyOn(geminiService, 'getClient').mockReturnValue({
-      models: {generateContent: mockGenerateContent},
+      models: { generateContent: mockGenerateContent },
     } as never);
 
     const app = createApp();
@@ -282,7 +293,7 @@ describe('Express API Integration Tests', () => {
     expect(res.body.criticVerified).toBe(true);
     expect(res.body.trace).toHaveLength(6);
     expect(
-      res.body.trace.some((t: {toolCalls?: Array<{toolName: string}>}) =>
+      res.body.trace.some((t: { toolCalls?: Array<{ toolName: string }> }) =>
         t.toolCalls?.some((tc) => tc.toolName === 'scoreZones'),
       ),
     ).toBe(true);
@@ -394,7 +405,7 @@ describe('Express API Integration Tests', () => {
     expect(malformed.headers['content-type']).toMatch(/application\/json/);
     expect(malformed.body.error).toMatch(/malformed json/i);
 
-    const oversizedPayload = JSON.stringify({pad: 'x'.repeat(7_500_000)});
+    const oversizedPayload = JSON.stringify({ pad: 'x'.repeat(7_500_000) });
     const tooLarge = await request(app)
       .post('/api/damage/assess')
       .set('Content-Type', 'application/json')
@@ -420,7 +431,7 @@ describe('Express API Integration Tests', () => {
 
     const mockGenerateContent = vi.fn();
     vi.spyOn(geminiService, 'getClient').mockReturnValue({
-      models: {generateContent: mockGenerateContent},
+      models: { generateContent: mockGenerateContent },
     } as never);
 
     const lowConnRes = await request(app).post('/api/damage/assess').send({
@@ -446,7 +457,7 @@ describe('Express API Integration Tests', () => {
       }),
     });
     vi.spyOn(geminiService, 'getClient').mockReturnValue({
-      models: {generateContent: mockGenerateContent},
+      models: { generateContent: mockGenerateContent },
     } as never);
 
     const app = createApp();
@@ -502,7 +513,7 @@ describe('Express API Integration Tests', () => {
     const retried = await geminiService.withTimeoutAndRetry('test_retry', async () => {
       transientCalls += 1;
       if (transientCalls === 1) {
-        throw Object.assign(new Error('Service unavailable'), {status: 503});
+        throw Object.assign(new Error('Service unavailable'), { status: 503 });
       }
       return 'ok';
     });
@@ -515,7 +526,7 @@ describe('Express API Integration Tests', () => {
     await expect(
       geminiService.withTimeoutAndRetry('test_429', async () => {
         calls429 += 1;
-        throw Object.assign(new Error('RESOURCE_EXHAUSTED'), {status: 429});
+        throw Object.assign(new Error('RESOURCE_EXHAUSTED'), { status: 429 });
       }),
     ).rejects.toThrow();
     expect(calls429).toBe(1);
@@ -524,7 +535,7 @@ describe('Express API Integration Tests', () => {
     await expect(
       geminiService.withTimeoutAndRetry('test_400', async () => {
         calls400 += 1;
-        throw Object.assign(new Error('INVALID_ARGUMENT'), {status: 400});
+        throw Object.assign(new Error('INVALID_ARGUMENT'), { status: 400 });
       }),
     ).rejects.toThrow();
     expect(calls400).toBe(1);
@@ -541,7 +552,7 @@ describe('Express API Integration Tests', () => {
               reject(new Error('aborted'));
             });
           }),
-        {timeoutMs: 25, maxAttempts: 1},
+        { timeoutMs: 25, maxAttempts: 1 },
       ),
     ).rejects.toThrow('GEMINI_TIMEOUT');
     expect(observedAborted).toBe(true);
@@ -550,11 +561,11 @@ describe('Express API Integration Tests', () => {
     const demo = createDemoFloodScenario();
     const infiniteToolCalls = vi.fn().mockResolvedValue({
       text: '',
-      functionCalls: [{id: 'c1', name: 'scoreZones', args: {}}],
-      candidates: [{content: {role: 'model', parts: [{text: 'loop'}]}}],
+      functionCalls: [{ id: 'c1', name: 'scoreZones', args: {} }],
+      candidates: [{ content: { role: 'model', parts: [{ text: 'loop' }] } }],
     });
     vi.spyOn(geminiService, 'getClient').mockReturnValue({
-      models: {generateContent: infiniteToolCalls},
+      models: { generateContent: infiniteToolCalls },
     } as never);
 
     const pipelineRes = await runAgentPipeline({
@@ -595,9 +606,7 @@ describe('Express API Integration Tests', () => {
       edges: demo.edges,
       resources: demo.resources,
     });
-    expect(infiniteToolCalls.mock.calls.length).toBeLessThanOrEqual(
-      MAX_GEMINI_CALLS_PER_AGENT_RUN,
-    );
+    expect(infiniteToolCalls.mock.calls.length).toBeLessThanOrEqual(MAX_GEMINI_CALLS_PER_AGENT_RUN);
     expect(pipelineRes.trace).toHaveLength(6);
   });
 
@@ -621,9 +630,7 @@ describe('Express API Integration Tests', () => {
     try {
       process.env.NODE_ENV = 'production';
       const prodApp = createApp();
-      const prodHealth = await request(prodApp)
-        .get('/api/health')
-        .set('Host', 'localhost:3000');
+      const prodHealth = await request(prodApp).get('/api/health').set('Host', 'localhost:3000');
       expect(prodHealth.headers['content-security-policy']).toContain("frame-ancestors 'self'");
       expect(prodHealth.headers['content-security-policy']).not.toContain('tfhub.dev');
 
@@ -640,59 +647,308 @@ describe('Express API Integration Tests', () => {
     }
   });
 
-  it(
-    'production build creates dist-server/server.mjs and serves GET / and GET /api/health with HTTP 200',
-    async () => {
-      execFileSync('npm', ['run', 'build'], {
-        cwd: process.cwd(),
-        stdio: 'pipe',
-      });
+  it('production build creates dist-server/server.mjs and serves GET / and GET /api/health with HTTP 200', async () => {
+    execFileSync('npm', ['run', 'build'], {
+      cwd: process.cwd(),
+      stdio: 'pipe',
+    });
 
-      const serverBundle = path.resolve(process.cwd(), 'dist-server', 'server.mjs');
-      expect(fs.existsSync(serverBundle)).toBe(true);
+    const serverBundle = path.resolve(process.cwd(), 'dist-server', 'server.mjs');
+    expect(fs.existsSync(serverBundle)).toBe(true);
 
-      const port = await getFreePort();
-      const child = spawn(process.execPath, [serverBundle], {
-        cwd: process.cwd(),
-        env: {
-          ...process.env,
-          NODE_ENV: 'production',
-          PORT: String(port),
-        },
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
+    const port = await getFreePort();
+    const child = spawn(process.execPath, [serverBundle], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        PORT: String(port),
+      },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
 
-      try {
-        let ready = false;
-        for (let attempt = 0; attempt < 40; attempt++) {
-          try {
-            const healthRes = await fetch(`http://127.0.0.1:${port}/api/health`);
-            if (healthRes.status === 200) {
-              const healthJson = (await healthRes.json()) as {status: string};
-              expect(healthJson.status).toBe('ok');
-              ready = true;
-              break;
-            }
-          } catch {
-            // Wait for server socket to bind
+    try {
+      let ready = false;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        try {
+          const healthRes = await fetch(`http://127.0.0.1:${port}/api/health`);
+          if (healthRes.status === 200) {
+            const healthJson = (await healthRes.json()) as { status: string };
+            expect(healthJson.status).toBe('ok');
+            ready = true;
+            break;
           }
-          await new Promise((r) => setTimeout(r, 150));
+        } catch {
+          // Wait for server socket to bind
         }
-        expect(ready).toBe(true);
-
-        const homeRes = await fetch(`http://127.0.0.1:${port}/`);
-        expect(homeRes.status).toBe(200);
-        const homeHtml = await homeRes.text();
-        expect(homeHtml).toContain('<div id="root"></div>');
-
-        const missingApiRes = await fetch(`http://127.0.0.1:${port}/api/does-not-exist`);
-        expect(missingApiRes.status).toBe(404);
-        const missingJson = (await missingApiRes.json()) as {error: string};
-        expect(missingJson.error).toMatch(/not found/i);
-      } finally {
-        child.kill('SIGTERM');
+        await new Promise((r) => setTimeout(r, 150));
       }
-    },
-    60_000,
-  );
+      expect(ready).toBe(true);
+
+      const homeRes = await fetch(`http://127.0.0.1:${port}/`);
+      expect(homeRes.status).toBe(200);
+      const homeHtml = await homeRes.text();
+      expect(homeHtml).toContain('<div id="root"></div>');
+
+      const missingApiRes = await fetch(`http://127.0.0.1:${port}/api/does-not-exist`);
+      expect(missingApiRes.status).toBe(404);
+      const missingJson = (await missingApiRes.json()) as { error: string };
+      expect(missingJson.error).toMatch(/not found/i);
+    } finally {
+      child.kill('SIGTERM');
+    }
+  }, 60_000);
+
+  it('POST /api/change/classify validates crops, returns COMPUTED fallback offline, and classifies with mocked Gemini', async () => {
+    const app = createApp();
+
+    // Invalid payload -> 400
+    const badReq = await request(app).post('/api/change/classify').send({ crops: [] });
+    expect(badReq.status).toBe(400);
+
+    // Spoofed SVG pretending to be PNG -> 400
+    const fakePng = `data:image/png;base64,${Buffer.from('<svg></svg>').toString('base64')}`;
+    const validPng = createValid1x1PngBase64();
+    const badSig = await request(app)
+      .post('/api/change/classify')
+      .send({
+        crops: [
+          {
+            id: 'CHG-1',
+            beforeBase64: fakePng,
+            afterBase64: validPng,
+            mimeType: 'image/png',
+            areaSqM: 250,
+            meanDiff: 60,
+          },
+        ],
+      });
+    expect(badSig.status).toBe(400);
+
+    // Low-connectivity fallback -> 200 COMPUTED
+    const offlineRes = await request(app)
+      .post('/api/change/classify')
+      .send({
+        lowConnectivity: true,
+        crops: [
+          {
+            id: 'CHG-1',
+            beforeBase64: validPng,
+            afterBase64: validPng,
+            mimeType: 'image/png',
+            areaSqM: 250,
+            meanDiff: 60,
+          },
+        ],
+      });
+    expect(offlineRes.status).toBe(200);
+    expect(offlineRes.body.source).toBe('COMPUTED');
+    expect(offlineRes.body.classifications[0].severity).toBe('high');
+
+    // Mocked Gemini LIVE AI -> 200
+    const mockGenerateContent = vi.fn().mockResolvedValue({
+      text: JSON.stringify({
+        classifications: [
+          {
+            id: 'CHG-1',
+            classification: 'Inundated road embankment',
+            severity: 'high',
+            reason: 'Standing floodwater covers carriageway compared to pre-event baseline.',
+          },
+        ],
+      }),
+    });
+    vi.spyOn(geminiService, 'getClient').mockReturnValue({
+      models: { generateContent: mockGenerateContent },
+    } as never);
+
+    const liveRes = await request(app)
+      .post('/api/change/classify')
+      .send({
+        lowConnectivity: false,
+        crops: [
+          {
+            id: 'CHG-1',
+            beforeBase64: validPng,
+            afterBase64: validPng,
+            mimeType: 'image/png',
+            areaSqM: 250,
+            meanDiff: 60,
+          },
+        ],
+      });
+    expect(liveRes.status).toBe(200);
+    expect(liveRes.body.source).toBe('LIVE AI');
+    expect(liveRes.body.classifications[0].classification).toBe('Inundated road embankment');
+
+    // Mocked Gemini error -> 502
+    mockGenerateContent.mockRejectedValueOnce(
+      Object.assign(new Error('INVALID_ARGUMENT'), { status: 400 }),
+    );
+    const errRes = await request(app)
+      .post('/api/change/classify')
+      .send({
+        lowConnectivity: false,
+        crops: [
+          {
+            id: 'CHG-1',
+            beforeBase64: validPng,
+            afterBase64: validPng,
+            mimeType: 'image/png',
+            areaSqM: 250,
+            meanDiff: 60,
+          },
+        ],
+      });
+    expect(errRes.status).toBe(502);
+  });
+
+  it('POST /api/mission/ask handles invalid input, offline COMPUTED fallback, Gemini tool calling, and 502 error', async () => {
+    const app = createApp();
+    const demo = createDemoFloodScenario();
+    const mission = {
+      missionName: demo.missionName,
+      lowConnectivity: false,
+      detections: demo.detections.map((d) => ({
+        id: d.id,
+        className: d.className,
+        confidence: d.confidence,
+        lat: d.lat,
+        lon: d.lon,
+        timestampSec: d.timestampSec,
+        source: d.source,
+      })),
+      damageItems: demo.damageItems.map((d) => ({
+        id: d.id,
+        className: d.className,
+        damageLevel: d.damageLevel,
+        confidence: d.confidence,
+        reason: d.reason,
+        zoneId: d.zoneId,
+      })),
+      zones: demo.zones.map((z) => ({
+        id: z.id,
+        name: z.name,
+        centroid: z.centroid,
+        population: z.population,
+        damageScoreRaw: z.damageScoreRaw,
+        peopleDetectedCount: z.peopleDetectedCount,
+        facilityProximityRaw: z.facilityProximityRaw,
+        accessDifficultyRaw: z.accessDifficultyRaw,
+        floodedAccessOnly: z.floodedAccessOnly,
+        nearestNodeId: z.nearestNodeId,
+        priorityScore: z.priorityScore,
+      })),
+      facilities: demo.facilities,
+      nodes: demo.nodes,
+      edges: demo.edges,
+      resources: demo.resources,
+    };
+
+    // Invalid question -> 400
+    const badRes = await request(app).post('/api/mission/ask').send({ question: 'x', mission });
+    expect(badRes.status).toBe(400);
+
+    // Offline fallback -> 200 COMPUTED
+    const offlineRes = await request(app)
+      .post('/api/mission/ask')
+      .send({
+        question: 'Which zone needs rescue boats first?',
+        mission: { ...mission, lowConnectivity: true },
+      });
+    expect(offlineRes.status).toBe(200);
+    expect(offlineRes.body.source).toBe('COMPUTED');
+    expect(offlineRes.body.answer).toContain('ZONE-A');
+
+    // Mocked Gemini function calling round-trip -> 200 LIVE AI
+    const mockGenerateContent = vi
+      .fn()
+      .mockResolvedValueOnce({
+        text: '',
+        functionCalls: [{ id: 'ask-1', name: 'scoreZones', args: {} }],
+        candidates: [{ content: { role: 'model', parts: [{ text: 'calling scoreZones' }] } }],
+      })
+      .mockResolvedValueOnce({
+        text: 'Send boats to ZONE-A near FAC-001 because E-4 is blocked.',
+      });
+    vi.spyOn(geminiService, 'getClient').mockReturnValue({
+      models: { generateContent: mockGenerateContent },
+    } as never);
+
+    const liveRes = await request(app).post('/api/mission/ask').send({
+      question: 'Which zone needs boats first?',
+      mission,
+    });
+    expect(liveRes.status).toBe(200);
+    expect(liveRes.body.source).toBe('LIVE AI');
+    expect(liveRes.body.citedIds).toEqual(expect.arrayContaining(['ZONE-A', 'FAC-001', 'E-4']));
+    expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+
+    // Gemini error -> 502
+    mockGenerateContent.mockRejectedValueOnce(Object.assign(new Error('QUOTA'), { status: 429 }));
+    const errRes = await request(app).post('/api/mission/ask').send({
+      question: 'Which zone needs boats first?',
+      mission,
+    });
+    expect(errRes.status).toBe(502);
+  });
+
+  it('POST /api/reports/situation validates input, generates LIVE AI report with mocked Gemini, and returns 502 on failure', async () => {
+    const app = createApp();
+    const demo = createDemoFloodScenario();
+    const mission = {
+      missionName: demo.missionName,
+      lowConnectivity: false,
+      detections: [],
+      damageItems: [],
+      zones: demo.zones.map((z) => ({
+        id: z.id,
+        name: z.name,
+        centroid: z.centroid,
+        population: z.population,
+        damageScoreRaw: z.damageScoreRaw,
+        peopleDetectedCount: z.peopleDetectedCount,
+        facilityProximityRaw: z.facilityProximityRaw,
+        accessDifficultyRaw: z.accessDifficultyRaw,
+        floodedAccessOnly: z.floodedAccessOnly,
+        nearestNodeId: z.nearestNodeId,
+        priorityScore: z.priorityScore,
+      })),
+      facilities: demo.facilities,
+      nodes: demo.nodes,
+      edges: demo.edges,
+      resources: demo.resources,
+    };
+
+    const badLang = await request(app).post('/api/reports/situation').send({
+      language: 'fr',
+      allocationsSummary: 'none',
+      mission,
+    });
+    expect(badLang.status).toBe(400);
+
+    const mockGenerateContent = vi.fn().mockResolvedValueOnce({
+      text: 'AI draft, verify before use\nResQAI Live Dispatch Summary for ZONE-A.',
+    });
+    vi.spyOn(geminiService, 'getClient').mockReturnValue({
+      models: { generateContent: mockGenerateContent },
+    } as never);
+
+    const liveRes = await request(app).post('/api/reports/situation').send({
+      language: 'en',
+      allocationsSummary: 'REC-001: 2x Rescue Boat -> ZONE-A',
+      mission,
+    });
+    expect(liveRes.status).toBe(200);
+    expect(liveRes.body.source).toBe('LIVE AI');
+    expect(liveRes.body.reportText).toContain('ResQAI');
+
+    mockGenerateContent.mockRejectedValueOnce(Object.assign(new Error('QUOTA'), { status: 429 }));
+    const errRes = await request(app).post('/api/reports/situation').send({
+      language: 'en',
+      allocationsSummary: 'REC-001: 2x Rescue Boat -> ZONE-A',
+      mission,
+    });
+    expect(errRes.status).toBe(502);
+  });
 });
