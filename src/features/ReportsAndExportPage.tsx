@@ -144,21 +144,21 @@ export default function ReportsAndExportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="no-print atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+      <div className="no-print atlas-panel-elevated atlas-header-contours px-5 py-5 space-y-1">
         <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
-          09 Report · Geospatial Exports &amp; Multilingual Briefings
+          09 Report · Multilingual Briefings &amp; Geospatial Exports
         </span>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-          Reports &amp; Geospatial Exports
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          Field Situation Report &amp; Exports
         </h1>
-        <p className="text-sm text-[var(--atlas-muted)]">
-          Export RFC 7946 GeoJSON ([longitude, latitude]), formula-safe CSV detection tables, operator decision logs, and multilingual printable situation reports with Read-Aloud briefing.
+        <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+          Draft printable English, Tamil, or Hindi situation reports, listen via Read-Aloud briefing, and export RFC 7946 GeoJSON or formula-safe CSV logs.
         </p>
       </div>
 
       {/* Geospatial & Decision Exports */}
       <section className="no-print atlas-panel p-5 space-y-4">
-        <h2 className="text-base font-bold text-[var(--atlas-ink)]">Structured Data Exports</h2>
+        <h2 className="text-base font-bold text-[var(--atlas-ink)]">Geospatial &amp; Decision Exports</h2>
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -212,7 +212,7 @@ export default function ReportsAndExportPage() {
             <button
               type="button"
               onClick={() => void loadDemoScenario()}
-              className="rounded-[3px] border border-[var(--atlas-teal)] text-[var(--atlas-teal)] hover:bg-[var(--atlas-teal-wash)] px-4 py-2 text-xs font-semibold min-h-[40px]"
+              className="rounded-[5px] border border-[var(--atlas-teal)] text-[var(--atlas-teal)] hover:bg-[var(--atlas-teal-wash)] px-4 py-2 text-xs font-semibold min-h-[40px]"
             >
               Load Demo Scenario
             </button>
@@ -220,13 +220,13 @@ export default function ReportsAndExportPage() {
         </div>
       </section>
 
-      {/* Multilingual Situation Report */}
-      <section className="atlas-panel p-5 space-y-4">
+      {/* Printed Field Report Sheet */}
+      <section className="atlas-panel-elevated p-5 sm:p-7 space-y-5">
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
             <h2 className="text-base font-bold text-[var(--atlas-ink)]">
-              Multilingual Situation Report &amp; Voice Briefing
+              Printable Situation Report &amp; Voice Briefing
             </h2>
           </div>
 
@@ -238,7 +238,7 @@ export default function ReportsAndExportPage() {
               id="report-lang-select"
               value={language}
               onChange={(e) => setLanguage(e.target.value as ReportLanguage)}
-              className="rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
+              className="rounded-[4px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
             >
               <option value="en">English (en)</option>
               <option value="ta">தமிழ் / Tamil (ta)</option>
@@ -281,7 +281,7 @@ export default function ReportsAndExportPage() {
               className="atlas-btn-secondary inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold min-h-[40px]"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
-              <span>Print</span>
+              <span>Print Sheet</span>
             </button>
           </div>
         </div>
@@ -292,21 +292,38 @@ export default function ReportsAndExportPage() {
           </div>
         )}
 
-        <div className="atlas-inset p-5 space-y-3">
-          <div className="flex items-center justify-between text-xs pb-2 border-b border-[var(--atlas-rule)]">
-            <span className="font-mono font-semibold text-[var(--atlas-high)]">
-              AI draft, verify before use
-            </span>
-            <SourceTag source={reportSource} />
-          </div>
+        {/* Broadsheet Dispatch Paper Sheet */}
+        <article className="max-w-3xl mx-auto bg-[var(--atlas-surface)] border border-[var(--atlas-rule-strong)] rounded-[4px] shadow-[var(--atlas-shadow-md)] p-6 sm:p-8 space-y-5">
+          <header className="border-b-2 border-[var(--atlas-ink)] pb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--atlas-muted)]">
+                ResQAI Field Dispatch Sheet · Mission Log
+              </p>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--atlas-ink)] mt-0.5">
+                {missionName}
+              </h3>
+            </div>
+            <div className="flex flex-col items-end gap-1.5">
+              <span className="atlas-stamp px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase border-[var(--atlas-high)] text-[var(--atlas-high)] bg-[var(--atlas-high-wash)]">
+                AI draft, verify before use
+              </span>
+              <SourceTag source={reportSource} />
+            </div>
+          </header>
+
           <div
             lang={language}
-            className="text-sm whitespace-pre-wrap leading-relaxed text-[var(--atlas-ink)]"
+            className="text-sm sm:text-[15px] whitespace-pre-wrap leading-relaxed text-[var(--atlas-ink)] max-w-prose"
           >
             {reportText ||
               'Select English, Tamil, or Hindi and click "Generate Situation Report" to draft a printable field briefing.'}
           </div>
-        </div>
+
+          <footer className="pt-4 border-t border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--atlas-muted)]">
+            <span>Zones tracked: {zones.length} · Staged routes: {recommendations.length}</span>
+            <span>Decision approvals logged: {decisionLog.length}</span>
+          </footer>
+        </article>
       </section>
     </div>
   );

@@ -394,16 +394,16 @@ export default function UavDetectionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
             02 Detect · Browser Edge MediaPipe + ENU Georeference
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            UAV Object Detection
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Spot Stranded People &amp; Vehicles
           </h1>
-          <p className="text-sm text-[var(--atlas-muted)]">
-            On-device MediaPipe Tasks Vision (EfficientDet-Lite0) with IoU multi-frame tracking and ENU georeferencing. Browser edge processing (not tested on embedded GPU hardware).
+          <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+            Run on-device MediaPipe detection right inside your browser to locate people, boats, and vehicles in drone footage and map them to ground coordinates.
           </p>
         </div>
 
@@ -436,32 +436,36 @@ export default function UavDetectionPage() {
         </div>
       </div>
 
-      <div className="atlas-panel px-4 py-2.5 text-xs text-[var(--atlas-ink)] flex flex-wrap items-center justify-between gap-3">
-        <span>{modelMessage}</span>
-        <div className="flex flex-wrap items-center gap-4 font-mono tabular-nums text-[var(--atlas-muted)]">
-          <span>
-            Position Source:{' '}
-            {telemetry.some((t) => t.positionSource === 'nmea_log')
-              ? `NMEA Receiver Log (${telemetry.find((t) => t.navicStatus)?.navicStatus ?? 'Parsed'})`
-              : telemetry.length > 0
-                ? 'Mission Telemetry'
-                : 'None'}
-          </span>
-          <span>Delegate: {delegateUsed}</span>
-          <span>Sample FPS: {fpsReadout}</span>
-          <span>Latency: {latencyReadoutMs} ms</span>
-        </div>
-      </div>
-
       {exportStatus && (
         <div aria-live="polite" className="text-xs font-mono font-semibold text-[var(--atlas-teal)]">
           {exportStatus}
         </div>
       )}
 
-      {/* Video + Controls */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <section className="xl:col-span-2 atlas-panel p-4 space-y-4">
+      {/* Scanner Viewfinder + Controls */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+        <section
+          aria-label="UAV Scanner Viewfinder"
+          className="xl:col-span-2 atlas-panel-elevated p-4 space-y-4"
+        >
+          {/* Optical Telemetry HUD Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--atlas-muted)] pb-2 border-b border-[var(--atlas-rule)]">
+            <span className="text-[var(--atlas-ink)] font-semibold">{modelMessage}</span>
+            <div className="flex flex-wrap items-center gap-3 tabular-nums">
+              <span>
+                POS:{' '}
+                {telemetry.some((t) => t.positionSource === 'nmea_log')
+                  ? `NMEA (${telemetry.find((t) => t.navicStatus)?.navicStatus ?? 'Parsed'})`
+                  : telemetry.length > 0
+                    ? 'Telemetry'
+                    : 'None'}
+              </span>
+              <span>DELEGATE: {delegateUsed}</span>
+              <span>FPS: {fpsReadout}</span>
+              <span>LAT: {latencyReadoutMs} ms</span>
+            </div>
+          </div>
+
           {!uavVideoUrl ? (
             <div className="py-16 text-center space-y-3">
               <Video className="h-8 w-8 mx-auto text-[var(--atlas-muted)]" aria-hidden="true" />
@@ -478,7 +482,22 @@ export default function UavDetectionPage() {
             </div>
           ) : (
             <>
-              <div className="relative rounded-[2px] overflow-hidden bg-[var(--atlas-bg)] border border-[var(--atlas-rule-strong)]">
+              {/* Optical Scanner Viewfinder Frame with Corner Brackets */}
+              <div className="relative rounded-[6px] overflow-hidden bg-[var(--atlas-bg)] border border-[var(--atlas-rule-strong)] p-2">
+                {/* Corner Reticle Brackets */}
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 left-2 w-5 h-5 border-t-2 border-l-2 border-[var(--atlas-teal)] z-10" />
+                <span aria-hidden="true" className="pointer-events-none absolute top-2 right-2 w-5 h-5 border-t-2 border-r-2 border-[var(--atlas-teal)] z-10" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 left-2 w-5 h-5 border-b-2 border-l-2 border-[var(--atlas-teal)] z-10" />
+                <span aria-hidden="true" className="pointer-events-none absolute bottom-2 right-2 w-5 h-5 border-b-2 border-r-2 border-[var(--atlas-teal)] z-10" />
+
+                {/* Top-Left Optical Reticle Tag */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 left-4 z-10 px-2 py-0.5 rounded-[2px] bg-[var(--atlas-surface)] text-[10px] font-mono font-bold text-[var(--atlas-teal)] border border-[var(--atlas-rule)]"
+                >
+                  VIEWFINDER · {liveDetectEnabled ? 'ACTIVE SCAN' : 'PLAYBACK'}
+                </span>
+
                 <video
                   ref={videoRef}
                   src={uavVideoUrl}
@@ -489,7 +508,7 @@ export default function UavDetectionPage() {
                   onTimeUpdate={() => {
                     if (videoRef.current) drawOverlay(videoRef.current.currentTime);
                   }}
-                  className="w-full max-h-[420px] object-contain opacity-0 pointer-events-none"
+                  className="w-full max-h-[440px] object-contain opacity-0 pointer-events-none"
                 />
                 <canvas
                   ref={canvasRef}

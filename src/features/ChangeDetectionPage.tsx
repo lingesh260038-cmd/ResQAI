@@ -297,16 +297,16 @@ export default function ChangeDetectionPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
-            04 Change · Affine Registration &amp; Web Worker Delta
+            04 Change · Multi-Temporal Change Detection
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            Multi-Temporal Change Detection
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Compare Before &amp; After Flood Imagery
           </h1>
-          <p className="text-sm text-[var(--atlas-muted)]">
-            Web Worker pipeline: resize, 3-point affine registration, brightness normalization, tile color/structural delta, noise filtering, connected regions, and Gemini crop classification.
+          <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+            Slide between pre-event baseline and post-flood imagery to spotlight submerged blocks, collapsed spans, and clustered change regions.
           </p>
         </div>
 
@@ -427,7 +427,7 @@ export default function ChangeDetectionPage() {
                 </div>
               </div>
             ) : (
-              <div className="overflow-auto rounded-[2px] border border-[var(--atlas-rule-strong)]">
+              <div className="overflow-auto rounded-[6px] border border-[var(--atlas-rule-strong)] shadow-[var(--atlas-shadow-md)]">
                 <div
                   className="relative w-full origin-top-left transition-transform"
                   style={{transform: `scale(${zoomLevel})`, width: '100%'}}
@@ -439,6 +439,20 @@ export default function ChangeDetectionPage() {
                   >
                     <img src={beforeImageUrl} alt="Before-disaster baseline imagery" className="w-full h-auto block" />
                   </div>
+
+                  {/* BEFORE / AFTER Corner Stamps */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3 left-3 px-2.5 py-1 rounded-[3px] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] border border-[var(--atlas-rule-strong)] font-mono text-[11px] font-bold"
+                  >
+                    BEFORE
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-3 right-3 px-2.5 py-1 rounded-[3px] bg-[var(--atlas-critical)] text-[var(--atlas-on-accent)] font-mono text-[11px] font-bold"
+                  >
+                    AFTER
+                  </span>
 
                   {/* Heatmap & Bounding Boxes */}
                   <svg
@@ -494,12 +508,16 @@ export default function ChangeDetectionPage() {
                     })}
                   </svg>
 
-                  {/* Swipe Divider Line */}
+                  {/* Swipe Divider Line + Handle */}
                   <div
-                    className="absolute top-0 bottom-0 w-0.5 bg-[var(--atlas-surface)]"
+                    className="absolute top-0 bottom-0 w-0.5 bg-[var(--atlas-surface)] shadow-[var(--atlas-shadow-sm)]"
                     style={{left: `${swipePct}%`}}
                     aria-hidden="true"
-                  />
+                  >
+                    <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-2 rounded-full bg-[var(--atlas-surface)] border border-[var(--atlas-rule-strong)] text-[10px] font-mono font-bold text-[var(--atlas-teal)] shadow-[var(--atlas-shadow-md)]">
+                      ◀▶
+                    </span>
+                  </div>
                 </div>
               </div>
             )}

@@ -64,16 +64,16 @@ export default function AccuracyLabPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
             08 Verify · Haversine Residual &amp; Sensitivity Audit
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            Georeferencing Accuracy Lab
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Verify Map Location Accuracy
           </h1>
-          <p className="text-sm text-[var(--atlas-muted)]">
-            Evaluate georeferenced predictions against ground truth coordinates (PASS target: mean Haversine error ≤ 10.0 m) plus Monte Carlo sensitivity simulation.
+          <p className="text-sm text-[var(--atlas-muted)] max-w-2xl">
+            Compare georeferenced coordinates against ground-truth survey markers (PASS target: mean error ≤ 10.0 m) and test sensor noise sensitivity.
           </p>
         </div>
 
@@ -112,7 +112,7 @@ export default function AccuracyLabPage() {
       {/* Ruled Accuracy Metrics Ledger */}
       <section
         aria-label="Georeferencing accuracy metrics"
-        className="atlas-panel grid grid-cols-2 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--atlas-rule)]"
+        className="atlas-panel-elevated grid grid-cols-2 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--atlas-rule)]"
       >
         <div className="p-4">
           <p className="font-mono text-[11px] uppercase text-[var(--atlas-muted)]">Target (≤ 10 m)</p>

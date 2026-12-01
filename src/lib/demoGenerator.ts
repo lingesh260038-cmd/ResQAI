@@ -194,20 +194,44 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
   };
 
   return new Promise<Blob | null>((resolve) => {
-    recorder.onstop = () => {
+    let settled = false;
+    const finish = (blob: Blob | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(failsafeTimer);
       stream.getTracks().forEach((t) => t.stop());
-      resolve(new Blob(chunks, {type: mimeType}));
-    };
-    recorder.onerror = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      resolve(null);
+      resolve(blob);
     };
 
-    recorder.start();
+    const failsafeTimer = window.setTimeout(() => {
+      try {
+        if (recorder.state === 'recording') {
+          recorder.stop();
+        }
+      } catch {
+        // Ignore stop error on timeout
+      }
+      finish(chunks.length > 0 ? new Blob(chunks, {type: mimeType}) : null);
+    }, Math.max(4000, durationSec * 1000 + 2500));
+
+    recorder.onstop = () => {
+      finish(new Blob(chunks, {type: mimeType}));
+    };
+    recorder.onerror = () => {
+      finish(null);
+    };
+
+    try {
+      recorder.start();
+    } catch {
+      finish(null);
+      return;
+    }
     const totalFrames = Math.max(15, Math.floor(durationSec * 15));
     let frame = 0;
 
     const drawFrame = () => {
+      if (settled) return;
       const progress = frame / totalFrames;
       // Ground + floodwater background
       ctx.fillStyle = '#2d3f34';
@@ -269,8 +293,10 @@ export async function generateSyntheticUavVideoBlob(durationSec = 6): Promise<Bl
       frame += 1;
       if (frame <= totalFrames) {
         setTimeout(drawFrame, 1000 / 15);
-      } else {
+      } else if (recorder.state === 'recording') {
         recorder.stop();
+      } else {
+        finish(chunks.length > 0 ? new Blob(chunks, {type: mimeType}) : null);
       }
     };
 

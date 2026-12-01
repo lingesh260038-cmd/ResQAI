@@ -41,6 +41,8 @@ interface MissionContextValue {
   refreshConfig: () => Promise<void>;
 
   scenarioLoaded: boolean;
+  isSimulatedDemo: boolean;
+  setIsSimulatedDemo: (v: boolean) => void;
   missionName: string;
   beforeImageUrl: string | null;
   afterImageUrl: string | null;
@@ -88,6 +90,9 @@ interface MissionContextValue {
   setNodes: React.Dispatch<React.SetStateAction<RoadNode[]>>;
   edges: RoadEdge[];
   setEdges: React.Dispatch<React.SetStateAction<RoadEdge[]>>;
+  baselineEdges: RoadEdge[];
+  baselineRecommendations: AllocationRecommendation[];
+  resetRoadWhatIf: () => void;
   resources: ResourceStock[];
   setResources: React.Dispatch<React.SetStateAction<ResourceStock[]>>;
   groundTruth: GroundTruthPoint[];
@@ -113,6 +118,10 @@ interface MissionContextValue {
   analysisRunning: boolean;
   analysisStatusText: string;
   analysisError: string | null;
+
+  animationsPaused: boolean;
+  toggleAnimationsPaused: () => void;
+  tabHidden: boolean;
 
   seekVideoTimeSec: number | null;
   jumpToVideoTimestamp: (timestampSec: number) => void;
@@ -174,11 +183,12 @@ export const GUIDED_DEMO_STEPS: Array<{
 
 export function MissionProvider({children}: {children: React.ReactNode}) {
   const [activePage, setActivePage] = useState<PageId>('overview');
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [theme, setTheme] = useState<'dark' | 'light'>('light');
   const [lowConnectivity, setLowConnectivity] = useState<boolean>(false);
   const [runtimeConfig, setRuntimeConfig] = useState<AppRuntimeConfig | null>(null);
 
   const [scenarioLoaded, setScenarioLoaded] = useState(false);
+  const [isSimulatedDemo, setIsSimulatedDemo] = useState(false);
   const [missionName, setMissionName] = useState('No active mission loaded');
   const [beforeImageUrl, setBeforeImageUrl] = useState<string | null>(null);
   const [afterImageUrl, setAfterImageUrl] = useState<string | null>(null);
@@ -202,6 +212,8 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
   const [facilities, setFacilities] = useState<Facility[]>([]);
   const [nodes, setNodes] = useState<RoadNode[]>([]);
   const [edges, setEdges] = useState<RoadEdge[]>([]);
+  const [baselineEdges, setBaselineEdges] = useState<RoadEdge[]>([]);
+  const [baselineRecommendations, setBaselineRecommendations] = useState<AllocationRecommendation[]>([]);
   const [resources, setResources] = useState<ResourceStock[]>([]);
   const [groundTruth, setGroundTruth] = useState<GroundTruthPoint[]>([]);
 
@@ -216,6 +228,11 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
   const [analysisRunning, setAnalysisRunning] = useState(false);
   const [analysisStatusText, setAnalysisStatusText] = useState('');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
+
+  const [animationsPaused, setAnimationsPaused] = useState(false);
+  const [tabHidden, setTabHidden] = useState(
+    typeof document !== 'undefined' ? document.visibilityState === 'hidden' : false,
+  );
 
   const [seekVideoTimeSec, setSeekVideoTimeSec] = useState<number | null>(null);
   const [guidedDemoActive, setGuidedDemoActive] = useState(false);
@@ -235,6 +252,18 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         URL.revokeObjectURL(previousVideoBlobUrlRef.current);
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      setTabHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const toggleAnimationsPaused = useCallback(() => {
+    setAnimationsPaused((p) => !p);
   }, []);
 
   useEffect(() => {
@@ -295,12 +324,22 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
 
   const updateEdgeStatus = useCallback(
     (edgeId: string, status: RoadStatus) => {
+      if (baselineEdges.length === 0 && edges.length > 0) {
+        setBaselineEdges(edges);
+        setBaselineRecommendations(recommendations);
+      }
       const nextEdges = edges.map((e) => (e.id === edgeId ? {...e, status} : e));
       setEdges(nextEdges);
       recomputePlan(zones, resources, nodes, nextEdges, priorityWeights);
     },
-    [edges, zones, resources, nodes, priorityWeights, recomputePlan],
+    [edges, baselineEdges.length, recommendations, zones, resources, nodes, priorityWeights, recomputePlan],
   );
+
+  const resetRoadWhatIf = useCallback(() => {
+    if (baselineEdges.length === 0) return;
+    setEdges(baselineEdges);
+    recomputePlan(zones, resources, nodes, baselineEdges, priorityWeights);
+  }, [baselineEdges, zones, resources, nodes, priorityWeights, recomputePlan]);
 
   const updateResourceQuantity = useCallback(
     (resourceId: string, totalAvailable: number) => {
@@ -349,45 +388,64 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
 
   const loadDemoScenario = useCallback(async () => {
     setAnalysisError(null);
-    setAnalysisStatusText('Generating simulated flood scenario imagery, telemetry, and road graph...');
-    const demo = createDemoFloodScenario();
-    setMissionName(demo.missionName);
-    setBeforeImageUrl(demo.beforeImageDataUrl);
-    setAfterImageUrl(demo.afterImageDataUrl);
-    setSarPreviewUrl(demo.sarPreviewDataUrl);
-    setIntrinsics(demo.intrinsics);
-    setTelemetry(demo.telemetry);
-    setNmeaFixes([]);
-    setNmeaRawText(null);
-    setNmeaNeedsDate(false);
-    setNmeaStatusSummary(null);
-    setDetections(demo.detections);
-    setDamageItems(demo.damageItems);
-    setChangeRegions([]);
-    setFacilities(demo.facilities);
-    setNodes(demo.nodes);
-    setEdges(demo.edges);
-    setResources(demo.resources);
-    setGroundTruth(demo.groundTruth);
-    setGsdMetersPerPixel(demo.gsdMetersPerPixel);
-    setDecisionLog([]);
-    setAgentTrace([]);
-    setCriticVerified(null);
+    setAnalysisStatusText('Loading simulated flood scenario imagery, telemetry, and road graph...');
+    try {
+      const demo = createDemoFloodScenario();
+      setIsSimulatedDemo(true);
+      setMissionName(demo.missionName);
+      setBeforeImageUrl(demo.beforeImageDataUrl);
+      setAfterImageUrl(demo.afterImageDataUrl);
+      setSarPreviewUrl(demo.sarPreviewDataUrl);
+      setIntrinsics(demo.intrinsics);
+      setTelemetry(demo.telemetry);
+      setNmeaFixes([]);
+      setNmeaRawText(null);
+      setNmeaNeedsDate(false);
+      setNmeaStatusSummary(null);
+      setDetections(demo.detections);
+      setDamageItems(demo.damageItems);
+      setChangeRegions([]);
+      setFacilities(demo.facilities);
+      setNodes(demo.nodes);
+      setEdges(demo.edges);
+      setBaselineEdges(demo.edges);
+      setResources(demo.resources);
+      setGroundTruth(demo.groundTruth);
+      setGsdMetersPerPixel(demo.gsdMetersPerPixel);
+      setDecisionLog([]);
+      setAgentTrace([]);
+      setCriticVerified(null);
 
-    const scored = scoreZones(demo.zones, priorityWeights);
-    const plan = allocateResources(scored, demo.resources, demo.nodes, demo.edges);
-    setZones(scored);
-    setRecommendations(plan.recommendations);
-    setUnmetNeeds(plan.unmetNeeds);
-    setScenarioLoaded(true);
+      const scored = scoreZones(demo.zones, priorityWeights);
+      const plan = allocateResources(scored, demo.resources, demo.nodes, demo.edges);
+      setZones(scored);
+      setRecommendations(plan.recommendations);
+      setBaselineRecommendations(plan.recommendations);
+      setUnmetNeeds(plan.unmetNeeds);
+      setScenarioLoaded(true);
 
-    const videoBlob = await generateSyntheticUavVideoBlob(5);
-    if (videoBlob) {
-      setUavVideoUrl(URL.createObjectURL(videoBlob));
+      // Clear any loading/generating status immediately once scenario data is active
+      setAnalysisStatusText(
+        'Simulated flood scenario loaded (4 zones, 6 detections, 4 damage records).',
+      );
+
+      try {
+        const videoBlob = await generateSyntheticUavVideoBlob(4);
+        if (videoBlob) {
+          setUavVideoUrl(URL.createObjectURL(videoBlob));
+          setAnalysisStatusText(
+            'Simulated flood scenario loaded (4 zones, 6 detections, 4 damage records, synthetic UAV stream ready).',
+          );
+        }
+      } catch {
+        // Non-fatal: scenario remains fully usable even if browser lacks MediaRecorder
+      }
+    } catch (err) {
+      setAnalysisError(
+        err instanceof Error ? err.message : 'Unable to load simulated flood scenario.',
+      );
+      setAnalysisStatusText('');
     }
-    setAnalysisStatusText(
-      'Simulated flood scenario loaded (4 zones, 6 detections, 4 damage records, synthetic UAV stream ready).',
-    );
   }, [priorityWeights, setUavVideoUrl]);
 
   const runFullAnalysis = useCallback(async () => {
@@ -552,6 +610,8 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         runtimeConfig,
         refreshConfig,
         scenarioLoaded,
+        isSimulatedDemo,
+        setIsSimulatedDemo,
         missionName,
         beforeImageUrl,
         afterImageUrl,
@@ -592,6 +652,9 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         setNodes,
         edges,
         setEdges,
+        baselineEdges,
+        baselineRecommendations,
+        resetRoadWhatIf,
         resources,
         setResources,
         groundTruth,
@@ -609,6 +672,9 @@ export function MissionProvider({children}: {children: React.ReactNode}) {
         analysisRunning,
         analysisStatusText,
         analysisError,
+        animationsPaused,
+        toggleAnimationsPaused,
+        tabHidden,
         seekVideoTimeSec,
         jumpToVideoTimestamp,
         clearSeekVideoTime,

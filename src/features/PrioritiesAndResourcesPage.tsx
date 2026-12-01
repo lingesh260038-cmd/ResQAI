@@ -119,12 +119,12 @@ export default function PrioritiesAndResourcesPage() {
   if (!scenarioLoaded && zones.length === 0) {
     return (
       <div className="space-y-4">
-        <div className="atlas-panel atlas-header-contours p-5">
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            Priorities &amp; Resource Allocation
+        <div className="atlas-panel-elevated atlas-header-contours p-5">
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Prioritize Zones &amp; Dispatch Teams
           </h1>
         </div>
-        <div className="atlas-panel p-10 text-center space-y-3">
+        <div className="atlas-panel-elevated p-10 text-center space-y-3">
           <p className="text-sm text-[var(--atlas-muted)]">
             Load the demo flood scenario or upload GeoJSON/CSV data to rank zones and plan routes.
           </p>
@@ -142,15 +142,15 @@ export default function PrioritiesAndResourcesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 space-y-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
             07 Respond · Field Dossiers &amp; Dispatch Stamps
           </span>
           <SourceTag source="COMPUTED" />
         </div>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-          Priorities &amp; Resource Allocation
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          Prioritize Zones &amp; Dispatch Teams
         </h1>
         <p className="text-xs font-mono text-[var(--atlas-muted)]">
           Priority = 100 × (0.30·Damage + 0.25·PopExposure + 0.20·PeopleDetected + 0.15·FacilityProximity + 0.10·AccessDifficulty)
@@ -170,7 +170,7 @@ export default function PrioritiesAndResourcesPage() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         <section
           aria-label="Numbered zone field dossiers"
-          className="xl:col-span-2 atlas-panel overflow-hidden"
+          className="xl:col-span-2 atlas-panel-elevated overflow-hidden"
         >
           <div className="px-5 py-3.5 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -463,7 +463,7 @@ export default function PrioritiesAndResourcesPage() {
       )}
 
       {/* Dispatch Recommendations + Decision Stamps */}
-      <section className="atlas-panel overflow-hidden">
+      <section className="atlas-panel-elevated overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--atlas-rule)] flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-[var(--atlas-ink)]">
             Simulated Dispatch Recommendations ({recommendations.length})

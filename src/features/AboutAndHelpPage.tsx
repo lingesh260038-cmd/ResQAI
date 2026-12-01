@@ -92,7 +92,7 @@ export default function AboutAndHelpPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 space-y-1">
         <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
           Field Reference · Architecture &amp; Disclaimers
         </span>

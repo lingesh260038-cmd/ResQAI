@@ -61,6 +61,7 @@ export default function DataIntakePage() {
     zones,
     setZones,
     priorityWeights,
+    setIsSimulatedDemo,
   } = useMission();
 
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -80,6 +81,7 @@ export default function DataIntakePage() {
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         setErrorMessage(null);
+        setIsSimulatedDemo(false);
         onReady(reader.result);
         setStatusMessage(`Loaded image ${file.name} (${Math.round(file.size / 1024)} KB) in memory.`);
       }
@@ -95,6 +97,7 @@ export default function DataIntakePage() {
       return;
     }
     setErrorMessage(null);
+    setIsSimulatedDemo(false);
     const url = URL.createObjectURL(file);
     setUavVideoUrl(url);
     setStatusMessage(`Loaded UAV video "${file.name}" locally in browser memory (never uploaded to server).`);
@@ -110,6 +113,7 @@ export default function DataIntakePage() {
       return;
     }
     setErrorMessage(null);
+    setIsSimulatedDemo(false);
     setTelemetry(res.samples);
     setStatusMessage(`Validated and loaded ${res.samples.length} UAV telemetry samples.`);
   };
@@ -124,6 +128,7 @@ export default function DataIntakePage() {
       return;
     }
     setErrorMessage(null);
+    setIsSimulatedDemo(false);
     setIntrinsics(res.intrinsics);
     setStatusMessage(`Loaded camera intrinsics (${res.intrinsics.calibrationWidth}x${res.intrinsics.calibrationHeight}).`);
   };
@@ -138,6 +143,7 @@ export default function DataIntakePage() {
       return;
     }
     setErrorMessage(null);
+    setIsSimulatedDemo(false);
     if (res.facilities.length > 0) setFacilities(res.facilities);
     if (res.nodes.length > 0) setNodes(res.nodes);
     if (res.edges.length > 0) setEdges(res.edges);
@@ -156,6 +162,7 @@ export default function DataIntakePage() {
       return;
     }
     setErrorMessage(null);
+    setIsSimulatedDemo(false);
     if (res.resources.length > 0) setResources(res.resources);
     if (res.zonePopulations.length > 0 && zones.length > 0) {
       const updated = applyZonePopulations(zones, res.zonePopulations);
@@ -223,6 +230,7 @@ export default function DataIntakePage() {
       return;
     }
     const text = await file.text();
+    setIsSimulatedDemo(false);
     applyParsedNmeaText(text, false);
   };
 
@@ -237,13 +245,15 @@ export default function DataIntakePage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 space-y-1">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 space-y-1">
         <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
           01 Intake · Field Imagery, Telemetry &amp; NMEA Logs
         </span>
-        <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">Data Intake</h1>
-        <p className="text-sm text-[var(--atlas-muted)]">
-          Upload multimodal satellite imagery, UAV video, telemetry, intrinsics, GeoJSON roads/facilities, and resource CSVs.
+        <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+          Load Imagery, Sensors &amp; Road Data
+        </h1>
+        <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+          Upload satellite imagery, UAV video, NavIC/GNSS logs, camera calibration, road networks, and relief stocks. Everything stays grounded in your actual files.
         </p>
       </div>
 
@@ -481,7 +491,7 @@ export default function DataIntakePage() {
           </p>
         </div>
 
-        <div className="atlas-panel p-5 space-y-4 lg:col-span-2">
+        <div className="atlas-panel-elevated p-5 space-y-4 lg:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Satellite className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />

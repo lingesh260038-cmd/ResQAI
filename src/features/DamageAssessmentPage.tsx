@@ -87,18 +87,17 @@ export default function DamageAssessmentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
             03 Assess · Multimodal Structural &amp; Flood Analysis
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            Multimodal Damage Assessment
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Assess Structural &amp; Flood Damage
           </h1>
-          <p className="text-sm text-[var(--atlas-muted)]">
-            MediaPipe COCO models do not detect building collapse or floodwater damage, so Gemini
-            multimodal vision identifies damaged structures, roads, bridges, and flooded areas with
-            strict JSON boxes.
+          <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+            Gemini vision inspects post-flood satellite or SAR previews to locate damaged buildings,
+            bridges, roads, and flooded ground with strict bounding boxes.
           </p>
         </div>
 
@@ -160,7 +159,11 @@ export default function DamageAssessmentPage() {
       )}
 
       {/* Annotated Imagery Frame */}
-      <section className="atlas-panel p-4">
+      <section className="atlas-panel-elevated p-5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[var(--atlas-muted)]">
+          <span>DAMAGE INTERPRETATION PLATE · {selectedSource === 'sar' ? 'SAR PREVIEW' : 'POST-FLOOD OPTICAL'}</span>
+          <span>{damageItems.length} annotated region(s)</span>
+        </div>
         {!activeImageUrl ? (
           <div className="py-16 text-center space-y-3">
             <p className="text-sm text-[var(--atlas-muted)]">

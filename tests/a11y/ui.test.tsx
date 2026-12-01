@@ -5,6 +5,7 @@ import axe from 'axe-core';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {AppShell} from '../../src/components/AppShell.tsx';
 import LeafletBhuvanMap from '../../src/components/LeafletBhuvanMap.tsx';
+import {SurveyMapFrame} from '../../src/components/SurveyMapFrame.tsx';
 import {MissionProvider, useMission} from '../../src/context/MissionContext.tsx';
 import AboutAndHelpPage from '../../src/features/AboutAndHelpPage.tsx';
 import DamageAssessmentPage from '../../src/features/DamageAssessmentPage.tsx';
@@ -89,7 +90,7 @@ function DemoAutoLoader({children}: {children: React.ReactNode}) {
 }
 
 describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
-  it('MissionOverviewPage renders one h1 and passes axe accessibility checks', async () => {
+  it('MissionOverviewPage renders one h1 (opening split hero when empty) and passes axe accessibility checks', async () => {
     const {container} = render(
       <MissionProvider>
         <MissionOverviewPage />
@@ -97,7 +98,9 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
     );
     const headings = screen.getAllByRole('heading', {level: 1});
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent('Mission Overview');
+    expect(headings[0]).toHaveTextContent('See the flood. Reach people first.');
+    expect(screen.getByRole('button', {name: /Start the flood mission/i})).toBeInTheDocument();
+    expect(screen.getByRole('button', {name: /Use my own data/i})).toBeInTheDocument();
     await assertZeroAxeViolations(container);
   });
 
@@ -328,28 +331,31 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
     } as Response);
 
     const {container} = render(<App />);
-    // Default theme is Night Field (dark)
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
-    await assertZeroAxeViolations(container);
-
-    // Toggle to Day theme
-    fireEvent.click(screen.getByRole('button', {name: /Switch to Day survey paper theme/i}));
+    // Default theme is Day survey paper (not dark)
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     await assertZeroAxeViolations(container);
 
+    // Toggle to Night Field theme and back
+    fireEvent.click(screen.getByRole('button', {name: /Switch to Night Field theme/i}));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    await assertZeroAxeViolations(container);
+
+    fireEvent.click(screen.getByRole('button', {name: /Switch to Day survey paper theme/i}));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+
     // Visit every numbered Mission Trail step + About
     const routeChecks: Array<{button: RegExp; heading: RegExp}> = [
-      {button: /01\s*Intake/i, heading: /Data Intake/i},
-      {button: /02\s*Detect/i, heading: /UAV Object Detection/i},
-      {button: /03\s*Assess/i, heading: /Multimodal Damage Assessment/i},
-      {button: /04\s*Change/i, heading: /Multi-Temporal Change Detection/i},
-      {button: /05\s*Map/i, heading: /Live Geospatial Map/i},
-      {button: /06\s*Agents/i, heading: /Agent Command Room/i},
-      {button: /07\s*Respond/i, heading: /Priorities & Resource Allocation/i},
-      {button: /08\s*Verify/i, heading: /Georeferencing Accuracy Lab/i},
-      {button: /09\s*Report/i, heading: /Reports & Geospatial Exports/i},
+      {button: /01\s*Intake/i, heading: /Load Imagery, Sensors & Road Data/i},
+      {button: /02\s*Detect/i, heading: /Spot Stranded People & Vehicles/i},
+      {button: /03\s*Assess/i, heading: /Assess Structural & Flood Damage/i},
+      {button: /04\s*Change/i, heading: /Compare Before & After Flood Imagery/i},
+      {button: /05\s*Map/i, heading: /Live Flood Survey Map/i},
+      {button: /06\s*Agents/i, heading: /Six-Agent Command Relay/i},
+      {button: /07\s*Respond/i, heading: /Prioritize Zones & Dispatch Teams/i},
+      {button: /08\s*Verify/i, heading: /Verify Map Location Accuracy/i},
+      {button: /09\s*Report/i, heading: /Field Situation Report & Exports/i},
       {button: /^About$/i, heading: /About ResQAI/i},
-      {button: /^Overview$/i, heading: /Mission Overview/i},
+      {button: /^Overview$/i, heading: /See the flood\. Reach people first\./i},
     ];
 
     for (const check of routeChecks) {
@@ -362,7 +368,7 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
     await assertZeroAxeViolations(container);
   });
 
-  it('RescueTimeline replays existing mission stages without inventing timestamps and opens related page on click', async () => {
+  it('MissionOverviewPage loads simulated flood atlas, clears loading status, opens ZoneFieldDossier, toggles What-If roads, and replays RescueTimeline', async () => {
     const App = (await import('../../src/App.tsx')).default;
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({
       ok: true,
@@ -382,21 +388,56 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
       }),
     } as Response);
 
-    render(<App />);
+    const {container} = render(<App />);
 
-    // Load simulated demo scenario on Overview
-    fireEvent.click(screen.getAllByRole('button', {name: /Load Demo Flood Scenario/i})[0]);
+    // Load simulated demo scenario from OpeningFloodHero
+    fireEvent.click(screen.getByRole('button', {name: /Start the flood mission/i}));
 
     await waitFor(() => {
+      expect(
+        screen.getByRole('heading', {level: 1, name: /Flood Mission Overview/i}),
+      ).toBeInTheDocument();
       expect(screen.getByRole('region', {name: /Rescue Timeline Replay/i})).toBeInTheDocument();
       expect(screen.getByRole('region', {name: /Ranked Rescue Queue/i})).toBeInTheDocument();
     });
+
+    // Status text must settle and not remain stuck on "Generating..."
+    expect(screen.queryByText(/Generating\.\.\./i)).not.toBeInTheDocument();
+
+    // Verify simulated route preview & demo terrain honesty labels
+    expect(screen.getByText(/Route preview, simulated/i)).toBeInTheDocument();
+    expect(screen.getByText(/Illustrated simulated terrain & route previews/i)).toBeInTheDocument();
+
+    // Animation pause toggle works
+    const pauseAnimBtn = screen.getByRole('button', {name: /Pause animations/i});
+    fireEvent.click(pauseAnimBtn);
+    expect(screen.getByRole('button', {name: /Resume animations/i})).toBeInTheDocument();
+
+    // Click a zone button to open slide-in ZoneFieldDossier with water-level gauge
+    const inspectBtns = screen.getAllByRole('button', {name: /Inspect .* dossier/i});
+    fireEvent.click(inspectBtns[0]);
+    await waitFor(() => {
+      expect(screen.getByRole('complementary', {name: /Field dossier for/i})).toBeInTheDocument();
+      expect(
+        screen.getByRole('img', {name: /Priority water-level gauge showing/i}),
+      ).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', {name: /Close zone field dossier/i}));
+
+    // Toggle "What if this road floods?" mode and cycle a road status
+    fireEvent.click(screen.getByRole('button', {name: /What if this road floods\?/i}));
+    const roadBtns = screen.getAllByRole('button', {name: /Toggle road status for/i});
+    fireEvent.click(roadBtns[0]);
+    await waitFor(() => {
+      expect(screen.getByRole('button', {name: /Reset roads/i})).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', {name: /Reset roads/i}));
 
     // Verify un-timestamped steps do not invent fake wall-clock times
     expect(screen.getByText(/Step order 04 \(timestamp not recorded\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Step order 05 \(timestamp not recorded\)/i)).toBeInTheDocument();
 
-    // Playback & keyboard controls
+    // Playback & keyboard controls on compact RescueTimeline
     const timelineRegion = screen.getByRole('region', {name: /Rescue Timeline Replay/i});
     fireEvent.click(screen.getByRole('button', {name: /Next timeline step/i}));
     expect(screen.getByText(/STEP 02/i)).toBeInTheDocument();
@@ -413,13 +454,35 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
     fireEvent.click(screen.getByRole('button', {name: /Reset/i}));
     expect(screen.getByText(/STEP 01/i)).toBeInTheDocument();
 
+    await assertZeroAxeViolations(container);
+
     // Clicking a timeline step opens its related page
     fireEvent.click(screen.getByRole('button', {name: /02\s*READY\s*UAV Detections/i}));
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', {level: 1, name: /UAV Object Detection/i}),
+        screen.getByRole('heading', {level: 1, name: /Spot Stranded People & Vehicles/i}),
       ).toBeInTheDocument();
     });
+  });
+
+  it('SurveyMapFrame omits illustrated demo terrain when isSimulatedDemo is false (user-uploaded data)', () => {
+    const {container} = render(
+      <SurveyMapFrame
+        isSimulatedDemo={false}
+        zones={[]}
+        edges={[]}
+        nodes={[]}
+        facilities={[]}
+        detections={[]}
+        damageItems={[]}
+        changeRegions={[]}
+        recommendations={[]}
+      />,
+    );
+    expect(
+      screen.getByText(/User coordinate overlay \(no invented terrain drawn\)/i),
+    ).toBeInTheDocument();
+    expect(container.querySelector('.atlas-water-ripple')).toBeNull();
   });
 
   it('PrioritiesAndResourcesPage renders numbered field dossiers, 5-factor score bars, and working Approve/Edit/Reject decision stamps', async () => {
@@ -460,7 +523,7 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
           json: async () => ({
             trace: [
               {
-                agentId: 'image-agent',
+                agentId: 'image_interpretation',
                 agentName: 'Image Interpretation Agent',
                 status: 'completed',
                 summary: 'Indexed 6 detections.',
@@ -520,6 +583,8 @@ describe('Component, Map Fallback & Accessibility Tests (axe-core)', () => {
     fireEvent.click(screen.getByRole('button', {name: /Run 6-Agent Pipeline/i}));
 
     await waitFor(() => {
+      expect(screen.getByText('STN 01')).toBeInTheDocument();
+      expect(screen.getByText('STN 06')).toBeInTheDocument();
       expect(screen.getByText('CH-01')).toBeInTheDocument();
       expect(screen.getByText(/CRITIC VERIFIED/i)).toBeInTheDocument();
     });

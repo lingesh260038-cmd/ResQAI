@@ -1,7 +1,17 @@
 import React, {useState} from 'react';
-import {CheckCircle2, Play, Radio, Send, ShieldAlert} from 'lucide-react';
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Play,
+  Radio,
+  Send,
+  ShieldAlert,
+} from 'lucide-react';
 import {SourceTag} from '../components/SeverityLabel.tsx';
 import {useMission} from '../context/MissionContext.tsx';
+import type {AgentId} from '../../shared/types.ts';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -9,6 +19,19 @@ interface ChatMessage {
   citedIds?: string[];
   source?: 'LIVE AI' | 'COMPUTED';
 }
+
+const STATION_ORDER: Array<{
+  agentId: AgentId;
+  shortName: string;
+  role: string;
+}> = [
+  {agentId: 'image_interpretation', shortName: 'Image', role: 'UAV & pixel indexing'},
+  {agentId: 'damage_analysis', shortName: 'Damage', role: 'Structural & flood severity'},
+  {agentId: 'spatial_reasoning', shortName: 'Spatial', role: 'Roads & facility graph'},
+  {agentId: 'prioritisation', shortName: 'Priority', role: 'Weighted 5-factor ranking'},
+  {agentId: 'response_planning', shortName: 'Dispatch', role: 'Dijkstra route allocation'},
+  {agentId: 'verification_critic', shortName: 'Critic', role: 'Evidence & claim audit'},
+];
 
 export default function AgentCommandRoomPage() {
   const {
@@ -33,6 +56,8 @@ export default function AgentCommandRoomPage() {
   const [asking, setAsking] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [chatError, setChatError] = useState<string | null>(null);
+  const [selectedStationId, setSelectedStationId] = useState<string | null>(null);
+  const [showFullLog, setShowFullLog] = useState(true);
 
   const handleAskMission = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -117,18 +142,23 @@ export default function AgentCommandRoomPage() {
     }
   };
 
+  const traceById = new Map(agentTrace.map((t) => [t.agentId, t]));
+  const activeStation =
+    agentTrace.find((t) => t.agentId === selectedStationId) ?? agentTrace[0] ?? null;
+
   return (
     <div className="space-y-6">
-      <div className="atlas-panel atlas-header-contours px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="atlas-panel-elevated atlas-header-contours px-5 py-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono text-xs uppercase tracking-wider text-[var(--atlas-muted)]">
-            06 Agents · Radio Dispatch Logbook
+            06 Agents · Agent Command Room
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--atlas-ink)]">
-            Agent Command Room
+          <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-[var(--atlas-ink)]">
+            Six-Agent Command Relay
           </h1>
-          <p className="text-sm text-[var(--atlas-muted)]">
-            Sequential 6-agent orchestrator calling allow-listed server tools via Gemini function calling, validated with Zod and audited by the Verification Critic.
+          <p className="text-sm text-[var(--atlas-muted)] max-w-3xl">
+            Six specialized stations hand off verified findings from raw imagery to dispatch routes,
+            with every claim checked by the Verification Critic.
           </p>
         </div>
 
@@ -146,13 +176,122 @@ export default function AgentCommandRoomPage() {
             type="button"
             onClick={() => void runFullAnalysis()}
             disabled={analysisRunning || !scenarioLoaded}
-            className="atlas-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-50 min-h-[40px]"
+            className="atlas-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold disabled:opacity-50 min-h-[42px]"
           >
             <Play className="h-4 w-4" aria-hidden="true" />
             <span>{analysisRunning ? 'Running 6 Agents...' : 'Run 6-Agent Pipeline'}</span>
           </button>
         </div>
       </div>
+
+      {/* Connected 6-Station Relay Diagram (driven strictly by real agentTrace) */}
+      <section aria-label="Six-agent relay stations" className="atlas-panel-elevated p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-bold text-[var(--atlas-ink)]">Relay Handoff Path</h2>
+            <p className="text-xs text-[var(--atlas-muted)]">
+              {analysisRunning
+                ? 'Pipeline running on server — awaiting real station handoffs...'
+                : agentTrace.length > 0
+                  ? 'Select any station to inspect its real handoff output and tool calls.'
+                  : 'Stations are on standby until you run the 6-agent pipeline.'}
+            </p>
+          </div>
+
+          {criticVerified !== null && (
+            <span
+              className={`atlas-stamp inline-flex items-center gap-1.5 px-3 py-1 text-xs font-mono font-bold ${
+                criticVerified
+                  ? 'border-[var(--atlas-safe)] bg-[var(--atlas-safe-wash)] text-[var(--atlas-safe)]'
+                  : 'border-[var(--atlas-critical)] bg-[var(--atlas-critical-wash)] text-[var(--atlas-critical)]'
+              }`}
+            >
+              {criticVerified ? (
+                <>
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  <span>CRITIC VERIFIED</span>
+                </>
+              ) : (
+                <>
+                  <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+                  <span>CRITIC FLAGGED CLAIMS</span>
+                </>
+              )}
+            </span>
+          )}
+        </div>
+
+        <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          {STATION_ORDER.map((station, idx) => {
+            // Match exact agentId or fallback index match if trace uses custom IDs
+            const traceStep =
+              traceById.get(station.agentId) ?? agentTrace[idx] ?? null;
+            const isSelected = activeStation && traceStep && activeStation.agentId === traceStep.agentId;
+
+            const statusLabel = analysisRunning
+              ? 'WAITING'
+              : traceStep
+                ? traceStep.status.toUpperCase()
+                : 'STANDBY';
+
+            const statusColor = !traceStep
+              ? 'text-[var(--atlas-muted)]'
+              : traceStep.status === 'completed'
+                ? 'text-[var(--atlas-safe)]'
+                : traceStep.status === 'fallback'
+                  ? 'text-[var(--atlas-high)]'
+                  : 'text-[var(--atlas-critical)]';
+
+            return (
+              <li key={station.agentId} className="relative flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => traceStep && setSelectedStationId(traceStep.agentId)}
+                  disabled={!traceStep}
+                  className={`flex-1 text-left p-3.5 rounded-[6px] border transition-all space-y-1.5 ${
+                    isSelected
+                      ? 'border-[var(--atlas-teal)] bg-[var(--atlas-teal-wash)] shadow-[var(--atlas-shadow-sm)]'
+                      : traceStep
+                        ? 'border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] hover:bg-[var(--atlas-surface-alt)]'
+                        : 'border-[var(--atlas-rule)] bg-[var(--atlas-surface-alt)] opacity-80'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                    <span className="font-bold text-[var(--atlas-teal)]">
+                      STN {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className={`font-bold ${statusColor}`}>{statusLabel}</span>
+                  </div>
+                  <p className="font-display text-base font-bold text-[var(--atlas-ink)]">
+                    {station.shortName}
+                  </p>
+                  <p className="text-[11px] text-[var(--atlas-muted)] leading-snug">
+                    {traceStep ? traceStep.summary : station.role}
+                  </p>
+                  {traceStep && (
+                    <p className="font-mono text-[10px] text-[var(--atlas-muted)] pt-1">
+                      {traceStep.toolCalls.length} tool(s) · {traceStep.durationMs} ms
+                    </p>
+                  )}
+                </button>
+
+                {idx < STATION_ORDER.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className="hidden lg:flex items-center text-[var(--atlas-rule-strong)] shrink-0 -mr-1"
+                  >
+                    <ArrowRight
+                      className={`h-4 w-4 ${
+                        traceStep ? 'text-[var(--atlas-teal)]' : 'text-[var(--atlas-rule-strong)]'
+                      }`}
+                    />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
         {/* Agent Trace as Radio Logbook */}
@@ -164,110 +303,118 @@ export default function AgentCommandRoomPage() {
             <div className="flex items-center gap-2">
               <Radio className="h-4 w-4 text-[var(--atlas-teal)]" aria-hidden="true" />
               <h2 className="text-base font-bold text-[var(--atlas-ink)]">
-                Radio Logbook — Live Agent Trace
+                Radio Logbook — Station Trace &amp; Tool Calls
               </h2>
             </div>
-            {criticVerified !== null && (
-              <span
-                className={`inline-flex items-center gap-1.5 text-xs font-mono font-bold ${
-                  criticVerified ? 'text-[var(--atlas-safe)]' : 'text-[var(--atlas-critical)]'
-                }`}
+
+            {agentTrace.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowFullLog((v) => !v)}
+                className="inline-flex items-center gap-1 text-xs font-mono font-semibold text-[var(--atlas-teal)] hover:underline min-h-[32px]"
               >
-                {criticVerified ? (
-                  <>
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>CRITIC VERIFIED</span>
-                  </>
+                <span>{showFullLog ? 'Hide technical log' : 'Show technical log'}</span>
+                {showFullLog ? (
+                  <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
                 ) : (
-                  <>
-                    <ShieldAlert className="h-4 w-4" aria-hidden="true" />
-                    <span>CRITIC FLAGGED CLAIMS</span>
-                  </>
+                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-              </span>
+              </button>
             )}
           </div>
 
           {agentTrace.length === 0 ? (
             <div className="p-8 text-center text-sm text-[var(--atlas-muted)]">
-              Click &ldquo;Run 6-Agent Pipeline&rdquo; to log transmissions from Image Interpretation, Damage Analysis, Spatial Reasoning, Prioritisation, Response Planning, and Verification Critic.
+              Click &ldquo;Run 6-Agent Pipeline&rdquo; to log transmissions from Image Interpretation,
+              Damage Analysis, Spatial Reasoning, Prioritisation, Response Planning, and Verification Critic.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface-alt)] font-mono text-[11px] uppercase text-[var(--atlas-muted)]">
-                  <tr>
-                    <th className="py-2.5 px-3 whitespace-nowrap">Seq / Time</th>
-                    <th className="py-2.5 px-3">Agent</th>
-                    <th className="py-2.5 px-3">Tool(s) Invoked</th>
-                    <th className="py-2.5 px-3">Log Entry / Result</th>
-                    <th className="py-2.5 px-3 text-right">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--atlas-rule)] align-top">
-                  {agentTrace.map((step, index) => (
-                    <tr key={step.agentId} className="hover:bg-[var(--atlas-surface-alt)]">
-                      <td className="py-3 px-3 font-mono tabular-nums whitespace-nowrap">
-                        <div className="font-bold text-[var(--atlas-teal)]">
-                          CH-{String(index + 1).padStart(2, '0')}
-                        </div>
-                        <div className="text-[11px] text-[var(--atlas-muted)]">
-                          {step.durationMs} ms
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 min-w-[140px]">
-                        <p className="font-semibold text-[var(--atlas-ink)]">{step.agentName}</p>
-                        <div className="mt-0.5">
-                          <SourceTag source={step.source} />
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 font-mono text-[11px] min-w-[170px]">
-                        {step.toolCalls.length === 0 ? (
-                          <span className="text-[var(--atlas-muted)]">—</span>
-                        ) : (
-                          <ul className="space-y-1.5">
-                            {step.toolCalls.map((tc, idx) => (
-                              <li key={idx} className="border-l-2 border-[var(--atlas-teal)] pl-2">
-                                <div className="font-semibold text-[var(--atlas-ink)]">
-                                  {tc.toolName}({tc.inputSummary})
-                                </div>
-                                <div className="text-[var(--atlas-muted)]">
-                                  → {tc.resultSummary} ({tc.durationMs}ms)
-                                </div>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 min-w-[220px]">
-                        <p className="text-[var(--atlas-ink)] leading-relaxed">{step.summary}</p>
-                        {step.details && (
-                          <p className="mt-1 text-[11px] text-[var(--atlas-muted)]">{step.details}</p>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold uppercase whitespace-nowrap">
-                        <span
-                          className={
-                            step.status === 'completed'
-                              ? 'text-[var(--atlas-safe)]'
-                              : step.status === 'fallback'
-                                ? 'text-[var(--atlas-high)]'
-                                : 'text-[var(--atlas-critical)]'
-                          }
-                        >
-                          {step.status}
-                        </span>
-                      </td>
+            showFullLog && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface-alt)] font-mono text-[11px] uppercase text-[var(--atlas-muted)]">
+                    <tr>
+                      <th className="py-2.5 px-3 whitespace-nowrap">Seq / Time</th>
+                      <th className="py-2.5 px-3">Agent</th>
+                      <th className="py-2.5 px-3">Tool(s) Invoked</th>
+                      <th className="py-2.5 px-3">Log Entry / Result</th>
+                      <th className="py-2.5 px-3 text-right">Status</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--atlas-rule)] align-top">
+                    {agentTrace.map((step, index) => (
+                      <tr
+                        key={step.agentId}
+                        className={
+                          activeStation?.agentId === step.agentId
+                            ? 'bg-[var(--atlas-teal-wash)]'
+                            : 'hover:bg-[var(--atlas-surface-alt)]'
+                        }
+                      >
+                        <td className="py-3 px-3 font-mono tabular-nums whitespace-nowrap">
+                          <div className="font-bold text-[var(--atlas-teal)]">
+                            CH-{String(index + 1).padStart(2, '0')}
+                          </div>
+                          <div className="text-[11px] text-[var(--atlas-muted)]">
+                            {step.durationMs} ms
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 min-w-[140px]">
+                          <p className="font-semibold text-[var(--atlas-ink)]">{step.agentName}</p>
+                          <div className="mt-0.5">
+                            <SourceTag source={step.source} />
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 font-mono text-[11px] min-w-[170px]">
+                          {step.toolCalls.length === 0 ? (
+                            <span className="text-[var(--atlas-muted)]">—</span>
+                          ) : (
+                            <ul className="space-y-1.5">
+                              {step.toolCalls.map((tc, idx) => (
+                                <li key={idx} className="border-l-2 border-[var(--atlas-teal)] pl-2">
+                                  <div className="font-semibold text-[var(--atlas-ink)]">
+                                    {tc.toolName}({tc.inputSummary})
+                                  </div>
+                                  <div className="text-[var(--atlas-muted)]">
+                                    → {tc.resultSummary} ({tc.durationMs}ms)
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 min-w-[220px]">
+                          <p className="text-[var(--atlas-ink)] leading-relaxed">{step.summary}</p>
+                          {step.details && (
+                            <p className="mt-1 text-[11px] text-[var(--atlas-muted)]">
+                              {step.details}
+                            </p>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-right font-mono font-bold uppercase whitespace-nowrap">
+                          <span
+                            className={
+                              step.status === 'completed'
+                                ? 'text-[var(--atlas-safe)]'
+                                : step.status === 'fallback'
+                                  ? 'text-[var(--atlas-high)]'
+                                  : 'text-[var(--atlas-critical)]'
+                            }
+                          >
+                            {step.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )
           )}
         </section>
 
         {/* Ask the Mission Panel */}
-        <section className="atlas-panel flex flex-col h-[620px]">
+        <section className="atlas-panel-elevated flex flex-col h-[560px]">
           <div className="px-5 py-3.5 border-b border-[var(--atlas-rule)]">
             <h2 className="text-base font-bold text-[var(--atlas-ink)]">Ask the Mission</h2>
             <p className="text-xs text-[var(--atlas-muted)]">
@@ -281,14 +428,18 @@ export default function AgentCommandRoomPage() {
                 <p className="font-mono uppercase text-[11px]">Sample queries:</p>
                 <button
                   type="button"
-                  onClick={() => setQuestion('Which zone needs boats first and why is the main bridge unavailable?')}
+                  onClick={() =>
+                    setQuestion('Which zone needs boats first and why is the main bridge unavailable?')
+                  }
                   className="block text-left text-[var(--atlas-teal)] hover:underline"
                 >
                   &ldquo;Which zone needs boats first and why is the main bridge unavailable?&rdquo;
                 </button>
                 <button
                   type="button"
-                  onClick={() => setQuestion('How many stranded people were detected and at what coordinates?')}
+                  onClick={() =>
+                    setQuestion('How many stranded people were detected and at what coordinates?')
+                  }
                   className="block text-left text-[var(--atlas-teal)] hover:underline"
                 >
                   &ldquo;How many stranded people were detected and at what coordinates?&rdquo;
@@ -299,10 +450,10 @@ export default function AgentCommandRoomPage() {
             {chatHistory.map((msg, idx) => (
               <div
                 key={idx}
-                className={`rounded-[3px] p-3 text-xs space-y-1.5 border ${
+                className={`rounded-[5px] p-3 text-xs space-y-1.5 border ${
                   msg.role === 'user'
                     ? 'bg-[var(--atlas-teal)] text-[var(--atlas-on-accent)] border-[var(--atlas-teal)] ml-6'
-                    : 'border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface-alt)] text-[var(--atlas-ink)] mr-4'
+                    : 'border-[var(--atlas-rule)] bg-[var(--atlas-surface-alt)] text-[var(--atlas-ink)] mr-4'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -340,7 +491,7 @@ export default function AgentCommandRoomPage() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask about zones, routes, or detections..."
-              className="flex-1 rounded-[2px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
+              className="flex-1 rounded-[4px] border border-[var(--atlas-rule-strong)] bg-[var(--atlas-surface)] text-[var(--atlas-ink)] px-3 py-2 text-xs min-h-[40px]"
             />
             <button
               type="submit"
